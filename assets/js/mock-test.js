@@ -325,13 +325,8 @@
 
   function renderQuestions(questions) {
     currentQuestions = questions || [];
-    const seenStimuli = new Set();
     $("questionStack").innerHTML = currentQuestions.map((q,index) => {
-      let stimulus = "";
-      if (q.stimulus_id && !seenStimuli.has(String(q.stimulus_id))) {
-        seenStimuli.add(String(q.stimulus_id));
-        stimulus = sharedStimulusMarkup(q);
-      }
+      const stimulus = q.stimulus_id ? sharedStimulusMarkup(q) : "";
       const individualFigure = !q.stimulus_id && q.figure_url
         ? `<img class="question-figure" src="${esc(q.figure_url)}" alt="Question figure" loading="lazy">`
         : "";
@@ -408,7 +403,10 @@
       timing_mode:mode,
       deadline_ts:allowance === null ? null :
         (sameSection && previous.deadline_ts ? previous.deadline_ts : Date.now()+allowance*1000),
-      question_times:previous.question_times || {}
+      question_times:previous.question_times || {},
+      marked_questions:previous.marked_questions || [],
+      guessed_questions:previous.guessed_questions || [],
+      review_flagged_questions:previous.review_flagged_questions || []
     };
     localStorage.setItem(ACTIVE_KEY,JSON.stringify(active));
     $("introPanel").hidden = true;
