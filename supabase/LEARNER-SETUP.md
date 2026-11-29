@@ -283,3 +283,8 @@ Run `admin-learner-management.sql` once after the learner account, mock-test, to
 - `admin_delete_learner` permanently deletes a learner account and its identifiable mock and topic-quiz attempts. Other account-owned progress is removed through the existing Auth foreign-key cascades. A restricted deletion audit record is retained.
 
 After the platform owner installs this one-time database migration, administrators do not need the Supabase SQL Editor, SQL statements, database keys, or Supabase developer tools. They sign in to `/admin.html` and use the Learners tab to search, filter by country, sort, view learner profiles and activity, send password-reset emails, export CSV, and delete learner accounts. Deletion is permanent and requires confirmation.
+
+
+## Question Bank attempt tracking repair
+
+After applying `question-bank-diagnostics.sql` and `question-bank-bookmarks-superquiz.sql`, run `question-bank-attempt-tracking-fix.sql`. The current Question Bank page calls the three-argument grading function (including time spent). This repair ensures that this exact function writes each submitted answer to the aggregate attempt log used by the question cards, returns the updated total attempt count immediately, and reports both first-attempt success rate and overall average success rate across all Question Bank submissions. It also backfills historical attempt totals where the saved learner-level attempt count and first-attempt result are known. Historical intermediate answer correctness cannot be reconstructed exactly; the backfill therefore uses the saved latest result for later attempts.
