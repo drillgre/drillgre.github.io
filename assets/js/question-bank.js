@@ -831,7 +831,8 @@
         populateFilters();
         applyFilters();
         $("bankTotal").textContent = allQuestions.length.toLocaleString();
-        $("bankStatus").textContent = "You are viewing " + allQuestions.length + " randomly selected questions. Sign in to save your progress and use learner analytics.";
+        $("bankCountLabel").textContent = "of " + (publicQuestionCount ?? "—").toLocaleString() + " total questions";
+        $("bankStatus").textContent = "You are viewing " + allQuestions.length + " randomly selected questions out of " + (publicQuestionCount ?? "the total") + " published practice questions. Sign in to save your progress and use learner analytics.";
       } catch (guestError) {
         $("bankStatus").classList.add("error");
         $("bankStatus").textContent = "Guest questions could not be loaded. Please sign in or try again later. " + (guestError.message || "");
