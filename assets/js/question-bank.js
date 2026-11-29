@@ -357,8 +357,109 @@
   }
 
   function shareQuestion(id) {
-    const url = "/question.html?id=" + encodeURIComponent(String(id));
-    window.open(url,"_blank","noopener");
+    const question = allQuestions.find(item => String(item.id) === String(id));
+    if (!question) return;
+    openQuestionShareDialog(question);
+  }
+
+  function shareOptionsForImage(question) {
+    if (question.question_type === "quantitative_comparison") {
+      const values = parseOptions(question.options);
+      const a = values.find(item => /quantity.?a/i.test(item.label || ""))?.text || values[0]?.text || "";
+      const b = values.find(item => /quantity.?b/i.test(item.label || ""))?.text || values[1]?.text || "";
+      return ["Quantity A: " + a, "Quantity B: " + b, "A. Quantity A is greater", "B. Quantity B is greater", "C. The two quantities are equal", "D. The relationship cannot be determined"];
+    }
+    if (question.question_type === "numeric_entry") return ["Enter a numerical answer"];
+    return parseOptions(question.options).map((item,index) => (item.label || String.fromCharCode(65+index)) + ". " + (item.text ?? item.value ?? ""));
+  }
+
+  async function openQuestionShareDialog(question) {
+    let dialog = $("bankShareDialog");
+    if (!dialog) {
+      document.body.insertAdjacentHTML("beforeend",
+        '<dialog class="bank-share-dialog" id="bankShareDialog"><div class="bank-share-shell">' +
+          '<div class="bank-share-head"><div><span class="bank-share-eyebrow">DRILLGRE QUESTION SHARE</span><h2>Share this question</h2></div><button type="button" class="bank-share-close" id="bankShareClose" aria-label="Close">×</button></div>' +
+          '<div class="bank-share-content"><p class="bank-share-hint">Your question image and its public link are ready to copy together.</p><div class="bank-share-preview"><img id="bankSharePreview" alt="Generated DrillGRE question image"></div>' +
+          '<label class="bank-share-link-label" for="bankShareUrl">Question link</label><input id="bankShareUrl" class="bank-share-url" readonly>' +
+          '<div class="bank-share-actions"><button type="button" class="bank-share-copy" id="bankShareCopy">Copy Image + Link</button><button type="button" class="bank-share-secondary" id="bankShareDownload">Download image</button><button type="button" class="bank-share-secondary" id="bankShareCopyLink">Copy link</button></div>' +
+          '<p class="bank-share-status" id="bankShareStatus" role="status">Preparing image…</p><p class="bank-share-footnote">Paste into Facebook or Reddit. Clipboard support for image and text together depends on the browser and destination platform.</p></div></div></dialog>' +
+        '<div id="bankShareCanvas" class="bank-share-canvas" aria-hidden="true"><div class="bank-share-card"><div class="bank-share-brand">Drill<span>GRE</span></div><div class="bank-share-label">GRE QUANTITATIVE REASONING</div><div id="bankShareMeta" class="bank-share-meta"></div><div id="bankShareStimulus" class="bank-share-stimulus" hidden></div><div id="bankShareQuestionText" class="bank-share-question"></div><div id="bankShareFigure"></div><div id="bankShareOptions" class="bank-share-options"></div><div class="bank-share-footer">Try this question and practise for free at <strong>drillgre.com</strong><div id="bankShareCardUrl"></div></div></div></div>');
+      dialog = $("bankShareDialog");
+      $("bankShareClose").addEventListener("click", () => dialog.close());
+      dialog.addEventListener("click", event => { if (event.target === dialog) dialog.close(); });
+      $("bankShareCopy").addEventListener("click", copyBankShareImageAndLink);
+      $("bankShareDownload").addEventListener("click", downloadBankShareImage);
+      $("bankShareCopyLink").addEventListener("click", async () => {
+        try { await navigator.clipboard.writeText($("bankShareUrl").value); $("bankShareStatus").textContent = "Question link copied."; }
+        catch (error) { $("bankShareStatus").textContent = "Could not copy the link. Select and copy it from the field above."; }
+      });
+    }
+
+    const url = new URL("/question.html",window.location.origin);
+    url.searchParams.set("id",String(question.id));
+    const link = url.href;
+    const stimulus = getStimulus(question);
+    $("bankShareMeta").textContent = (CATEGORY_LABELS[question.topic_category] || question.topic || "GRE Quant") + " · Difficulty " + (question.difficulty ?? "—") + "/5";
+    $("bankShareQuestionText").textContent = question.question_text || "";
+    $("bankShareCardUrl").textContent = link;
+    $("bankShareUrl").value = link;
+    $("bankShareStimulus").hidden = !stimulus;
+    $("bankShareStimulus").innerHTML = stimulus ? (stimulus.title ? "<strong>" + esc(stimulus.title) + "</strong><br>" : "") + (stimulus.stimulus_text ? esc(stimulus.stimulus_text) : "") + (stimulus.figure_url ? '<img crossorigin="anonymous" src="' + esc(stimulus.figure_url) + '" alt="Data Analysis material">' : "") : "";
+    $("bankShareFigure").innerHTML = question.figure_url ? '<img crossorigin="anonymous" src="' + esc(question.figure_url) + '" alt="Question figure">' : "";
+    $("bankShareOptions").innerHTML = shareOptionsForImage(question).map(value => '<div class="bank-share-option">' + esc(value) + '</div>').join("");
+    $("bankShareStatus").textContent = "Preparing image…";
+    $("bankShareCopy").disabled = true;
+    $("bankSharePreview").removeAttribute("src");
+    dialog.showModal();
+    if (window.DrillGREMath?.render) window.DrillGREMath.render($("bankShareCanvas"));
+    try {
+      const card = $("bankShareCanvas");
+      await Promise.all([...card.querySelectorAll("img")].map(img => img.complete ? Promise.resolve() : new Promise(resolve => { img.onload = resolve; img.onerror = resolve; })));
+      if (!window.html2canvas) throw new Error("Image generator did not load. Refresh and try again.");
+      const canvas = await window.html2canvas(card,{backgroundColor:"#f5f7fc",scale:1,useCORS:true,allowTaint:false,logging:false});
+      const blob = await new Promise(resolve => canvas.toBlob(resolve,"image/png"));
+      if (!blob) throw new Error("Could not generate the question image.");
+      dialog.dataset.imageUrl = URL.createObjectURL(blob);
+      dialog._shareBlob = blob;
+      $("bankSharePreview").src = dialog.dataset.imageUrl;
+      $("bankShareStatus").textContent = "Image and question link are ready.";
+      $("bankShareCopy").disabled = false;
+    } catch (error) {
+      $("bankShareStatus").textContent = error.message || "Could not generate the question image.";
+    }
+  }
+
+  async function copyBankShareImageAndLink() {
+    const dialog = $("bankShareDialog");
+    const blob = dialog?._shareBlob;
+    if (!blob) return;
+    const link = $("bankShareUrl").value;
+    const button = $("bankShareCopy");
+    button.disabled = true;
+    button.textContent = "Copying…";
+    try {
+      if (!navigator.clipboard?.write || !window.ClipboardItem) throw new Error("This browser does not support copying an image and link together.");
+      const imageItem = new ClipboardItem({"image/png":blob});
+      const textItem = new ClipboardItem({"text/plain":new Blob([link],{type:"text/plain"})});
+      await navigator.clipboard.write([imageItem,textItem]);
+      $("bankShareStatus").textContent = "Copied the question image and link. Paste them into Facebook or Reddit.";
+      button.textContent = "Copied!";
+    } catch (error) {
+      $("bankShareStatus").textContent = "Your browser could not copy both items together. Use Download image and Copy link below.";
+      button.textContent = "Copy Image + Link";
+      button.disabled = false;
+    }
+  }
+
+  function downloadBankShareImage() {
+    const dialog = $("bankShareDialog");
+    if (!dialog?._shareBlob) return;
+    const url = URL.createObjectURL(dialog._shareBlob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = "drillgre-question.png";
+    anchor.click();
+    setTimeout(() => URL.revokeObjectURL(url),1500);
   }
 
   function renderCard(question,index) {
