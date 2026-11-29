@@ -488,7 +488,7 @@
           '<button class="bank-open" type="button" data-open-question="' + esc(id) + '">Open full question</button>' +
           bookmarkButtonMarkup(id) +
           likeButtonMarkup(id) +
-          '<button class="bank-share" type="button" data-share-question="' + esc(id) + '">↗ Share</button>' +
+          '<button class="bank-share" type="button" data-share-question="' + esc(id) + '">Share question</button>' +
           (question.stimulus_id ? '<span class="attempt-meta">Includes shared Data Analysis material</span>' : '') +
         '</div>' +
       '</div>' +
