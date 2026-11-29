@@ -20,6 +20,10 @@ let stimulusGroupsCache = [];
 let vocabCache = [];
 let vocabImportRows = [];
 let vocabImportFileName = "";
+let learnersCache = [];
+let learnerPage = 1;
+const LEARNER_PAGE_SIZE = 25;
+let selectedLearner = null;
 
 const typeNames = {
   quantitative_comparison: "Quantitative Comparison",
@@ -291,7 +295,8 @@ async function enter(u) {
     loadQuestions(),
     loadLessonOptions(),
     loadStimulusGroups(),
-    loadVocabWords()
+    loadVocabWords(),
+    loadLearners()
   ]);
 }
 
@@ -3315,6 +3320,77 @@ $("runVocabImport").addEventListener("click",runVocabImport);
   $(id).addEventListener(id==="vocabSearch"?"input":"change",renderVocabWords);
 });
 
+
+/* Learner management */
+function learnerDate(value){if(!value)return "Never";const d=new Date(value);return Number.isNaN(d.getTime())?"—":d.toLocaleDateString(undefined,{year:"numeric",month:"short",day:"numeric"});}
+function learnerEscape(value){return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
+function learnerFilteredRows(){
+ const term=String($("learnerSearch")?.value||"").trim().toLowerCase(),country=$("learnerCountryFilter")?.value||"";
+ const rows=learnersCache.filter(row=>(!term||[row.full_name,row.email,row.country].some(v=>String(v||"").toLowerCase().includes(term)))&&(!country||row.country===country));
+ const sort=$("learnerSort")?.value||"newest";
+ rows.sort((a,b)=>sort==="oldest"?new Date(a.created_at)-new Date(b.created_at):sort==="active"?new Date(b.last_activity_at||0)-new Date(a.last_activity_at||0):sort==="attempts"?(Number(b.mock_attempts)+Number(b.topic_quizzes)+Number(b.question_bank_completed))-(Number(a.mock_attempts)+Number(a.topic_quizzes)+Number(a.question_bank_completed)):new Date(b.created_at)-new Date(a.created_at));
+ return rows;
+}
+function renderLearners(){
+ const rows=learnerFilteredRows(),pages=Math.max(1,Math.ceil(rows.length/LEARNER_PAGE_SIZE));learnerPage=Math.min(learnerPage,pages);
+ const start=(learnerPage-1)*LEARNER_PAGE_SIZE,visible=rows.slice(start,start+LEARNER_PAGE_SIZE);
+ $("learnerTableBody").innerHTML=visible.length?visible.map(row=>{
+  const id=learnerEscape(row.learner_id),practice=Number(row.mock_attempts||0)+Number(row.topic_quizzes||0)+Number(row.question_bank_completed||0);
+  return '<tr><td><div class="learner-name">'+learnerEscape(row.full_name||"Unnamed learner")+'</div><div class="learner-email">'+learnerEscape(row.email)+'</div></td><td>'+learnerEscape(row.country||"—")+'</td><td>'+learnerDate(row.created_at)+'</td><td>'+learnerDate(row.last_activity_at)+'</td><td><strong>'+practice.toLocaleString()+'</strong><div class="learner-email">Mocks '+Number(row.mock_attempts||0)+' · Quizzes '+Number(row.topic_quizzes||0)+'</div></td><td><div class="learner-actions"><button type="button" data-learner-view="'+id+'">View</button><button type="button" class="delete" data-learner-delete="'+id+'">Delete</button></div></td></tr>';
+ }).join(""):'<tr><td colspan="6" style="padding:24px;text-align:center;color:#64748b">No learners match these filters.</td></tr>';
+ $("learnerPageInfo").textContent=rows.length?"Showing "+(start+1)+"–"+Math.min(start+LEARNER_PAGE_SIZE,rows.length)+" of "+rows.length:"No learners";
+ $("learnerPrev").disabled=learnerPage<=1;$("learnerNext").disabled=learnerPage>=pages;
+ $("learnerTotal").textContent=learnersCache.length.toLocaleString();
+ const cutoff=Date.now()-30*86400000;
+ $("learnerNew").textContent=learnersCache.filter(x=>new Date(x.created_at).getTime()>=cutoff).length.toLocaleString();
+ $("learnerActive").textContent=learnersCache.filter(x=>new Date(x.last_activity_at||0).getTime()>=cutoff).length.toLocaleString();
+ $("learnerAttempts").textContent=learnersCache.reduce((sum,x)=>sum+Number(x.mock_attempts||0)+Number(x.topic_quizzes||0)+Number(x.question_bank_completed||0),0).toLocaleString();
+}
+async function loadLearners(){
+ const status=$("learnerStatus");if(status)status.textContent="Loading learner accounts…";
+ const {data,error}=await db.rpc("admin_list_learners",{p_search:null,p_limit:5000});
+ if(error){if(status)status.textContent="Learner management needs one-time platform setup. "+(error.message||"");return;}
+ learnersCache=Array.isArray(data)?data:[];
+ const countries=[...new Set(learnersCache.map(x=>String(x.country||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+ const select=$("learnerCountryFilter"),current=select.value;
+ select.innerHTML='<option value="">All countries</option>'+countries.map(x=>'<option value="'+learnerEscape(x)+'">'+learnerEscape(x)+'</option>').join("");
+ if(countries.includes(current))select.value=current;
+ learnerPage=1;renderLearners();status.textContent="Loaded "+learnersCache.length.toLocaleString()+" learner account(s).";
+}
+function showLearnerDetails(id){
+ const row=learnersCache.find(x=>x.learner_id===id);if(!row)return;selectedLearner=row;
+ const practice=Number(row.mock_attempts||0)+Number(row.topic_quizzes||0)+Number(row.question_bank_completed||0);
+ const items=[["Name",row.full_name||"Not provided"],["Email",row.email],["Country",row.country||"Not provided"],["Education",row.education||"Not provided"],["Age range",row.age_range||"Not provided"],["Registered",learnerDate(row.created_at)],["Last sign-in",learnerDate(row.last_sign_in_at)],["Last activity",learnerDate(row.last_activity_at)],["Mock tests",row.mock_attempts],["Topic quizzes",row.topic_quizzes],["Question Bank completed",row.question_bank_completed],["Vocabulary classified",row.vocabulary_classified],["Total practice attempts",practice]];
+ $("learnerDetailsContent").innerHTML='<div class="learner-detail-grid">'+items.map(([label,value])=>'<div class="learner-detail-item"><small>'+learnerEscape(label)+'</small><strong>'+learnerEscape(value??"0")+'</strong></div>').join("")+'</div>';
+ $("learnerResetPassword").disabled=!row.email;$("learnerDetailsDialog").showModal();
+}
+async function deleteLearner(id){
+ const row=learnersCache.find(x=>x.learner_id===id);if(!row)return;
+ const ok=await showAdminConfirm({title:"Permanently delete learner?",message:"Delete "+(row.full_name||row.email||"this learner")+"? This permanently removes the account, profile, practice progress, and identifiable mock and quiz attempts. This action cannot be undone.",confirmText:"Delete learner"});
+ if(!ok)return;$("learnerStatus").textContent="Deleting learner account…";
+ const {data,error}=await db.rpc("admin_delete_learner",{p_learner_id:id});
+ if(error||!data?.success){await showAdminNotice(error?.message||"The learner could not be deleted.","Deletion failed");$("learnerStatus").textContent="Deletion failed.";return;}
+ learnersCache=learnersCache.filter(x=>x.learner_id!==id);renderLearners();$("learnerStatus").textContent="Learner account and associated personal progress deleted.";
+}
+function exportLearnersCsv(){
+ const rows=learnerFilteredRows(),headers=["Name","Email","Country","Education","Age range","Registered","Last sign-in","Last activity","Mock attempts","Topic quizzes","Question Bank completed","Vocabulary classified"];
+ const fields=["full_name","email","country","education","age_range","created_at","last_sign_in_at","last_activity_at","mock_attempts","topic_quizzes","question_bank_completed","vocabulary_classified"];
+ const csv=[headers,...rows.map(row=>fields.map(key=>row[key]??""))].map(line=>line.map(value=>'"'+String(value).replace(/"/g,'""')+'"').join(",")).join("\r\n");
+ const url=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"})),a=document.createElement("a");a.href=url;a.download="drillgre-learners-"+new Date().toISOString().slice(0,10)+".csv";a.click();URL.revokeObjectURL(url);
+}
+$("learnerSearch").addEventListener("input",()=>{learnerPage=1;renderLearners();});
+$("learnerCountryFilter").addEventListener("change",()=>{learnerPage=1;renderLearners();});
+$("learnerSort").addEventListener("change",()=>{learnerPage=1;renderLearners();});
+$("refreshLearners").addEventListener("click",loadLearners);$("exportLearners").addEventListener("click",exportLearnersCsv);
+$("learnerPrev").addEventListener("click",()=>{learnerPage=Math.max(1,learnerPage-1);renderLearners();});
+$("learnerNext").addEventListener("click",()=>{learnerPage++;renderLearners();});
+$("learnerTableBody").addEventListener("click",event=>{const view=event.target.closest("[data-learner-view]"),del=event.target.closest("[data-learner-delete]");if(view)showLearnerDetails(view.dataset.learnerView);if(del)deleteLearner(del.dataset.learnerDelete);});
+$("learnerResetPassword").addEventListener("click",async()=>{
+ if(!selectedLearner?.email)return;const button=$("learnerResetPassword");button.disabled=true;button.textContent="Sending…";
+ const {error}=await db.auth.resetPasswordForEmail(selectedLearner.email);button.disabled=false;button.textContent="Send password reset email";
+ if(error)await showAdminNotice(error.message,"Password reset");else await showAdminNotice("A password reset email has been sent to "+selectedLearner.email+".","Password reset sent");
+});
+
 // ============================================================
 // Dialog controls
 // ============================================================
@@ -3329,7 +3405,7 @@ document.querySelectorAll(".tab").forEach(b => {
       x.classList.toggle("selected", x === b);
     });
 
-    ["lessons", "questions", "vocabulary"].forEach(id => {
+    ["lessons", "questions", "vocabulary", "learners"].forEach(id => {
       $(id).hidden = b.dataset.tab !== id;
     });
   };
