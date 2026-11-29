@@ -27,3 +27,22 @@
 /* Consistent checkbox alignment across the admin workspace */
 label:has(input[type="checkbox"]){display:flex;flex-direction:row;align-items:center;gap:9px}
 label:has(input[type="checkbox"]) input[type="checkbox"]{width:18px;height:18px;min-width:18px;flex:0 0 18px;margin:0;accent-color:#2356d8}
+
+/* Learner management */
+.learner-stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:20px 0}
+.learner-stat{padding:17px;border:1px solid #e2e8f0;border-radius:12px;background:linear-gradient(145deg,#fff,#f8faff)}
+.learner-stat span{display:block;color:#64748b;font-size:12px;font-weight:650}.learner-stat strong{display:block;margin-top:7px;font-size:27px;color:#172033;font-variant-numeric:tabular-nums}
+.learner-filters{display:grid;grid-template-columns:minmax(220px,2fr) minmax(150px,1fr) minmax(160px,1fr);gap:10px;margin:18px 0}
+.learner-filters input,.learner-filters select{width:100%;min-width:0;padding:11px 12px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#172033;font:inherit}
+.learner-table-wrap{overflow:auto;border:1px solid #e2e8f0;border-radius:11px}
+.learner-table{width:100%;border-collapse:collapse;min-width:760px;font-size:13px}
+.learner-table th,.learner-table td{padding:13px 12px;text-align:left;border-bottom:1px solid #edf0f5;vertical-align:middle}
+.learner-table th{background:#f7f9fc;color:#59677e;font-size:11px;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
+.learner-table tbody tr:hover{background:#fafcff}
+.learner-name{font-weight:800;color:#172033}.learner-email{font-size:12px;color:#64748b;overflow-wrap:anywhere}
+.learner-actions{display:flex;gap:6px;white-space:nowrap}.learner-actions button{padding:7px 10px;border:1px solid #d6deea;border-radius:7px;background:#fff;color:#344158;font-size:12px;font-weight:750;cursor:pointer}.learner-actions .delete{border-color:#f1c7c4;color:#b42318}
+.learner-pagination{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:14px;color:#64748b;font-size:13px}.learner-pagination div{display:flex;gap:7px}.learner-pagination button{padding:8px 12px}
+.learner-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:15px 0 20px}
+.learner-detail-item{padding:12px;border:1px solid #e2e8f0;border-radius:9px}.learner-detail-item small{display:block;color:#64748b}.learner-detail-item strong{display:block;margin-top:4px;overflow-wrap:anywhere;color:#172033}
+.learner-details-dialog{width:min(650px,calc(100% - 24px));max-width:650px}
+@media(max-width:760px){.learner-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.learner-filters{grid-template-columns:1fr}.learner-detail-grid{grid-template-columns:1fr}.learner-pagination{align-items:flex-start;flex-direction:column}}
