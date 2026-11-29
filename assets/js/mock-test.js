@@ -52,7 +52,7 @@
     function evaluate(source) {
       const normalized=String(source).replace(/×/g,"*").replace(/÷/g,"/").replace(/−/g,"-").replace(/,/g,"");
       if(!normalized.trim()||!/^[0-9+*/().\-\s]+$/.test(normalized))throw new Error("Enter a valid calculation.");
-      const tokens=normalized.match(/\d*\.?\d+|[()+*/-]/g)||[];let pos=0;
+      const tokens=normalized.match(/\d+(?:\.\d*)?|\.\d+|[()+*/-]/g)||[];let pos=0;
       function atom(){const t=tokens[pos++];if(t==="("){const v=expr();if(tokens[pos++]!==")")throw new Error("Check the parentheses.");return v;}if(t==="-")return -atom();if(t==="+")return atom();const n=Number(t);if(!Number.isFinite(n))throw new Error("Invalid number.");return n;}
       function term(){let v=atom();while(tokens[pos]==="*"||tokens[pos]==="/"){const op=tokens[pos++],n=atom();v=op==="*"?v*n:v/n;}return v;}
       function expr(){let v=term();while(tokens[pos]==="+"||tokens[pos]==="-"){const op=tokens[pos++],n=term();v=op==="+"?v+n:v-n;}return v;}
@@ -68,8 +68,8 @@
         if(key==="MR"){expression=format(memory);show(expression);return;}
         if(key==="MC"){memory=0;return;}
         if(key==="M+"){memory+=expression?currentValue():Number(display.value)||0;return;}
-        if(key==="√"){const n=currentValue();if(n<0)throw new Error("Square root requires a non-negative number.");expression=format(Math.sqrt(n));show(expression);return;}
-        if(key==="±"){const n=currentValue();expression=format(-n);show(expression);return;}
+        if(key==="√"){const n=expression?currentValue():(Number(display.value)||0);if(n<0)throw new Error("Square root requires a non-negative number.");expression=format(Math.sqrt(n));show(expression);return;}
+        if(key==="±"){const n=expression?currentValue():(Number(display.value)||0);expression=format(-n);show(expression);return;}
         if(key==="="){expression=format(currentValue());show(expression);return;}
         if(key==="Transfer Display"){
           const value=expression?format(currentValue()):"0",target=document.querySelector(transferSelector);
