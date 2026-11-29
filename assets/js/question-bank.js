@@ -1035,7 +1035,7 @@
         $("bankStatus").textContent = !bookmarkFeatureAvailable
           ? "Bookmark and Superquiz features require supabase/question-bank-bookmarks-superquiz.sql. Question browsing remains available."
           : !attemptCountsAvailable
-            ? "Total attempt counts require supabase/question-bank-bookmarks-superquiz.sql. Question practice remains available."
+            ? "Question attempt counts and success rates require supabase/question-bank-success-rates.sql. Question practice remains available."
             : "Question likes require supabase/question-bank-likes.sql. Question browsing remains available.";
       }
       if (!allQuestions.length) {
