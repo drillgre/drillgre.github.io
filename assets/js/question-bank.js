@@ -356,6 +356,11 @@
     $("bankCompletedSummary").textContent = count.toLocaleString() + " completed by you";
   }
 
+  function shareQuestion(id) {
+    const url = "/question.html?id=" + encodeURIComponent(String(id));
+    window.open(url,"_blank","noopener");
+  }
+
   function renderCard(question,index) {
     const id = String(question.id);
     const category = CATEGORY_LABELS[question.topic_category] || question.topic || "GRE Quant";
@@ -382,6 +387,7 @@
           '<button class="bank-open" type="button" data-open-question="' + esc(id) + '">Open full question</button>' +
           bookmarkButtonMarkup(id) +
           likeButtonMarkup(id) +
+          '<button class="bank-share" type="button" data-share-question="' + esc(id) + '">↗ Share</button>' +
           (question.stimulus_id ? '<span class="attempt-meta">Includes shared Data Analysis material</span>' : '') +
         '</div>' +
       '</div>' +
@@ -411,6 +417,9 @@
     host.querySelectorAll("[data-like-question]").forEach(button => {
       button.addEventListener("click", () => toggleLike(button.dataset.likeQuestion,button));
     });
+    host.querySelectorAll("[data-share-question]").forEach(button => {
+      button.addEventListener("click", () => shareQuestion(button.dataset.shareQuestion));
+    });
   }
 
   function openQuestion(question) {
@@ -436,6 +445,7 @@
       '<div class="bank-options">' + optionMarkup(question) + '</div>' +
       '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px">' +
         (isGuestUser ? '' : bookmarkButtonMarkup(id) + likeButtonMarkup(id)) +
+        '<button class="bank-share" type="button" data-share-question="' + esc(id) + '">↗ Share</button>' +
         '<button class="bank-check" id="checkQuestionBankAnswer" type="button">Check answer</button>' +
       '</div>' +
       '<div class="bank-feedback" id="questionBankFeedback" hidden></div>' +
@@ -461,6 +471,9 @@
     });
     body.querySelectorAll("[data-like-question]").forEach(button => {
       button.addEventListener("click", () => toggleLike(button.dataset.likeQuestion,button));
+    });
+    body.querySelectorAll("[data-share-question]").forEach(button => {
+      button.addEventListener("click", () => shareQuestion(button.dataset.shareQuestion));
     });
     $("checkQuestionBankAnswer").addEventListener("click",checkCurrentAnswer);
     if (!dialog.open) dialog.showModal();
