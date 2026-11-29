@@ -8,6 +8,8 @@ alter table public.gre_question_bank_progress
 
 -- Backfill historical Question Bank attempts where the learner-level counter
 -- and first-attempt result are known, but the aggregate attempt log is missing.
+-- Join to questions so orphaned progress rows for deleted questions are skipped
+-- rather than violating the attempt log's question_id foreign key.
 -- Later historical answers cannot be reconstructed exactly, so their result
 -- uses the latest saved result as an approximation.
 insert into public.gre_question_bank_attempt_log(
@@ -23,6 +25,8 @@ select
   end,
   p.completed_at
 from public.gre_question_bank_progress p
+join public.questions q
+  on q.id=p.question_id::uuid
 cross join lateral generate_series(
   (select count(*)::integer
    from public.gre_question_bank_attempt_log l
