@@ -37,6 +37,70 @@
   let submitting = false;
   let timeoutTriggered = false;
 
+
+  function showExamDialog(message,{title="DrillGRE",confirmLabel="Continue",cancelLabel="Cancel",showCancel=true}={}) {
+    return new Promise(resolve => {
+      const backdrop=document.createElement("div");
+      backdrop.className="exam-dialog-backdrop";
+      backdrop.innerHTML='<section class="exam-dialog" role="dialog" aria-modal="true" aria-labelledby="examDialogTitle"><div class="exam-dialog-head" id="examDialogTitle"></div><div class="exam-dialog-body"></div><div class="exam-dialog-actions"><button type="button" data-dialog-cancel></button><button type="button" class="primary" data-dialog-confirm></button></div></section>';
+      backdrop.querySelector(".exam-dialog-head").textContent=title;
+      backdrop.querySelector(".exam-dialog-body").textContent=message;
+      const cancel=backdrop.querySelector("[data-dialog-cancel]"),yes=backdrop.querySelector("[data-dialog-confirm]");
+      cancel.textContent=cancelLabel;yes.textContent=confirmLabel;cancel.hidden=!showCancel;
+      const finish=value=>{document.removeEventListener("keydown",onKey);backdrop.remove();resolve(value);};
+      const onKey=e=>{if(e.key==="Escape"){e.preventDefault();finish(false);}if(e.key==="Enter"){e.preventDefault();finish(true);}};
+      cancel.addEventListener("click",()=>finish(false));yes.addEventListener("click",()=>finish(true));
+      backdrop.addEventListener("click",e=>{if(e.target===backdrop)finish(false);});
+      document.addEventListener("keydown",onKey);document.body.appendChild(backdrop);yes.focus();
+    });
+  }
+  function setupProfessionalCalculator(displayId,keysId,transferSelector) {
+    const display=$(displayId),keysNode=$(keysId);
+    const keys=["MR","MC","M+","(",")","7","8","9","÷","C","4","5","6","×","CE","1","2","3","−","√","±","0",".","+","=","Transfer Display"];
+    keysNode.innerHTML=keys.map(key=>'<button type="button" data-calc-key="'+key+'" '+(key==="Transfer Display"?'class="transfer-display"':"")+'>'+key+'</button>').join("");
+    let expression="",memory=0;
+    const show=value=>{display.value=String(value);};
+    function evaluate(source) {
+      const normalized=String(source).replace(/×/g,"*").replace(/÷/g,"/").replace(/−/g,"-").replace(/,/g,"");
+      if(!normalized.trim()||!/^[0-9+*/().\-\s]+$/.test(normalized))throw new Error("Enter a valid calculation.");
+      const tokens=normalized.match(/\d+(?:\.\d*)?|\.\d+|[()+*/-]/g)||[];let pos=0;
+      function atom(){const t=tokens[pos++];if(t==="("){const v=expr();if(tokens[pos++]!==")")throw new Error("Check the parentheses.");return v;}if(t==="-")return -atom();if(t==="+")return atom();const n=Number(t);if(!Number.isFinite(n))throw new Error("Invalid number.");return n;}
+      function term(){let v=atom();while(tokens[pos]==="*"||tokens[pos]==="/"){const op=tokens[pos++],n=atom();v=op==="*"?v*n:v/n;}return v;}
+      function expr(){let v=term();while(tokens[pos]==="+"||tokens[pos]==="-"){const op=tokens[pos++],n=term();v=op==="+"?v+n:v-n;}return v;}
+      const result=expr();if(pos!==tokens.length||!Number.isFinite(result))throw new Error("Check the calculation.");return result;
+    }
+    const format=n=>Number(n.toPrecision(12)).toString();
+    function currentValue(){return evaluate(expression);}
+    keysNode.addEventListener("click",async event=>{
+      const key=event.target.closest("button")?.dataset.calcKey;if(!key)return;
+      try{
+        if(key==="C"){expression="";show("0");return;}
+        if(key==="CE"){expression=expression.replace(/(?:\d+\.?\d*|\.\d+)$/,"");show(expression||"0");return;}
+        if(key==="MR"){expression=format(memory);show(expression);return;}
+        if(key==="MC"){memory=0;return;}
+        if(key==="M+"){memory+=expression?currentValue():Number(display.value)||0;return;}
+        if(key==="√"){const n=expression?currentValue():(Number(display.value)||0);if(n<0)throw new Error("Square root requires a non-negative number.");expression=format(Math.sqrt(n));show(expression);return;}
+        if(key==="±"){const n=expression?currentValue():(Number(display.value)||0);expression=format(-n);show(expression);return;}
+        if(key==="="){expression=format(currentValue());show(expression);return;}
+        if(key==="Transfer Display"){
+          const value=expression?format(currentValue()):"0",target=document.querySelector(transferSelector);
+          if(!target){await showExamDialog("This question does not have a numeric-entry field. Select a numeric-entry question to transfer the calculator result.",{title:"Transfer Display",confirmLabel:"OK",showCancel:false});return;}
+          target.value=value;target.dispatchEvent(new Event("input",{bubbles:true}));target.dispatchEvent(new Event("change",{bubbles:true}));target.focus();return;
+        }
+        expression+=key;show(expression);
+      }catch(error){await showExamDialog(error.message||"Unable to complete this calculation.",{title:"Calculator",confirmLabel:"OK",showCancel:false});}
+    });
+    const panel=keysNode.closest(".ets-calculator,.exam-calculator");
+    panel?.addEventListener("keydown",event=>{
+      if(event.key==="Escape"){panel.hidden=true;return;}
+      if(/^[0-9.]$/.test(event.key)){expression+=event.key;show(expression);}
+      else if(["+","-","*","/","(",")"].includes(event.key)){expression+=event.key==="*"?"×":event.key==="/"?"÷":event.key;show(expression);}
+      else if(event.key==="Enter"){try{expression=format(currentValue());show(expression);}catch{}}
+      else if(event.key==="Backspace"){expression=expression.slice(0,-1);show(expression||"0");}
+    });
+    show("0");
+  }
+
   const esc = value => String(value ?? "").replace(/[&<>"']/g, ch => ({
     "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
   }[ch]));
@@ -538,7 +602,7 @@
       const message = unanswered
         ? "You have " + unanswered + " unanswered question(s). Submit the quiz anyway?"
         : "Submit your quiz now?";
-      if (!window.confirm(message)) return;
+      if (!(await showExamDialog(message,{title:"Submit Quiz",confirmLabel:"Submit Quiz"}))) return;
     }
 
     if (timerInterval) clearInterval(timerInterval);
@@ -602,28 +666,7 @@
 
 
   function setupQuizCalculator() {
-    const keys=["7","8","9","÷","4","5","6","×","1","2","3","−","0",".","C","+","(",")","⌫","="];
-    $("quizCalculatorKeys").innerHTML=keys.map(key=>'<button type="button" data-calc-key="'+key+'">'+key+'</button>').join("");
-    let expression="";
-    $("quizCalculatorKeys").addEventListener("click",event=>{
-      const key=event.target.closest("button")?.dataset.calcKey;
-      if(!key)return;
-      if(key==="C"){expression="";$("quizCalculatorDisplay").value="0";return;}
-      if(key==="⌫"){expression=expression.slice(0,-1);$("quizCalculatorDisplay").value=expression||"0";return;}
-      if(key==="="){
-        try{
-          const normalized=expression.replace(/×/g,"*").replace(/÷/g,"/").replace(/−/g,"-");
-          if(!/^[0-9+*/().\-\s]+$/.test(normalized))throw new Error("Invalid");
-          const tokens=normalized.match(/\d*\.?\d+|[()+*/-]/g)||[];let pos=0;
-          function atom(){const t=tokens[pos++];if(t==="("){const v=expr();if(tokens[pos++]!==")")throw 0;return v;}if(t==="-")return -atom();const n=Number(t);if(!Number.isFinite(n))throw 0;return n;}
-          function term(){let v=atom();while(tokens[pos]==="*"||tokens[pos]==="/"){const op=tokens[pos++],n=atom();v=op==="*"?v*n:v/n;}return v;}
-          function expr(){let v=term();while(tokens[pos]==="+"||tokens[pos]==="-"){const op=tokens[pos++],n=term();v=op==="+"?v+n:v-n;}return v;}
-          const result=expr();if(pos!==tokens.length||!Number.isFinite(result))throw 0;expression=String(result);$("quizCalculatorDisplay").value=expression;
-        }catch{expression="";$("quizCalculatorDisplay").value="Error";}
-        return;
-      }
-      expression+=key;$("quizCalculatorDisplay").value=expression;
-    });
+    setupProfessionalCalculator("quizCalculatorDisplay","quizCalculatorKeys","#questionPanel .numeric-answer");
   }
 
   async function beginQuiz(questionList,attemptData) {
@@ -674,7 +717,7 @@
     });
     $("reviewToolbar").addEventListener("click",showReview);
     $("quitQuiz").addEventListener("click",async()=>{
-      if(!window.confirm("Save your progress and leave this quiz? You can resume it later from Your quizzes.")) return;
+      if(!(await showExamDialog("Your progress will be saved. You can resume it later from Your quizzes.",{title:"Quit with Save",confirmLabel:"Save and Quit"}))) return;
       try { storeCurrentResponse(); await persistProgress(); }
       catch(error) { setStatus("Your progress could not be saved. "+(error.message||""),true); return; }
       window.location.href="/quant/quiz.html";

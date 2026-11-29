@@ -13,7 +13,7 @@
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
   <script defer src="/assets/js/math-renderer.js?v=20261127-math"></script>
-  <script defer src="../assets/js/topic-quiz-test.js?v=20261129-ets-topic"></script>
+  <script defer src="../assets/js/topic-quiz-test.js?v=20261129-pro-calculator"></script>
   <style>
     body{background:#f3f5f9}
     .exam-header{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid #dce2ec;box-shadow:0 2px 9px #1d31500a}
@@ -156,6 +156,29 @@
       .exam-footer .exam-button{flex:1}
     }
 
+/* Refined GRE calculator and branded confirmation lightbox */
+.ets-calculator,.exam-calculator{position:fixed!important;z-index:1000!important;right:24px!important;top:72px!important;width:286px!important;padding:0!important;overflow:hidden;background:#f4f6f9!important;border:1px solid #aeb8c8!important;border-radius:12px!important;box-shadow:0 18px 48px rgba(18,32,56,.28)!important;color:#17233c!important;font-family:Arial,Helvetica,sans-serif}
+.ets-calculator-head,.exam-calculator-head{height:38px;display:flex;align-items:center;justify-content:space-between;padding:0 12px!important;margin:0!important;background:#26364d;color:#fff;font-size:13px}
+.ets-calculator-head button,.exam-calculator-head button{width:26px;height:26px;border:1px solid #73839a!important;border-radius:5px;background:#344a67!important;color:#fff!important;font-size:19px!important;line-height:1;cursor:pointer}
+.ets-calculator-display,.exam-calculator-display{display:block;width:calc(100% - 20px)!important;height:54px!important;margin:10px!important;padding:8px 12px!important;border:1px solid #cbd3df!important;border-radius:6px!important;background:#fff!important;color:#17233c!important;text-align:right!important;font:700 27px/1.2 Arial,Helvetica,sans-serif!important;font-variant-numeric:tabular-nums}
+.ets-calculator-keys,.exam-calculator-keys{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:5px!important;padding:0 10px 10px!important;margin:0!important}
+.ets-calculator-keys button,.exam-calculator-keys button{min-width:0;height:43px;padding:0!important;border:1px solid #b8c3d1!important;border-radius:5px!important;background:linear-gradient(#fff,#e8edf3)!important;color:#26364d!important;font:600 17px Arial,Helvetica,sans-serif!important;box-shadow:0 1px 1px rgba(20,35,55,.12);cursor:pointer;transition:filter .08s,transform .08s}
+.ets-calculator-keys button:hover,.exam-calculator-keys button:hover{filter:brightness(.97)}
+.ets-calculator-keys button:active,.exam-calculator-keys button:active{transform:translateY(1px);filter:brightness(.92)}
+.ets-calculator-keys button[data-calc-key="÷"],.ets-calculator-keys button[data-calc-key="×"],.ets-calculator-keys button[data-calc-key="−"],.ets-calculator-keys button[data-calc-key="+"],.exam-calculator-keys button[data-calc-key="÷"],.exam-calculator-keys button[data-calc-key="×"],.exam-calculator-keys button[data-calc-key="−"],.exam-calculator-keys button[data-calc-key="+"]{background:linear-gradient(#4c719a,#345679)!important;border-color:#294b6d!important;color:#fff!important}
+.ets-calculator-keys button[data-calc-key="C"],.ets-calculator-keys button[data-calc-key="CE"],.exam-calculator-keys button[data-calc-key="C"],.exam-calculator-keys button[data-calc-key="CE"]{background:linear-gradient(#c47b29,#a85b0c)!important;border-color:#96500b!important;color:#fff!important}
+.ets-calculator-keys button[data-calc-key="="],.exam-calculator-keys button[data-calc-key="="]{background:linear-gradient(#354c68,#24384f)!important;border-color:#1e3148!important;color:#fff!important}
+.ets-calculator-keys button[data-calc-key="MR"],.ets-calculator-keys button[data-calc-key="MC"],.ets-calculator-keys button[data-calc-key="M+"],.exam-calculator-keys button[data-calc-key="MR"],.exam-calculator-keys button[data-calc-key="MC"],.exam-calculator-keys button[data-calc-key="M+"]{font-size:14px!important;background:#dce5ef!important}
+.ets-calculator-keys button.transfer-display,.exam-calculator-keys button.transfer-display{grid-column:1/-1;height:40px;background:#344b66!important;border-color:#263c56!important;color:#fff!important;font-size:14px!important;letter-spacing:.01em}
+.ets-calculator-hint,.exam-calculator-hint{padding:0 12px 10px;color:#637188;font-size:10px}
+.exam-dialog-backdrop{position:fixed;inset:0;z-index:2000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(13,24,42,.58);backdrop-filter:blur(3px)}
+.exam-dialog{width:min(430px,100%);overflow:hidden;border:1px solid #d6deea;border-radius:14px;background:#fff;box-shadow:0 24px 70px rgba(0,0,0,.28);font-family:Inter,Arial,sans-serif;color:#17233c}
+.exam-dialog-head{padding:17px 20px;background:#26364d;color:#fff;font-size:15px;font-weight:800}
+.exam-dialog-body{padding:20px;font-size:14px;line-height:1.6;color:#39475d}
+.exam-dialog-actions{display:flex;justify-content:flex-end;gap:9px;padding:0 20px 18px}
+.exam-dialog-actions button{min-width:92px;padding:10px 15px;border:1px solid #cbd5e1;border-radius:7px;background:#fff;color:#344158;font-weight:750;cursor:pointer}
+.exam-dialog-actions button.primary{border-color:#3154c5;background:#3154c5;color:#fff}
+@media(max-width:520px){.ets-calculator,.exam-calculator{right:10px!important;top:60px!important;width:min(286px,calc(100vw - 20px))!important}}
   </style>
   <script src="/assets/js/database-loader.js"></script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
@@ -184,11 +207,7 @@
       <button type="button" id="reviewFlagToolbar">⚑ Flag as Review</button>
     </div>
   </header>
-  <section id="quizCalculator" class="exam-calculator" hidden>
-    <div class="exam-calculator-head"><strong>Calculator</strong><button type="button" id="closeQuizCalculator" aria-label="Close calculator">×</button></div>
-    <input id="quizCalculatorDisplay" type="text" value="0" readonly aria-label="Calculator display">
-    <div id="quizCalculatorKeys" class="exam-calculator-keys"></div>
-  </section>
+  <section id="quizCalculator" class="exam-calculator" hidden><div class="exam-calculator-head"><strong>Calculator</strong><button type="button" id="closeQuizCalculator" aria-label="Close calculator">×</button></div><input id="quizCalculatorDisplay" class="exam-calculator-display" type="text" value="0" readonly aria-label="Calculator display"><div id="quizCalculatorKeys" class="exam-calculator-keys"></div><div class="exam-calculator-hint">Use the keypad or your keyboard. Transfer Display sends the result to a numeric answer.</div></section>
 
   <main class="exam-shell">
     <div id="loadingPanel" class="exam-status">Loading your quiz questions…</div>
