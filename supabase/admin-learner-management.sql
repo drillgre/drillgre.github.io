@@ -10,6 +10,7 @@ create table if not exists public.admin_learner_deletion_audit (
   learner_name text,
   deleted_at timestamptz not null default now()
 );
+alter table public.admin_learner_deletion_audit enable row level security;
 revoke all on public.admin_learner_deletion_audit from public, anon, authenticated;
 
 create or replace function public.admin_list_learners(
