@@ -102,7 +102,7 @@
       else links.appendChild(link);
     };
     ensureNavLink("/community.html", "Daily Challenge", "/pricing.html");
-    ensureNavLink("/community.html#forum", "Forum", "/contact.html");
+    ensureNavLink("/community.html#forum", "Discussion Forum", "/contact.html");
     ensureNavLink("/pricing.html", "Pricing", "/contact.html");
     ensureNavLink("/contact.html", "Contact Us");
   }
