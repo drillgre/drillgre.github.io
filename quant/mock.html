@@ -175,11 +175,11 @@
     </div>
     <div class="ets-subbar">
       <strong id="questionPosition">Question 1 of 12</strong>
-      <span class="ets-clock"><span id="sectionTimer">21:00</span><button type="button" id="hideTimer">Hide Time</button></span>
+      <span class="ets-clock"><span id="timerCard"><span id="timerLabel" hidden>Time remaining</span><strong id="sectionTimer">21:00</strong><small id="timerModeLabel" hidden>Standard GRE timing</small></span><button type="button" id="hideTimer">Hide Time</button></span>
     </div>
     <div class="ets-flags"><button type="button" id="flagGuess">⚑ Flag as Guess</button><button type="button" id="flagReview">⚑ Flag as Review</button></div>
     <div class="ets-workspace"><div id="questionStack"></div></div>
-    <div class="ets-bottom"><span id="answeredCount">0 of 12 answered</span><span id="sectionDescription">Select one or more answer choices.</span><button id="submitSection" type="button">Submit Section</button></div>
+    <div hidden><div id="progressFill"></div></div><div class="ets-bottom"><span id="answeredCount">0 of 12 answered</span><span id="sectionDescription">Select one or more answer choices.</span><button id="submitSection" type="button">Submit Section</button></div>
     <div id="reviewPanel" class="ets-review-panel" hidden><div class="ets-review-head"><strong>Section Review</strong><button type="button" id="closeReview">Close</button></div><p>Select a question to return to it. Marked questions are shown with a flag.</p><div id="reviewGrid" class="ets-review-grid"></div><button id="reviewSubmit" type="button">Submit Section</button></div>
     <div id="calculatorPanel" class="ets-calculator" hidden><div class="ets-calculator-head"><strong>Calculator</strong><button type="button" id="closeCalculator">×</button></div><input id="calculatorDisplay" readonly value="0"><div id="calculatorKeys" class="ets-calculator-keys"></div></div>
   </section>
