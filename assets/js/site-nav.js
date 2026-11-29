@@ -102,6 +102,8 @@
     };
     ensureNavLink("/community.html#forum", "Discussion Forum", "/contact.html");
     ensureNavLink("/pricing.html", "Pricing", "/contact.html");
+    // Remove Contact Us from the main navigation on every page.
+    links.querySelectorAll('a[href="/contact.html"]').forEach(link => link.remove());
   }
 
   // Convert the Vocab Mountain link into the shared Verbal dropdown.
