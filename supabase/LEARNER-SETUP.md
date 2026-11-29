@@ -87,6 +87,10 @@ Run `question-bank-bookmarks-superquiz.sql` after `question-bank-public-count.sq
 
 The database verifies that every question selected for a Superquiz is currently published, available for practice, and bookmarked by the signed-in learner. The attempt-count ledger begins collecting records after this migration is applied; earlier attempts cannot be reconstructed reliably.
 
+## Question Bank first-attempt success rates
+
+After applying `question-bank-attempt-tracking-fix.sql`, run `question-bank-success-rates.sql` in the Supabase SQL Editor. The attempt count on each Question Bank question includes all recorded Question Bank submissions. The success percentage is calculated from each learner's first submission for that question only. Each learner is counted once in the percentage, even if they retry the question. The aggregate function returns no learner-level information. Historical success rates use the attempt log available when this migration is applied; older submissions that were never logged cannot be reconstructed reliably.
+
 ## Word Archery
 
 Run `word-archery.sql` after `vocab-mountain.sql` and `security-hardening.sql`. Word Archery uses published Vocab Mountain words and validates either synonyms or short meanings. Signed-in learners have points, attempts, streaks, and success rates saved to their accounts. Guests can play with statistics stored only in the current browser. Correct answers earn 10 points, with a 5-point bonus on every third consecutive correct answer. The game features timed rounds, three lives, animated bows and arrows, automatic round progression, and an optional full-screen arena. Incorrect answers are added to the learner's **Revisit** list in Vocab Mountain. Signed-in learners sync this status to their account through `vocab_word_progress`; guest status is saved in the current browser. The game also displays a session list of missed words with the selected and correct answers.
