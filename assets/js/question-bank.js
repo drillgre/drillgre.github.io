@@ -526,7 +526,7 @@
           '<button class="bank-open" type="button" data-open-question="' + esc(id) + '">Open full question</button>' +
           bookmarkButtonMarkup(id) +
           likeButtonMarkup(id) +
-          '<button class="bank-share" type="button" data-share-question="' + esc(id) + '">Share question</button>' +
+          '<button class="bank-share" type="button" data-share-question="' + esc(id) + '" aria-label="Share question"><span class="bank-share-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M5 12.2c0-4.1 3.3-7.4 7.4-7.4h2.1V1.5L23 8.8l-8.5 7.3v-3.5h-2.1c-3.1 0-5.8 1.4-7.4 3.8v-4.2Z" fill="currentColor"/><path d="M4 22c.4-4.7 3.3-8.1 8.4-8.1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><span class="bank-share-text">Share</span></button>' +
           (question.stimulus_id ? '<span class="attempt-meta">Includes shared Data Analysis material</span>' : '') +
         '</div>' +
       '</div>' +
@@ -584,7 +584,7 @@
       '<div class="bank-options">' + optionMarkup(question) + '</div>' +
       '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px">' +
         (isGuestUser ? '' : bookmarkButtonMarkup(id) + likeButtonMarkup(id)) +
-        '<button class="bank-share" type="button" data-share-question="' + esc(id) + '">↗ Share</button>' +
+        '<button class="bank-share" type="button" data-share-question="' + esc(id) + '" aria-label="Share question"><span class="bank-share-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M5 12.2c0-4.1 3.3-7.4 7.4-7.4h2.1V1.5L23 8.8l-8.5 7.3v-3.5h-2.1c-3.1 0-5.8 1.4-7.4 3.8v-4.2Z" fill="currentColor"/><path d="M4 22c.4-4.7 3.3-8.1 8.4-8.1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><span class="bank-share-text">Share</span></button>' +
         '<button class="bank-check" id="checkQuestionBankAnswer" type="button">Check answer</button>' +
       '</div>' +
       '<div class="bank-feedback" id="questionBankFeedback" hidden></div>' +
