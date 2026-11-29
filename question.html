@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Open and practise this GRE Quant question on DrillGRE.">
+<meta property="og:type" content="website"><meta property="og:site_name" content="DrillGRE">
+<meta property="og:title" content="GRE Quant Practice Question | DrillGRE">
+<meta property="og:description" content="Try this GRE Quant question and practise for free on DrillGRE.">
+<meta name="twitter:card" content="summary">
+<title>GRE Question | DrillGRE</title>
+<link rel="stylesheet" href="/assets/css/site-nav.css?v=20261129-share">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="/assets/js/math-renderer.js?v=20261127-math"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<script defer src="/assets/js/shared-question.js?v=20261129-share"></script>
+<style>
+:root{--ink:#17213a;--muted:#65728a;--line:#e3e8f1;--blue:#4169ff}
+*{box-sizing:border-box}body{margin:0;background:#f5f7fc;color:var(--ink);font:15px/1.65 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:900px;margin:34px auto 70px;padding:0 18px}.crumb{font-size:12px;color:var(--muted);margin-bottom:18px}.crumb a{color:#3154c5;text-decoration:none}
+.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:clamp(18px,4vw,30px);box-shadow:0 10px 35px rgba(23,33,58,.05)}
+.eyebrow{color:var(--blue);font-size:10px;font-weight:850;letter-spacing:.12em;text-transform:uppercase}
+h1{font-size:clamp(22px,4vw,30px);line-height:1.3;margin:8px 0 18px}.meta{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0 18px}.tag{background:#f0f3fa;color:#526078;border-radius:30px;padding:4px 9px;font-size:11px;font-weight:750}
+.stimulus{background:#f2f5ff;border:1px solid #d0d9fa;border-radius:12px;padding:16px;margin:12px 0}.stimulus p{white-space:pre-line}.prompt{white-space:pre-line;font-size:16px;line-height:1.8;margin:18px 0}.figure{display:block;max-width:100%;max-height:440px;object-fit:contain;margin:15px auto;border-radius:9px}
+.option{display:flex;align-items:flex-start;gap:10px;padding:12px;border:1px solid var(--line);border-radius:10px;margin:8px 0;font-size:14px}.option input{margin-top:5px}.numeric{display:block;width:min(100%,320px);padding:11px;border:1px solid #cbd5e1;border-radius:9px;font:inherit}
+.actions{display:flex;flex-wrap:wrap;gap:9px;margin:22px 0 10px}.btn{border:1px solid #d5ddec;border-radius:9px;background:#fff;color:#30405c;padding:10px 14px;font:700 12px inherit;text-decoration:none;cursor:pointer}.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}.btn:disabled{opacity:.55;cursor:wait}
+.note{font-size:12px;color:var(--muted);margin-top:13px}.feedback{padding:13px;border-radius:10px;background:#f4f7fc;margin-top:14px}.feedback.good{background:#effaf3;border:1px solid #bde5ca}.feedback.bad{background:#fff4f2;border:1px solid #f0d0ca}
+.share-tools{border-top:1px solid var(--line);margin-top:24px;padding-top:18px}.share-tools h2{font-size:16px;margin:0 0 8px}.share-preview{width:min(100%,620px);margin:16px auto 0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}.share-preview img{display:block;width:100%;height:auto}.share-card{position:fixed;left:-10000px;top:0;width:1200px;padding:68px 76px;background:#f5f7fc;color:#17213a;font-family:Arial,sans-serif}.share-card-inner{background:#fff;border:2px solid #e3e8f1;border-radius:26px;padding:58px 62px;min-height:600px}.share-brand{font-size:30px;font-weight:900;color:#17213a;letter-spacing:-1px}.share-brand span{color:#4169ff}.share-label{margin-top:42px;color:#4169ff;font-size:18px;font-weight:800;letter-spacing:3px}.share-question{font-size:33px;line-height:1.5;font-weight:700;margin:24px 0}.share-option{font-size:25px;line-height:1.5;margin:10px 0;color:#334155}.share-footer{margin-top:45px;border-top:2px solid #e8edf5;padding-top:22px;color:#526078;font-size:19px}.share-footer strong{color:#4169ff}
+@media(max-width:600px){main{margin-top:20px}.actions .btn{flex:1 1 42%;text-align:center}}
+</style>
+</head>
+<body>
+<header class="drillgre-site-header"><div class="drillgre-nav-shell">
+<a class="drillgre-brand" href="/" aria-label="DrillGRE home"><span class="drillgre-brand-mark">D</span><span class="drillgre-brand-name">Drill<span>GRE</span></span><span class="drillgre-free-tag">FREE</span></a>
+<button class="drillgre-nav-toggle" type="button" data-site-nav-toggle aria-label="Open navigation" aria-expanded="false">☰</button>
+<nav class="drillgre-nav-links" data-site-nav-links aria-label="Main navigation"><a href="/quant/index.html">Quant</a><a href="/vocab.html">Vocab Mountain</a><a href="/leaderboard.html">Leaderboard</a><a href="/quant/mock.html">Mock Tests</a></nav>
+<div class="drillgre-nav-actions"><a class="drillgre-account-link" data-site-auth-link href="/account.html">Login / Sign up</a><a class="drillgre-start-link" href="/quant/question-bank.html">Question Bank →</a></div>
+</div></header>
+<main>
+<div class="crumb"><a href="/">Home</a> / <a href="/quant/question-bank.html">Question Bank</a> / Shared question</div>
+<div id="status" class="panel">Loading the shared question…</div>
+<section id="questionPanel" class="panel" hidden>
+<div class="eyebrow">DrillGRE · GRE Quant practice</div><h1 id="questionTitle">Shared GRE question</h1><div id="meta" class="meta"></div>
+<div id="stimulus"></div><div id="prompt" class="prompt"></div><div id="figure"></div><div id="options"></div>
+<div id="practiceActions" class="actions" hidden><button id="checkAnswer" class="btn primary">Check answer</button></div>
+<div id="feedback" class="feedback" hidden></div>
+<p id="accessNote" class="note"></p>
+<div class="share-tools"><h2>Share this question</h2><p class="note">Download or share a branded image of this question, together with its public practice link.</p>
+<div class="actions">
+<button id="shareNative" class="btn primary">Share image + link</button><button id="downloadImage" class="btn">Download image</button><button id="copyImage" class="btn">Copy image</button><button id="copyLink" class="btn">Copy link</button>
+<a id="facebookShare" class="btn" target="_blank" rel="noopener">Facebook</a><a id="redditShare" class="btn" target="_blank" rel="noopener">Reddit</a><a id="emailShare" class="btn">Email</a>
+</div><div class="share-preview"><img id="sharePreview" alt="DrillGRE question share image" hidden></div>
+</div>
+</section>
+</main>
+<div id="shareCard" class="share-card" aria-hidden="true"><div class="share-card-inner">
+<div class="share-brand">Drill<span>GRE</span></div><div class="share-label">GRE QUANTITATIVE REASONING</div><div id="shareCardMeta" style="font-size:18px;color:#65728a;margin-top:12px"></div>
+<div id="shareCardQuestion" class="share-question"></div><div id="shareCardOptions"></div>
+<div class="share-footer">Try this question and practise for free at <strong>drillgre.com</strong><br><span id="shareCardUrl" style="font-size:15px"></span></div>
+</div></div>
+</body></html>
