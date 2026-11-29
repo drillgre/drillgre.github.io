@@ -102,7 +102,6 @@
     };
     ensureNavLink("/community.html#forum", "Discussion Forum", "/contact.html");
     ensureNavLink("/pricing.html", "Pricing", "/contact.html");
-    ensureNavLink("/contact.html", "Contact Us");
   }
 
   // Convert the Vocab Mountain link into the shared Verbal dropdown.
