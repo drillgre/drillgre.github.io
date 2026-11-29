@@ -7,7 +7,7 @@ create policy "Public read visible discussion posts"
 on public.gre_discussion_posts
 for select
 to anon, authenticated
-using (is_hidden = false or (auth.uid() is not null and public.gre_is_admin()));
+using (is_hidden = false);
 
 drop policy if exists "Public read visible discussion replies" on public.gre_discussion_replies;
 create policy "Public read visible discussion replies"
