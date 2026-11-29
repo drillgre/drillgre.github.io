@@ -43,9 +43,9 @@ begin
   from (
     select
       requested.question_id,
-      count(log.id)::integer as total_attempts,
-      count(first_log.learner_id)::integer as first_attempts,
-      count(*) filter(where first_log.is_correct)::integer as first_attempt_correct
+      coalesce(total_stats.total_attempts,0)::integer as total_attempts,
+      coalesce(first_stats.first_attempts,0)::integer as first_attempts,
+      coalesce(first_stats.first_attempt_correct,0)::integer as first_attempt_correct
     from (
       select distinct unnest(coalesce(p_question_ids,'{}'::text[])) as question_id
     ) requested
@@ -53,19 +53,26 @@ begin
       on q.id::text=requested.question_id
       and q.published=true
       and q.question_usage in ('practice','both')
-    left join public.gre_question_bank_attempt_log log
-      on log.question_id=q.id
-      and log.source='question_bank'
     left join lateral (
-      select first_submission.learner_id,first_submission.is_correct
-      from public.gre_question_bank_attempt_log first_submission
-      where first_submission.question_id=q.id
-        and first_submission.source='question_bank'
-        and first_submission.learner_id is not null
-      order by first_submission.attempted_at asc,first_submission.id asc
-      limit 1
-    ) first_log on true
-    group by requested.question_id
+      select count(*)::integer as total_attempts
+      from public.gre_question_bank_attempt_log log
+      where log.question_id=q.id
+        and log.source='question_bank'
+    ) total_stats on true
+    left join lateral (
+      select
+        count(*)::integer as first_attempts,
+        count(*) filter(where first_submission.is_correct)::integer as first_attempt_correct
+      from (
+        select distinct on (log.learner_id)
+          log.learner_id,log.is_correct
+        from public.gre_question_bank_attempt_log log
+        where log.question_id=q.id
+          and log.source='question_bank'
+          and log.learner_id is not null
+        order by log.learner_id,log.attempted_at asc,log.id asc
+      ) first_submission
+    ) first_stats on true
   ) x;
 
   return coalesce(v_stats,'{}'::jsonb);
