@@ -273,3 +273,13 @@ Run `quiz-progress.sql` after `topic-quiz.sql`. It adds:
 - Account-level lesson completion, synchronised across devices.
 - Dashboard counts for lessons completed, quizzes attempted and completed, and mock tests completed.
 - Completed topic quiz counts on the opt-in leaderboard. Leaderboard ranking remains based on the best completed mock score because topic quiz results have different question counts and are not comparable to the 130–170 mock scale.
+
+
+## Admin learner management
+
+Run `admin-learner-management.sql` once after the learner account, mock-test, topic-quiz, Question Bank progress, and vocabulary progress scripts have been installed. This adds two administrator-only server functions used by the visual **Admin → Learners** workspace:
+
+- `admin_list_learners` returns learner account details and aggregate practice activity for the admin directory.
+- `admin_delete_learner` permanently deletes a learner account and its identifiable mock and topic-quiz attempts. Other account-owned progress is removed through the existing Auth foreign-key cascades. A restricted deletion audit record is retained.
+
+After the platform owner installs this one-time database migration, administrators do not need the Supabase SQL Editor, SQL statements, database keys, or Supabase developer tools. They sign in to `/admin.html` and use the Learners tab to search, filter by country, sort, view learner profiles and activity, send password-reset emails, export CSV, and delete learner accounts. Deletion is permanent and requires confirmation.
