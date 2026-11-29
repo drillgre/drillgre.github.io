@@ -305,8 +305,8 @@
       }
       Object.entries(data || {}).forEach(([id,stats]) => {
         attemptCounts.set(String(id),Number(stats?.total_attempts || 0));
-        attemptSuccessRates.set(String(id),stats?.success_rate === null || stats?.success_rate === undefined
-          ? null : Number(stats.success_rate));
+        attemptSuccessRates.set(String(id),stats?.first_attempt_success_rate === null || stats?.first_attempt_success_rate === undefined
+          ? null : Number(stats.first_attempt_success_rate));
       });
     }
   }
@@ -357,7 +357,7 @@
     const count = Number(attemptCounts.get(String(id)) || 0);
     const rate = attemptSuccessRates.get(String(id));
     const rateLabel = rate === null || rate === undefined ? "—" : Number(rate).toFixed(1) + "%";
-    return count.toLocaleString() + " attempts · " + rateLabel + " success";
+    return count.toLocaleString() + " attempts · " + rateLabel + " first-attempt success";
   }
 
   async function fetchAttemptStatsForIds(ids) {
@@ -369,8 +369,8 @@
     }
     Object.entries(data || {}).forEach(([id,stats]) => {
       attemptCounts.set(String(id),Number(stats?.total_attempts || 0));
-      attemptSuccessRates.set(String(id),stats?.success_rate === null || stats?.success_rate === undefined
-        ? null : Number(stats.success_rate));
+      attemptSuccessRates.set(String(id),stats?.first_attempt_success_rate === null || stats?.first_attempt_success_rate === undefined
+        ? null : Number(stats.first_attempt_success_rate));
       document.querySelectorAll('[data-attempt-count="' + CSS.escape(String(id)) + '"]').forEach(element => {
         element.textContent = formatAttemptStats(id);
       });
