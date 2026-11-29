@@ -288,3 +288,8 @@ After the platform owner installs this one-time database migration, administrato
 ## Question Bank attempt tracking repair
 
 After applying `question-bank-diagnostics.sql` and `question-bank-bookmarks-superquiz.sql`, run `question-bank-attempt-tracking-fix.sql`. The current Question Bank page calls the three-argument grading function (including time spent). This repair ensures that this exact function writes each submitted answer to the aggregate attempt log used by the question cards, returns the updated total attempt count immediately, and reports both first-attempt success rate and overall average success rate across all Question Bank submissions. It also backfills historical attempt totals where the saved learner-level attempt count and first-attempt result are known. Historical intermediate answer correctness cannot be reconstructed exactly; the backfill therefore uses the saved latest result for later attempts.
+
+
+## Per-question success rates
+
+After applying `question-bank-attempt-tracking-fix.sql`, run `question-bank-success-rates.sql`. This adds a secure aggregate RPC that returns each published practice question's total submissions and percentage answered correctly. The Question Bank displays this as `N attempts · X% success` beside each question. The percentage is calculated across all recorded submissions for that question, not only the current learner's attempts. No learner-level information is exposed by the aggregate function.

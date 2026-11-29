@@ -27,6 +27,7 @@
   let progressById = new Map();
   let bookmarkedIds = new Set();
   let attemptCounts = new Map();
+  let attemptSuccessRates = new Map();
   let likeCounts = new Map();
   let likedIds = new Set();
   let bookmarkFeatureAvailable = true;
@@ -290,17 +291,23 @@
   async function fetchAttemptCounts(questions) {
     attemptCountsAvailable = true;
     attemptCounts = new Map();
+    attemptSuccessRates = new Map();
     const ids = questions.map(question => String(question.id));
     for (let index=0; index<ids.length; index+=200) {
       const batch = ids.slice(index,index+200);
-      const {data,error} = await db.rpc("get_gre_question_bank_attempt_counts",{p_question_ids:batch});
+      const {data,error} = await db.rpc("get_gre_question_bank_attempt_stats",{p_question_ids:batch});
       if (error) {
         attemptCountsAvailable = false;
         attemptCounts = new Map();
-        console.warn("Question attempt counts unavailable:",error);
+        attemptSuccessRates = new Map();
+        console.warn("Question attempt statistics unavailable:",error);
         break;
       }
-      Object.entries(data || {}).forEach(([id,count]) => attemptCounts.set(String(id),Number(count || 0)));
+      Object.entries(data || {}).forEach(([id,stats]) => {
+        attemptCounts.set(String(id),Number(stats?.total_attempts || 0));
+        attemptSuccessRates.set(String(id),stats?.success_rate === null || stats?.success_rate === undefined
+          ? null : Number(stats.success_rate));
+      });
     }
   }
 
@@ -340,7 +347,33 @@
     const key = String(id);
     attemptCounts.set(key,Number(count || 0));
     document.querySelectorAll('[data-attempt-count="' + CSS.escape(key) + '"]').forEach(element => {
-      element.textContent = Number(count || 0).toLocaleString() + " attempts";
+      element.textContent = formatAttemptStats(key);
+    });
+    // Refresh the aggregate percentage after each newly submitted answer.
+    fetchAttemptStatsForIds([key]);
+  }
+
+  function formatAttemptStats(id) {
+    const count = Number(attemptCounts.get(String(id)) || 0);
+    const rate = attemptSuccessRates.get(String(id));
+    const rateLabel = rate === null || rate === undefined ? "—" : Number(rate).toFixed(1) + "%";
+    return count.toLocaleString() + " attempts · " + rateLabel + " success";
+  }
+
+  async function fetchAttemptStatsForIds(ids) {
+    if (!attemptCountsAvailable || !ids.length) return;
+    const {data,error} = await db.rpc("get_gre_question_bank_attempt_stats",{p_question_ids:ids});
+    if (error) {
+      console.warn("Could not refresh question success rate:",error);
+      return;
+    }
+    Object.entries(data || {}).forEach(([id,stats]) => {
+      attemptCounts.set(String(id),Number(stats?.total_attempts || 0));
+      attemptSuccessRates.set(String(id),stats?.success_rate === null || stats?.success_rate === undefined
+        ? null : Number(stats.success_rate));
+      document.querySelectorAll('[data-attempt-count="' + CSS.escape(String(id)) + '"]').forEach(element => {
+        element.textContent = formatAttemptStats(id);
+      });
     });
   }
 
@@ -486,7 +519,7 @@
           '<span class="bank-tag">' + esc(questionTypeLabel(question.question_type)) + '</span>' +
           '<span class="bank-tag">Difficulty ' + esc(question.difficulty ?? "—") + '/5</span>' +
           '<span data-question-status>' + statusBadgeMarkup(progress?.status) + '</span>' +
-          '<span class="bank-attempt-count" title="Total submitted attempts for this question" data-attempt-count="' + esc(id) + '">' + (attemptCountsAvailable ? (attemptCounts.get(id) ?? 0).toLocaleString() : "—") + ' attempts</span>' +
+          '<span class="bank-attempt-count" title="Total submitted attempts for this question" data-attempt-count="' + esc(id) + '">' + (attemptCountsAvailable ? formatAttemptStats(id) : "—") + '</span>' +
         '</div>' +
         '<p class="bank-excerpt">' + esc(shortened || "Question text unavailable.") + '</p>' +
         '<div class="bank-card-actions">' +
@@ -543,7 +576,7 @@
         '<span class="bank-question-number">' + esc(questionTypeLabel(question.question_type)) + '</span>' +
         '<span class="bank-tag">' + esc(category) + (subtopic ? ' · ' + esc(subtopic) : '') + '</span>' +
         '<span class="bank-tag">Difficulty ' + esc(question.difficulty ?? "—") + '/5</span>' +
-        (isGuestUser ? '<span class="bank-tag">Guest practice</span>' : '<span data-dialog-status>' + statusBadgeMarkup(progress?.status) + '</span><span class="bank-attempt-count" data-attempt-count="' + esc(id) + '">' + (attemptCountsAvailable ? (attemptCounts.get(id) ?? 0).toLocaleString() : "—") + ' attempts</span>') +
+        (isGuestUser ? '<span class="bank-tag">Guest practice</span>' : '<span data-dialog-status>' + statusBadgeMarkup(progress?.status) + '</span><span class="bank-attempt-count" data-attempt-count="' + esc(id) + '">' + (attemptCountsAvailable ? formatAttemptStats(id) : "—") + '</span>') +
       '</div>' +
       stimulusMarkup(question,true) +
       '<div class="bank-modal-prompt">' + esc(question.question_text || "") + '</div>' +
@@ -1002,7 +1035,7 @@
         $("bankStatus").textContent = !bookmarkFeatureAvailable
           ? "Bookmark and Superquiz features require supabase/question-bank-bookmarks-superquiz.sql. Question browsing remains available."
           : !attemptCountsAvailable
-            ? "Total attempt counts require supabase/question-bank-bookmarks-superquiz.sql. Question practice remains available."
+            ? "Question attempt counts and success rates require supabase/question-bank-success-rates.sql. Question practice remains available."
             : "Question likes require supabase/question-bank-likes.sql. Question browsing remains available.";
       }
       if (!allQuestions.length) {
