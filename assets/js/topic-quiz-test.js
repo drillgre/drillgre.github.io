@@ -296,6 +296,14 @@
       : "";
     const stimulus = q.stimulus_id ? sharedStimulusMarkup(q) : "";
     const flagged = state.flagged.includes(String(q.id));
+    const guessed = (state.guessed || []).includes(String(q.id));
+    const marked = (state.marked || []).includes(String(q.id));
+    $("toolbarQuestionPosition").textContent = "Question " + (index+1) + " of " + questions.length;
+    $("backToolbar").disabled = index === 0;
+    $("nextToolbar").disabled = index === questions.length - 1;
+    $("markToolbar").classList.toggle("active",marked);
+    $("reviewFlagToolbar").classList.toggle("active",flagged);
+    $("guessToolbar").classList.toggle("active",guessed);
     $("questionPanel").innerHTML =
       '<div class="question-panel-head">' +
         '<span class="question-count-label">Question ' + (index+1) + ' of ' + questions.length + '</span>' +
@@ -343,16 +351,19 @@
   function renderReviewSummary() {
     const unanswered = questions.filter(q => !responseIsAnswered(q)).length;
     const flagged = questions.filter(q => state.flagged.includes(String(q.id))).length;
+    const marked = questions.filter(q => (state.marked||[]).includes(String(q.id))).length;
     $("reviewSummary").innerHTML =
       '<div style="display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:#344158;margin:14px 0">' +
         '<span><b>' + (questions.length-unanswered) + '</b> answered</span>' +
         '<span><b>' + unanswered + '</b> unanswered</span>' +
-        '<span><b>' + flagged + '</b> marked for review</span>' +
+        '<span><b>' + flagged + '</b> flagged for review</span>' +
+        '<span><b>' + marked + '</b> marked</span>' +
       '</div>' +
-      '<table class="review-table"><thead><tr><th>Question</th><th>Status</th><th>Review mark</th><th></th></tr></thead><tbody>' +
+      '<table class="review-table"><thead><tr><th>Question</th><th>Status</th><th>Flagged for review</th><th>Marked</th><th></th></tr></thead><tbody>' +
       questions.map((q,index) => '<tr><td>Question ' + (index+1) + '</td>' +
         '<td>' + (responseIsAnswered(q) ? "Answered" : "Not answered") + '</td>' +
-        '<td>' + (state.flagged.includes(String(q.id)) ? "Marked" : "—") + '</td>' +
+        '<td>' + (state.flagged.includes(String(q.id)) ? "Yes" : "—") + '</td>' +
+        '<td>' + ((state.marked||[]).includes(String(q.id)) ? "Yes" : "—") + '</td>' +
         '<td><button type="button" data-return-question="' + index + '">Review</button></td></tr>').join("") +
       '</tbody></table>';
     $("reviewSummary").querySelectorAll("[data-return-question]").forEach(button => {
@@ -589,6 +600,32 @@
     if (state.deadlineAt !== null) timerInterval = setInterval(renderTimer,1000);
   }
 
+
+  function setupQuizCalculator() {
+    const keys=["7","8","9","÷","4","5","6","×","1","2","3","−","0",".","C","+","(",")","⌫","="];
+    $("quizCalculatorKeys").innerHTML=keys.map(key=>'<button type="button" data-calc-key="'+key+'">'+key+'</button>').join("");
+    let expression="";
+    $("quizCalculatorKeys").addEventListener("click",event=>{
+      const key=event.target.closest("button")?.dataset.calcKey;
+      if(!key)return;
+      if(key==="C"){expression="";$("quizCalculatorDisplay").value="0";return;}
+      if(key==="⌫"){expression=expression.slice(0,-1);$("quizCalculatorDisplay").value=expression||"0";return;}
+      if(key==="="){
+        try{
+          const normalized=expression.replace(/×/g,"*").replace(/÷/g,"/").replace(/−/g,"-");
+          if(!/^[0-9+*/().\-\s]+$/.test(normalized))throw new Error("Invalid");
+          const tokens=normalized.match(/\d*\.?\d+|[()+*/-]/g)||[];let pos=0;
+          function atom(){const t=tokens[pos++];if(t==="("){const v=expr();if(tokens[pos++]!==")")throw 0;return v;}if(t==="-")return -atom();const n=Number(t);if(!Number.isFinite(n))throw 0;return n;}
+          function term(){let v=atom();while(tokens[pos]==="*"||tokens[pos]==="/"){const op=tokens[pos++],n=atom();v=op==="*"?v*n:v/n;}return v;}
+          function expr(){let v=term();while(tokens[pos]==="+"||tokens[pos]==="-"){const op=tokens[pos++],n=term();v=op==="+"?v+n:v-n;}return v;}
+          const result=expr();if(pos!==tokens.length||!Number.isFinite(result))throw 0;expression=String(result);$("quizCalculatorDisplay").value=expression;
+        }catch{expression="";$("quizCalculatorDisplay").value="Error";}
+        return;
+      }
+      expression+=key;$("quizCalculatorDisplay").value=expression;
+    });
+  }
+
   async function beginQuiz(questionList,attemptData) {
     questions = questionList;
     state = {
@@ -602,7 +639,9 @@
       deadlineAt:attemptData.deadline_at ? new Date(attemptData.deadline_at).getTime() : null,
       currentIndex:Math.max(0,Math.min(questions.length-1,Number(attemptData.current_position || 0))),
       responses:attemptData.responses || {},
-      flagged:(attemptData.flagged_question_ids || []).map(String)
+      flagged:(attemptData.flagged_question_ids || []).map(String),
+      guessed:[],
+      marked:[]
     };
     saveState();
 
@@ -618,6 +657,36 @@
     renderCurrentQuestion();
 
     $("previousQuestion").addEventListener("click",() => goToQuestion(state.currentIndex-1));
+    $("backToolbar").addEventListener("click",() => goToQuestion(state.currentIndex-1));
+    $("nextToolbar").addEventListener("click",() => goToQuestion(state.currentIndex+1));
+    $("markToolbar").addEventListener("click",() => {
+      const id=String(questions[state.currentIndex]?.id);
+      state.marked=state.marked||[];
+      state.marked=state.marked.includes(id)?state.marked.filter(value=>value!==id):[...state.marked,id];
+      saveState(); renderCurrentQuestion();
+    });
+    $("reviewFlagToolbar").addEventListener("click",() => $("flagQuestion")?.click());
+    $("guessToolbar").addEventListener("click",() => {
+      const id=String(questions[state.currentIndex]?.id);
+      state.guessed=state.guessed||[];
+      state.guessed=state.guessed.includes(id)?state.guessed.filter(value=>value!==id):[...state.guessed,id];
+      saveState(); renderCurrentQuestion();
+    });
+    $("reviewToolbar").addEventListener("click",showReview);
+    $("quitQuiz").addEventListener("click",async()=>{
+      if(!window.confirm("Save your progress and leave this quiz? You can resume it later from Your quizzes.")) return;
+      try { storeCurrentResponse(); await persistProgress(); }
+      catch(error) { setStatus("Your progress could not be saved. "+(error.message||""),true); return; }
+      window.location.href="/quant/quiz.html";
+    });
+    $("hideQuizTimer").addEventListener("click",()=>{
+      const hidden=$("timerCard").style.visibility==="hidden";
+      $("timerCard").style.visibility=hidden?"visible":"hidden";
+      $("hideQuizTimer").textContent=hidden?"⊖ Hide Time":"⊕ Show Time";
+    });
+    $("calculatorToggle").addEventListener("click",()=>$("quizCalculator").hidden=!$("quizCalculator").hidden);
+    $("closeQuizCalculator").addEventListener("click",()=>$("quizCalculator").hidden=true);
+    setupQuizCalculator();
     $("nextQuestion").addEventListener("click",() => goToQuestion(state.currentIndex+1));
     $("reviewQuiz").addEventListener("click",showReview);
     $("returnToQuiz").addEventListener("click",() => {
@@ -700,7 +769,9 @@
         deadlineAt:data.deadline_at ? new Date(data.deadline_at).getTime() : null,
         currentIndex:0,
         responses:data.responses || {},
-        flagged:(data.flagged_question_ids || []).map(String)
+        flagged:(data.flagged_question_ids || []).map(String),
+        guessed:[],
+        marked:[]
       };
       $("loadingPanel").hidden = true;
       renderResults(data.review || [],Math.max(0,Math.round((Date.now()-state.startedAt)/1000)));
