@@ -297,10 +297,11 @@
     const stimulus = q.stimulus_id ? sharedStimulusMarkup(q) : "";
     const flagged = state.flagged.includes(String(q.id));
     const guessed = (state.guessed || []).includes(String(q.id));
+    const marked = (state.marked || []).includes(String(q.id));
     $("toolbarQuestionPosition").textContent = "Question " + (index+1) + " of " + questions.length;
     $("backToolbar").disabled = index === 0;
     $("nextToolbar").disabled = index === questions.length - 1;
-    $("markToolbar").classList.toggle("active",flagged);
+    $("markToolbar").classList.toggle("active",marked);
     $("reviewFlagToolbar").classList.toggle("active",flagged);
     $("guessToolbar").classList.toggle("active",guessed);
     $("questionPanel").innerHTML =
@@ -350,16 +351,19 @@
   function renderReviewSummary() {
     const unanswered = questions.filter(q => !responseIsAnswered(q)).length;
     const flagged = questions.filter(q => state.flagged.includes(String(q.id))).length;
+    const marked = questions.filter(q => (state.marked||[]).includes(String(q.id))).length;
     $("reviewSummary").innerHTML =
       '<div style="display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:#344158;margin:14px 0">' +
         '<span><b>' + (questions.length-unanswered) + '</b> answered</span>' +
         '<span><b>' + unanswered + '</b> unanswered</span>' +
-        '<span><b>' + flagged + '</b> marked for review</span>' +
+        '<span><b>' + flagged + '</b> flagged for review</span>' +
+        '<span><b>' + marked + '</b> marked</span>' +
       '</div>' +
-      '<table class="review-table"><thead><tr><th>Question</th><th>Status</th><th>Review mark</th><th></th></tr></thead><tbody>' +
+      '<table class="review-table"><thead><tr><th>Question</th><th>Status</th><th>Flagged for review</th><th>Marked</th><th></th></tr></thead><tbody>' +
       questions.map((q,index) => '<tr><td>Question ' + (index+1) + '</td>' +
         '<td>' + (responseIsAnswered(q) ? "Answered" : "Not answered") + '</td>' +
-        '<td>' + (state.flagged.includes(String(q.id)) ? "Marked" : "—") + '</td>' +
+        '<td>' + (state.flagged.includes(String(q.id)) ? "Yes" : "—") + '</td>' +
+        '<td>' + ((state.marked||[]).includes(String(q.id)) ? "Yes" : "—") + '</td>' +
         '<td><button type="button" data-return-question="' + index + '">Review</button></td></tr>').join("") +
       '</tbody></table>';
     $("reviewSummary").querySelectorAll("[data-return-question]").forEach(button => {
@@ -636,7 +640,8 @@
       currentIndex:Math.max(0,Math.min(questions.length-1,Number(attemptData.current_position || 0))),
       responses:attemptData.responses || {},
       flagged:(attemptData.flagged_question_ids || []).map(String),
-      guessed:[]
+      guessed:[],
+      marked:[]
     };
     saveState();
 
@@ -654,7 +659,12 @@
     $("previousQuestion").addEventListener("click",() => goToQuestion(state.currentIndex-1));
     $("backToolbar").addEventListener("click",() => goToQuestion(state.currentIndex-1));
     $("nextToolbar").addEventListener("click",() => goToQuestion(state.currentIndex+1));
-    $("markToolbar").addEventListener("click",() => $("flagQuestion")?.click());
+    $("markToolbar").addEventListener("click",() => {
+      const id=String(questions[state.currentIndex]?.id);
+      state.marked=state.marked||[];
+      state.marked=state.marked.includes(id)?state.marked.filter(value=>value!==id):[...state.marked,id];
+      saveState(); renderCurrentQuestion();
+    });
     $("reviewFlagToolbar").addEventListener("click",() => $("flagQuestion")?.click());
     $("guessToolbar").addEventListener("click",() => {
       const id=String(questions[state.currentIndex]?.id);
@@ -760,7 +770,8 @@
         currentIndex:0,
         responses:data.responses || {},
         flagged:(data.flagged_question_ids || []).map(String),
-        guessed:[]
+        guessed:[],
+        marked:[]
       };
       $("loadingPanel").hidden = true;
       renderResults(data.review || [],Math.max(0,Math.round((Date.now()-state.startedAt)/1000)));
