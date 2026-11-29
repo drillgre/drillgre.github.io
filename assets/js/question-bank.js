@@ -33,6 +33,7 @@
   let attemptCountsAvailable = true;
   let likeFeatureAvailable = true;
   let currentQuestion = null;
+  let isGuestUser = false;
 
   const esc = value => String(value ?? "").replace(/[&<>"']/g, ch => ({
     "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
@@ -427,20 +428,18 @@
         '<span class="bank-question-number">' + esc(questionTypeLabel(question.question_type)) + '</span>' +
         '<span class="bank-tag">' + esc(category) + (subtopic ? ' · ' + esc(subtopic) : '') + '</span>' +
         '<span class="bank-tag">Difficulty ' + esc(question.difficulty ?? "—") + '/5</span>' +
-        '<span data-dialog-status>' + statusBadgeMarkup(progress?.status) + '</span>' +
-      '<span class="bank-attempt-count" data-attempt-count="' + esc(id) + '">' + (attemptCountsAvailable ? (attemptCounts.get(id) ?? 0).toLocaleString() : "—") + ' attempts</span>' +
+        (isGuestUser ? '<span class="bank-tag">Guest practice</span>' : '<span data-dialog-status>' + statusBadgeMarkup(progress?.status) + '</span><span class="bank-attempt-count" data-attempt-count="' + esc(id) + '">' + (attemptCountsAvailable ? (attemptCounts.get(id) ?? 0).toLocaleString() : "—") + ' attempts</span>') +
       '</div>' +
       stimulusMarkup(question,true) +
       '<div class="bank-modal-prompt">' + esc(question.question_text || "") + '</div>' +
       figure +
       '<div class="bank-options">' + optionMarkup(question) + '</div>' +
       '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px">' +
-        bookmarkButtonMarkup(id) +
-        likeButtonMarkup(id) +
+        (isGuestUser ? '' : bookmarkButtonMarkup(id) + likeButtonMarkup(id)) +
         '<button class="bank-check" id="checkQuestionBankAnswer" type="button">Check answer</button>' +
       '</div>' +
       '<div class="bank-feedback" id="questionBankFeedback" hidden></div>' +
-      '<p class="attempt-meta" id="questionStatusHelp" style="margin-top:12px">A correct answer is marked Done. An incorrect answer is marked Review until you answer correctly.</p>';
+      (isGuestUser ? '<p class="attempt-meta" style="margin-top:12px">Guest practice: your answers are checked, but progress is not saved.</p>' : '<p class="attempt-meta" id="questionStatusHelp" style="margin-top:12px">A correct answer is marked Done. An incorrect answer is marked Review until you answer correctly.</p>');
 
     const displayIndex = visibleQuestions.findIndex(item => String(item.id) === id);
     const displayNumber = displayIndex + 1;
@@ -567,16 +566,21 @@
     feedback.textContent = "Checking your answer and saving progress…";
 
     try {
-      const {data:grade,error} = await db.rpc("grade_gre_question_bank_item", {
-        p_question_id:String(currentQuestion.id),
-        p_response:response,
-        p_time_spent_seconds:window.DrillGREQuestionBankTimer?.getElapsedSeconds?.() ?? 0
-      });
+      const {data:grade,error} = isGuestUser
+        ? await db.rpc("grade_gre_guest_question_bank_item", {
+            p_question_id:String(currentQuestion.id),
+            p_response:response
+          })
+        : await db.rpc("grade_gre_question_bank_item", {
+            p_question_id:String(currentQuestion.id),
+            p_response:response,
+            p_time_spent_seconds:window.DrillGREQuestionBankTimer?.getElapsedSeconds?.() ?? 0
+          });
       if (error) throw error;
       if (grade?.error) throw new Error(grade.error);
 
       const status = grade.status || (grade.correct ? "done" : "review");
-      markCardStatus(currentQuestion.id, status, grade);
+      if (!isGuestUser) markCardStatus(currentQuestion.id, status, grade);
       feedback.className = "bank-feedback " + (grade.correct ? "correct" : "incorrect");
       feedback.innerHTML = '<strong>' + (grade.correct ? "Correct!" : "Not quite.") + '</strong>' +
         '<div>Correct answer: ' + esc(answerLabel(grade.correct_answer)) + '</div>' +
@@ -584,7 +588,7 @@
       button.textContent = grade.correct ? "Done" : "Try again";
       button.disabled = !!grade.correct;
       $("questionDialogBody").querySelectorAll("input").forEach(input => input.disabled = !!grade.correct);
-      if (!grade.correct) {
+      if (!grade.correct && !isGuestUser) {
         const oldReason = $("questionDialogBody").querySelector(".bank-mistake-reason");
         if (oldReason) oldReason.remove();
         feedback.insertAdjacentHTML("afterend",mistakeReasonMarkup(currentQuestion.id));
@@ -809,9 +813,10 @@
       $("bankCompletedSummary").hidden = true;
       $("openBankDiagnostics").hidden = true;
       $("bankAuthGate").hidden = true;
+      isGuestUser = true;
       $("bankWorkspace").hidden = false;
       $("bankStatus").hidden = false;
-      $("bankStatus").textContent = "Guest access: loading a random sample of published questions. Sign in to save progress, bookmarks, and mistake reasons.";
+      $("bankStatus").textContent = "Guest access: loading the fixed sample of 50 published practice questions. Sign in to save progress, bookmarks, and mistake reasons.";
       ["bankSearch","bankCategory","bankSubtopic","bankType","bankDifficulty","bankSavedFilter"].forEach(id => {
         $(id).addEventListener(id === "bankSearch" ? "input" : "change",() => {
           if (id === "bankCategory") updateSubtopicFilter();
@@ -832,7 +837,7 @@
         applyFilters();
         $("bankTotal").textContent = allQuestions.length.toLocaleString();
         $("bankCountLabel").textContent = "of " + (publicQuestionCount ?? "—").toLocaleString() + " total questions";
-        $("bankStatus").textContent = "You are viewing " + allQuestions.length + " randomly selected questions out of " + (publicQuestionCount ?? "the total") + " published practice questions. Sign in to save your progress and use learner analytics.";
+        $("bankStatus").textContent = "You are viewing a fixed set of " + allQuestions.length + " questions out of " + (publicQuestionCount ?? "the total") + " published practice questions. Sign in to save your progress and use learner analytics.";
       } catch (guestError) {
         $("bankStatus").classList.add("error");
         $("bankStatus").textContent = "Guest questions could not be loaded. Please sign in or try again later. " + (guestError.message || "");
