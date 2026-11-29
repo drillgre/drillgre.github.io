@@ -91,6 +91,7 @@
     @media(max-width:650px){.test-toolbar{align-items:stretch;flex-direction:column}.timer-card{flex:1;width:100%}.score-grid{grid-template-columns:1fr}.topic{margin-left:0}.section-controls{align-items:flex-start;flex-direction:column}.section-controls button{width:100%}}
 
     /* ETS-inspired, one-question-at-a-time mock test workspace */
+    body:has(.ets-test:not([hidden])) .drillgre-site-header{display:none}
     .mock-shell:has(.ets-test:not([hidden])){max-width:1240px;padding:0 0 30px;background:#b8b8b8;min-height:calc(100vh - 70px)}
     .mock-shell:has(.ets-test:not([hidden]))>.crumb,.mock-shell:has(.ets-test:not([hidden]))>#mockStatus{display:none}
     .ets-test{position:relative;background:#b8b8b8;min-height:calc(100vh - 70px);color:#171717;font-family:Arial,Helvetica,sans-serif}
