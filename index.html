@@ -401,6 +401,404 @@
 .daily-practice{padding:54px 0;background:#f7f9fd}.daily-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}.daily-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:25px;box-shadow:0 10px 30px rgba(24,40,70,.06)}.daily-card h3{margin:8px 0 10px;font-size:1.45rem;color:var(--navy)}.daily-card p{color:var(--muted)}.daily-kicker{font-size:.72rem;font-weight:850;letter-spacing:.12em;color:var(--blue);text-transform:uppercase}.daily-action{display:inline-flex;border:0;border-radius:9px;padding:10px 16px;background:var(--blue);color:#fff;font-weight:800;cursor:pointer}.daily-word{font-size:1.2rem;font-weight:850;color:var(--navy)}#dailyDialog{width:min(680px,calc(100% - 28px));max-height:85vh;border:0;border-radius:18px;padding:0;box-shadow:0 24px 80px rgba(15,23,42,.28)}#dailyDialog::backdrop{background:rgba(12,22,42,.62)}.daily-dialog-inner{padding:26px}.daily-dialog-head{display:flex;justify-content:space-between;align-items:center;gap:15px}.daily-close{border:0;background:#eef2f8;border-radius:50%;width:36px;height:36px;font-size:22px;cursor:pointer}.daily-option{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:9px;padding:11px 13px;margin:8px 0;cursor:pointer}.daily-option.selected{border-color:var(--blue);background:#f1f5ff}.daily-feedback{margin-top:12px;color:var(--muted)}@media(max-width:700px){.daily-grid{grid-template-columns:1fr}.daily-practice{padding:35px 0}}
   </style>
   <link rel="stylesheet" href="/assets/css/site-nav.css?v=20261127-option2">
+  <script>window.MathJax={tex:{inlineMath:[['\\\\(','\\\\)'],['
+  <script defer src="/assets/js/site-nav.js?v=20261129-mathjax-daily"></script>
+  <script src="/assets/js/database-loader.js"></script>
+</head>
+<body>
+  <header class="drillgre-site-header">
+  <div class="drillgre-nav-shell">
+    <a class="drillgre-brand" href="/" aria-label="DrillGRE home">
+      <span class="drillgre-brand-mark">D</span>
+      <span class="drillgre-brand-name">Drill<span>GRE</span></span>
+    </a>
+    <button class="drillgre-nav-toggle" type="button" data-site-nav-toggle aria-label="Open navigation" aria-expanded="false">☰</button>
+    <nav class="drillgre-nav-links" data-site-nav-links aria-label="Main navigation">
+      <details class="drillgre-nav-dropdown">
+        <summary>Quant</summary>
+        <div class="drillgre-nav-submenu">
+          <a href="/quant/index.html">Lessons</a>
+          <a href="/quant/question-bank.html">Question Bank</a>
+          <a href="/quant/quiz.html">Quiz</a>
+        </div>
+      </details>
+      <a href="/vocab.html">Vocab Mountain</a>
+      <a href="/leaderboard.html">Leaderboard</a>
+      <a href="/quant/mock.html">Mock Tests</a>
+      <a href="/contact.html">Contact Us</a>
+    </nav>
+    <div class="drillgre-nav-actions">
+      <a class="drillgre-account-link" data-site-auth-link href="/account.html">Login / Sign up</a>
+      <a class="drillgre-start-link" href="/#practice">Start drilling <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</header>
+
+  <main>
+    <section class="hero" id="home">
+      <div class="container hero-grid">
+        <div>
+          <div class="eyebrow"><span class="dot"></span> THE PRACTICE-LED GRE PLATFORM</div>
+          <h1>Think sharper.<br><em>Score with purpose.</em></h1>
+          <p class="hero-copy">Great scores are built one deliberate step at a time. Learn the method, challenge your thinking and turn every practice session into progress.</p>
+          <div class="hero-buttons">
+            <a class="btn btn-primary" href="/quant/index.html">Start your preparation <span aria-hidden="true">↗</span></a>
+            <a class="btn btn-outline" href="#practice">Explore the platform</a>
+          </div>
+          <div class="proof"><span>QUANTITATIVE REASONING&nbsp;&nbsp; · &nbsp;&nbsp;VOCABULARY&nbsp;&nbsp; · &nbsp;&nbsp;PRACTICE</span></div>
+        </div>
+        <div class="hero-visual" aria-label="Sample GRE practice question preview">
+          <span class="hero-symbol symbol-pi" aria-hidden="true">π</span><span class="hero-symbol symbol-sigma" aria-hidden="true">∑</span><span class="hero-symbol symbol-root" aria-hidden="true">√x</span>
+          <div class="visual-orb"></div>
+          <div class="study-card">
+            <div class="study-top"><span class="study-label">INSIDE DRILLGRE · QUANT PRACTICE</span><span class="pill">Sample question</span></div>
+            <div class="question">If 3x + 5 = 20, what is the value of x?</div>
+            <div class="answer">A. 3</div>
+            <div class="answer selected">B. 5 <span style="float:right">✓</span></div>
+            <div class="answer">C. 6</div>
+            <div class="answer">D. 8</div>
+            <div class="card-foot"><span>Algebra</span><span>Review your solution</span></div>
+          </div>
+          <div class="floating-note note-one"><strong>Practice</strong>at your own pace</div>
+          <div class="floating-note note-two"><strong>Build habits</strong>one drill at a time</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="daily-practice" id="daily-practice"><div class="container"><div class="section-heading"><div class="eyebrow">A fresh reason to return every day</div><h2>Make today count.</h2><p>Try a new GRE question and build your vocabulary with one useful word each day.</p></div><div class="daily-grid"><article class="daily-card"><div class="daily-kicker">Daily Quant Challenge</div><h3>Challenge of the Day</h3><p id="homeChallengePreview">Loading today's GRE question…</p><button class="daily-action" type="button" id="openDailyChallenge">Attempt today's challenge</button></article><article class="daily-card"><div class="daily-kicker">Daily GRE Vocabulary</div><h3>Word of the Day</h3><div class="daily-word" id="homeWordPreview">Loading today's word…</div><p id="homeWordMeaning"></p><button class="daily-action" type="button" id="openDailyWord">Explore today's word</button></article></div></div></section><dialog id="dailyDialog"><div class="daily-dialog-inner"><div class="daily-dialog-head"><div class="daily-kicker" id="dailyDialogKicker">Daily GRE practice</div><button class="daily-close" type="button" id="closeDailyDialog" aria-label="Close">×</button></div><div id="dailyDialogContent"></div></div></dialog>
+    <div class="stats">
+      <div class="container stats-grid">
+        <div class="stat"><strong>Learn</strong><span>Build concepts with Quant lessons</span></div>
+        <div class="stat"><strong>Practise</strong><span>Questions, quizzes and mock tests</span></div>
+        <div class="stat"><strong>Remember</strong><span>Strengthen vocabulary every day</span></div>
+      </div>
+    </div>
+
+    <section id="practice">
+      <div class="container">
+        <div class="section-heading">
+          <div class="kicker">Your preparation toolkit</div>
+          <h2>A complete Quant practice pathway</h2>
+          <p>Build understanding, apply what you learn, and use practice results to guide your next study session.</p>
+        </div>
+        <div class="feature-grid">
+          <article class="feature-card">
+            <div class="feature-icon">∑</div>
+            <span class="feature-tag">LEARN</span>
+            <h3>Quant Lessons</h3>
+            <p>Build a strong foundation across arithmetic, algebra, geometry, data analysis and other GRE Quant topics.</p>
+            <a class="text-link" href="/quant/index.html">Explore lessons <span aria-hidden="true">→</span></a>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon">▦</div>
+            <span class="feature-tag">PRACTISE</span>
+            <h3>Question Bank</h3>
+            <p>Work through focused GRE-style questions and strengthen your understanding with answer explanations.</p>
+            <a class="text-link" href="/quant/question-bank.html">Open Question Bank <span aria-hidden="true">→</span></a>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon">✓</div>
+            <span class="feature-tag">CHECK YOUR SKILLS</span>
+            <h3>Topic Quizzes</h3>
+            <p>Test your understanding topic by topic and identify concepts that deserve another look.</p>
+            <a class="text-link" href="/quant/quiz.html">Take a quiz <span aria-hidden="true">→</span></a>
+          </article>
+          <article class="feature-card" id="mocks">
+            <div class="feature-icon">◷</div>
+            <span class="feature-tag">TEST YOURSELF</span>
+            <h3>Mock Tests</h3>
+            <p>Practise under timed conditions and review your performance after each completed mock.</p>
+            <a class="text-link" href="/quant/mock.html">Explore mock tests <span aria-hidden="true">→</span></a>
+          </article>
+          <article class="feature-card" id="vocab">
+            <div class="feature-icon">Aa</div>
+            <span class="feature-tag">BUILD VOCABULARY</span>
+            <h3>Vocab Mountain</h3>
+            <p>Strengthen your word knowledge through meanings, synonyms, examples and regular review.</p>
+            <a class="text-link" href="/vocab.html">Explore Vocab Mountain <span aria-hidden="true">→</span></a>
+          </article>
+          <article class="feature-card feature-card-coming">
+            <div class="feature-icon">文</div>
+            <span class="feature-tag">IN DEVELOPMENT</span>
+            <h3>Verbal Reasoning</h3>
+            <p>Dedicated lessons and practice for Text Completion, Sentence Equivalence and Reading Comprehension are in development.</p>
+            <span class="text-link">Coming soon</span>
+          </article>
+        </div>
+        <p class="notice" id="featureNotice" role="status"></p>
+      </div>
+    </section>
+
+    <section class="how" id="how">
+      <div class="container">
+        <div class="section-heading">
+          <div class="kicker">A focused study cycle</div>
+          <h2>Turn practice into progress</h2>
+          <p>A simple, repeatable approach to making each study session count.</p>
+        </div>
+        <div class="steps">
+          <article class="step"><div class="step-number">01</div><h3>Learn the method</h3><p>Start with a structured Quant lesson and understand the concepts behind each question type.</p></article>
+          <article class="step"><div class="step-number">02</div><h3>Apply your knowledge</h3><p>Practise with targeted questions and topic quizzes. Read explanations and revisit difficult ideas.</p></article>
+          <article class="step"><div class="step-number">03</div><h3>Evaluate and refine</h3><p>Take mock tests, review your results and decide what to work on next.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta">
+      <div class="container">
+        <div class="cta-panel">
+          <div><h2>Your GRE preparation starts with one focused session.</h2><p>Choose a Quant topic, practise deliberately and build momentum at your own pace.</p></div>
+          <a class="btn" href="/quant/index.html">Start learning <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-main">
+      <div class="footer-brand">
+        <a class="brand" href="#home"><span class="brand-mark">D</span><span style="color:var(--navy)">Drill<span>GRE</span></span></a>
+        <p>A focused workspace for GRE Quant practice and vocabulary building.</p>
+      </div>
+      <div class="footer-column">
+        <h3>Explore</h3>
+        <a href="#practice">Practice</a>
+        <a href="#vocab">Vocab Mountain</a>
+        <a href="/quant/mock.html">Mock Tests</a>
+      </div>
+      <div class="footer-column">
+        <h3>Get in touch</h3>
+        <a href="/faq.html">FAQs</a>
+        <a href="/privacy.html">Privacy Policy</a>
+        <a href="/contact.html">Contact Us</a>
+        <a href="mailto:info@drillgre.com">info@drillgre.com</a>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <span>© 2026 DrillGRE. All rights reserved.</span>
+      <span>Focused GRE preparation. Meaningful practice.</span>
+    </div>
+  </footer>
+
+<script>(()=>{const U="https://aayzpcfryixauwsytphd.supabase.co",K="sb_publishable_hdrTlMQ0yEIzHYzJMOBDIQ_u0rWfRNz",db=window.supabase?.createClient?.(U,K),$=id=>document.getElementById(id),esc=s=>String(s??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));let challenge=null,word=null,chosen=null;const dlg=$("dailyDialog");function openDaily(kind){chosen=null;if(kind==="challenge"){$("dailyDialogKicker").textContent="GRE Challenge of the Day";const a=Array.isArray(challenge?.options)?challenge.options:[];if(!challenge?.id){$("dailyDialogContent").textContent="Today's challenge is not available yet.";}else{$("dailyDialogContent").innerHTML='<h2>'+esc(challenge.topic||"Quantitative Reasoning")+'</h2><p>'+esc(challenge.question_text)+'</p><div id="dailyOptions">'+a.map((o,i)=>'<button type="button" class="daily-option" data-i="'+i+'">'+esc(typeof o==="string"?String.fromCharCode(65+i)+". "+o:(o.label||String.fromCharCode(65+i))+". "+(o.text||o.value||""))+'</button>').join("")+'</div><button class="daily-action" id="dailyCheck">Check answer</button><div class="daily-feedback" id="dailyFeedback"></div>';$("dailyOptions").querySelectorAll("button").forEach(b=>b.onclick=()=>{$("dailyOptions").querySelectorAll("button").forEach(x=>x.classList.remove("selected"));b.classList.add("selected");chosen=+b.dataset.i;});$("dailyCheck").onclick=async()=>{if(chosen===null){$("dailyFeedback").textContent="Select an answer first.";return;}const {data,error}=await db.rpc("grade_gre_question",{p_question_id:String(challenge.id),p_response:String.fromCharCode(65+chosen)});$("dailyFeedback").textContent=error?error.message:((data.correct?"Correct. ":"Not quite. ")+"Correct answer: "+JSON.stringify(data.correct_answer)+". "+(data.explanation||""));};}}else{$("dailyDialogKicker").textContent="GRE Word of the Day";$("dailyDialogContent").innerHTML=word?.word?'<h2 style="font-size:32px">'+esc(word.word)+'</h2><p><strong>Meaning:</strong> '+esc([word.meaning1,word.meaning2,word.meaning3].filter(Boolean).join("; "))+'</p>'+(word.synonyms?'<p><strong>Synonyms:</strong> '+esc(word.synonyms)+'</p>':'')+(word.example1?'<p><strong>Example:</strong> '+esc(word.example1)+'</p>':''):"Today's word is not available yet.";}dlg.showModal();if(window.MathJax?.typesetPromise){window.MathJax.typesetClear?.([$("dailyDialogContent")]);window.MathJax.typesetPromise([$("dailyDialogContent")]).catch(err=>console.warn("Daily challenge math rendering failed:",err));}} $("openDailyChallenge")?.addEventListener("click",()=>openDaily("challenge"));$("openDailyWord")?.addEventListener("click",()=>openDaily("word"));$("closeDailyDialog")?.addEventListener("click",()=>dlg.close());dlg?.addEventListener("click",e=>{if(e.target===dlg)dlg.close();});async function load(){if(!db)return;const [q,w]=await Promise.all([db.rpc("get_gre_daily_challenge"),db.rpc("get_gre_word_of_day")]);if(!q.error){challenge=q.data||null;$("homeChallengePreview").textContent=challenge?.question_text||"Today's challenge will be available soon.";}if(!w.error){word=w.data||null;$("homeWordPreview").textContent=word?.word||"Coming soon";$("homeWordMeaning").textContent=[word?.meaning1,word?.meaning2].filter(Boolean).join(" · ");}}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",load);else load();})();</script>
+  <script>
+    // Reveal homepage sections as they enter the viewport.
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+      document.body.classList.add('motion-ready');
+      const revealItems = document.querySelectorAll('.section-heading, .feature-card, .step, .cta-panel');
+      const revealObserver = new IntersectionObserver((entries, observer) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.14, rootMargin: '0px 0px -35px 0px' });
+      revealItems.forEach(item => revealObserver.observe(item));
+    }
+  </script>
+</body>
+</html>
+,'
+  <script defer src="/assets/js/site-nav.js?v=20261129-home-daily"></script>
+  <script src="/assets/js/database-loader.js"></script>
+</head>
+<body>
+  <header class="drillgre-site-header">
+  <div class="drillgre-nav-shell">
+    <a class="drillgre-brand" href="/" aria-label="DrillGRE home">
+      <span class="drillgre-brand-mark">D</span>
+      <span class="drillgre-brand-name">Drill<span>GRE</span></span>
+    </a>
+    <button class="drillgre-nav-toggle" type="button" data-site-nav-toggle aria-label="Open navigation" aria-expanded="false">☰</button>
+    <nav class="drillgre-nav-links" data-site-nav-links aria-label="Main navigation">
+      <details class="drillgre-nav-dropdown">
+        <summary>Quant</summary>
+        <div class="drillgre-nav-submenu">
+          <a href="/quant/index.html">Lessons</a>
+          <a href="/quant/question-bank.html">Question Bank</a>
+          <a href="/quant/quiz.html">Quiz</a>
+        </div>
+      </details>
+      <a href="/vocab.html">Vocab Mountain</a>
+      <a href="/leaderboard.html">Leaderboard</a>
+      <a href="/quant/mock.html">Mock Tests</a>
+      <a href="/contact.html">Contact Us</a>
+    </nav>
+    <div class="drillgre-nav-actions">
+      <a class="drillgre-account-link" data-site-auth-link href="/account.html">Login / Sign up</a>
+      <a class="drillgre-start-link" href="/#practice">Start drilling <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</header>
+
+  <main>
+    <section class="hero" id="home">
+      <div class="container hero-grid">
+        <div>
+          <div class="eyebrow"><span class="dot"></span> THE PRACTICE-LED GRE PLATFORM</div>
+          <h1>Think sharper.<br><em>Score with purpose.</em></h1>
+          <p class="hero-copy">Great scores are built one deliberate step at a time. Learn the method, challenge your thinking and turn every practice session into progress.</p>
+          <div class="hero-buttons">
+            <a class="btn btn-primary" href="/quant/index.html">Start your preparation <span aria-hidden="true">↗</span></a>
+            <a class="btn btn-outline" href="#practice">Explore the platform</a>
+          </div>
+          <div class="proof"><span>QUANTITATIVE REASONING&nbsp;&nbsp; · &nbsp;&nbsp;VOCABULARY&nbsp;&nbsp; · &nbsp;&nbsp;PRACTICE</span></div>
+        </div>
+        <div class="hero-visual" aria-label="Sample GRE practice question preview">
+          <span class="hero-symbol symbol-pi" aria-hidden="true">π</span><span class="hero-symbol symbol-sigma" aria-hidden="true">∑</span><span class="hero-symbol symbol-root" aria-hidden="true">√x</span>
+          <div class="visual-orb"></div>
+          <div class="study-card">
+            <div class="study-top"><span class="study-label">INSIDE DRILLGRE · QUANT PRACTICE</span><span class="pill">Sample question</span></div>
+            <div class="question">If 3x + 5 = 20, what is the value of x?</div>
+            <div class="answer">A. 3</div>
+            <div class="answer selected">B. 5 <span style="float:right">✓</span></div>
+            <div class="answer">C. 6</div>
+            <div class="answer">D. 8</div>
+            <div class="card-foot"><span>Algebra</span><span>Review your solution</span></div>
+          </div>
+          <div class="floating-note note-one"><strong>Practice</strong>at your own pace</div>
+          <div class="floating-note note-two"><strong>Build habits</strong>one drill at a time</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="daily-practice" id="daily-practice"><div class="container"><div class="section-heading"><div class="eyebrow">A fresh reason to return every day</div><h2>Make today count.</h2><p>Try a new GRE question and build your vocabulary with one useful word each day.</p></div><div class="daily-grid"><article class="daily-card"><div class="daily-kicker">Daily Quant Challenge</div><h3>Challenge of the Day</h3><p id="homeChallengePreview">Loading today's GRE question…</p><button class="daily-action" type="button" id="openDailyChallenge">Attempt today's challenge</button></article><article class="daily-card"><div class="daily-kicker">Daily GRE Vocabulary</div><h3>Word of the Day</h3><div class="daily-word" id="homeWordPreview">Loading today's word…</div><p id="homeWordMeaning"></p><button class="daily-action" type="button" id="openDailyWord">Explore today's word</button></article></div></div></section><dialog id="dailyDialog"><div class="daily-dialog-inner"><div class="daily-dialog-head"><div class="daily-kicker" id="dailyDialogKicker">Daily GRE practice</div><button class="daily-close" type="button" id="closeDailyDialog" aria-label="Close">×</button></div><div id="dailyDialogContent"></div></div></dialog>
+    <div class="stats">
+      <div class="container stats-grid">
+        <div class="stat"><strong>Learn</strong><span>Build concepts with Quant lessons</span></div>
+        <div class="stat"><strong>Practise</strong><span>Questions, quizzes and mock tests</span></div>
+        <div class="stat"><strong>Remember</strong><span>Strengthen vocabulary every day</span></div>
+      </div>
+    </div>
+
+    <section id="practice">
+      <div class="container">
+        <div class="section-heading">
+          <div class="kicker">Your preparation toolkit</div>
+          <h2>A complete Quant practice pathway</h2>
+          <p>Build understanding, apply what you learn, and use practice results to guide your next study session.</p>
+        </div>
+        <div class="feature-grid">
+          <article class="feature-card">
+            <div class="feature-icon">∑</div>
+            <span class="feature-tag">LEARN</span>
+            <h3>Quant Lessons</h3>
+            <p>Build a strong foundation across arithmetic, algebra, geometry, data analysis and other GRE Quant topics.</p>
+            <a class="text-link" href="/quant/index.html">Explore lessons <span aria-hidden="true">→</span></a>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon">▦</div>
+            <span class="feature-tag">PRACTISE</span>
+            <h3>Question Bank</h3>
+            <p>Work through focused GRE-style questions and strengthen your understanding with answer explanations.</p>
+            <a class="text-link" href="/quant/question-bank.html">Open Question Bank <span aria-hidden="true">→</span></a>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon">✓</div>
+            <span class="feature-tag">CHECK YOUR SKILLS</span>
+            <h3>Topic Quizzes</h3>
+            <p>Test your understanding topic by topic and identify concepts that deserve another look.</p>
+            <a class="text-link" href="/quant/quiz.html">Take a quiz <span aria-hidden="true">→</span></a>
+          </article>
+          <article class="feature-card" id="mocks">
+            <div class="feature-icon">◷</div>
+            <span class="feature-tag">TEST YOURSELF</span>
+            <h3>Mock Tests</h3>
+            <p>Practise under timed conditions and review your performance after each completed mock.</p>
+            <a class="text-link" href="/quant/mock.html">Explore mock tests <span aria-hidden="true">→</span></a>
+          </article>
+          <article class="feature-card" id="vocab">
+            <div class="feature-icon">Aa</div>
+            <span class="feature-tag">BUILD VOCABULARY</span>
+            <h3>Vocab Mountain</h3>
+            <p>Strengthen your word knowledge through meanings, synonyms, examples and regular review.</p>
+            <a class="text-link" href="/vocab.html">Explore Vocab Mountain <span aria-hidden="true">→</span></a>
+          </article>
+          <article class="feature-card feature-card-coming">
+            <div class="feature-icon">文</div>
+            <span class="feature-tag">IN DEVELOPMENT</span>
+            <h3>Verbal Reasoning</h3>
+            <p>Dedicated lessons and practice for Text Completion, Sentence Equivalence and Reading Comprehension are in development.</p>
+            <span class="text-link">Coming soon</span>
+          </article>
+        </div>
+        <p class="notice" id="featureNotice" role="status"></p>
+      </div>
+    </section>
+
+    <section class="how" id="how">
+      <div class="container">
+        <div class="section-heading">
+          <div class="kicker">A focused study cycle</div>
+          <h2>Turn practice into progress</h2>
+          <p>A simple, repeatable approach to making each study session count.</p>
+        </div>
+        <div class="steps">
+          <article class="step"><div class="step-number">01</div><h3>Learn the method</h3><p>Start with a structured Quant lesson and understand the concepts behind each question type.</p></article>
+          <article class="step"><div class="step-number">02</div><h3>Apply your knowledge</h3><p>Practise with targeted questions and topic quizzes. Read explanations and revisit difficult ideas.</p></article>
+          <article class="step"><div class="step-number">03</div><h3>Evaluate and refine</h3><p>Take mock tests, review your results and decide what to work on next.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta">
+      <div class="container">
+        <div class="cta-panel">
+          <div><h2>Your GRE preparation starts with one focused session.</h2><p>Choose a Quant topic, practise deliberately and build momentum at your own pace.</p></div>
+          <a class="btn" href="/quant/index.html">Start learning <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-main">
+      <div class="footer-brand">
+        <a class="brand" href="#home"><span class="brand-mark">D</span><span style="color:var(--navy)">Drill<span>GRE</span></span></a>
+        <p>A focused workspace for GRE Quant practice and vocabulary building.</p>
+      </div>
+      <div class="footer-column">
+        <h3>Explore</h3>
+        <a href="#practice">Practice</a>
+        <a href="#vocab">Vocab Mountain</a>
+        <a href="/quant/mock.html">Mock Tests</a>
+      </div>
+      <div class="footer-column">
+        <h3>Get in touch</h3>
+        <a href="/faq.html">FAQs</a>
+        <a href="/privacy.html">Privacy Policy</a>
+        <a href="/contact.html">Contact Us</a>
+        <a href="mailto:info@drillgre.com">info@drillgre.com</a>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <span>© 2026 DrillGRE. All rights reserved.</span>
+      <span>Focused GRE preparation. Meaningful practice.</span>
+    </div>
+  </footer>
+
+<script>(()=>{const U="https://aayzpcfryixauwsytphd.supabase.co",K="sb_publishable_hdrTlMQ0yEIzHYzJMOBDIQ_u0rWfRNz",db=window.supabase?.createClient?.(U,K),$=id=>document.getElementById(id),esc=s=>String(s??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));let challenge=null,word=null,chosen=null;const dlg=$("dailyDialog");function openDaily(kind){chosen=null;if(kind==="challenge"){$("dailyDialogKicker").textContent="GRE Challenge of the Day";const a=Array.isArray(challenge?.options)?challenge.options:[];if(!challenge?.id){$("dailyDialogContent").textContent="Today's challenge is not available yet.";}else{$("dailyDialogContent").innerHTML='<h2>'+esc(challenge.topic||"Quantitative Reasoning")+'</h2><p>'+esc(challenge.question_text)+'</p><div id="dailyOptions">'+a.map((o,i)=>'<button type="button" class="daily-option" data-i="'+i+'">'+esc(typeof o==="string"?String.fromCharCode(65+i)+". "+o:(o.label||String.fromCharCode(65+i))+". "+(o.text||o.value||""))+'</button>').join("")+'</div><button class="daily-action" id="dailyCheck">Check answer</button><div class="daily-feedback" id="dailyFeedback"></div>';$("dailyOptions").querySelectorAll("button").forEach(b=>b.onclick=()=>{$("dailyOptions").querySelectorAll("button").forEach(x=>x.classList.remove("selected"));b.classList.add("selected");chosen=+b.dataset.i;});$("dailyCheck").onclick=async()=>{if(chosen===null){$("dailyFeedback").textContent="Select an answer first.";return;}const {data,error}=await db.rpc("grade_gre_question",{p_question_id:String(challenge.id),p_response:String.fromCharCode(65+chosen)});$("dailyFeedback").textContent=error?error.message:((data.correct?"Correct. ":"Not quite. ")+"Correct answer: "+JSON.stringify(data.correct_answer)+". "+(data.explanation||""));};}}else{$("dailyDialogKicker").textContent="GRE Word of the Day";$("dailyDialogContent").innerHTML=word?.word?'<h2 style="font-size:32px">'+esc(word.word)+'</h2><p><strong>Meaning:</strong> '+esc([word.meaning1,word.meaning2,word.meaning3].filter(Boolean).join("; "))+'</p>'+(word.synonyms?'<p><strong>Synonyms:</strong> '+esc(word.synonyms)+'</p>':'')+(word.example1?'<p><strong>Example:</strong> '+esc(word.example1)+'</p>':''):"Today's word is not available yet.";}dlg.showModal();} $("openDailyChallenge")?.addEventListener("click",()=>openDaily("challenge"));$("openDailyWord")?.addEventListener("click",()=>openDaily("word"));$("closeDailyDialog")?.addEventListener("click",()=>dlg.close());dlg?.addEventListener("click",e=>{if(e.target===dlg)dlg.close();});async function load(){if(!db)return;const [q,w]=await Promise.all([db.rpc("get_gre_daily_challenge"),db.rpc("get_gre_word_of_day")]);if(!q.error){challenge=q.data||null;$("homeChallengePreview").textContent=challenge?.question_text||"Today's challenge will be available soon.";}if(!w.error){word=w.data||null;$("homeWordPreview").textContent=word?.word||"Coming soon";$("homeWordMeaning").textContent=[word?.meaning1,word?.meaning2].filter(Boolean).join(" · ");}}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",load);else load();})();</script>
+  <script>
+    // Reveal homepage sections as they enter the viewport.
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+      document.body.classList.add('motion-ready');
+      const revealItems = document.querySelectorAll('.section-heading, .feature-card, .step, .cta-panel');
+      const revealObserver = new IntersectionObserver((entries, observer) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.14, rootMargin: '0px 0px -35px 0px' });
+      revealItems.forEach(item => revealObserver.observe(item));
+    }
+  </script>
+</body>
+</html>
+]],displayMath:[['\\\\[','\\\\]']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']},startup:{typeset:false}};</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script defer src="/assets/js/site-nav.js?v=20261129-home-daily"></script>
   <script src="/assets/js/database-loader.js"></script>
