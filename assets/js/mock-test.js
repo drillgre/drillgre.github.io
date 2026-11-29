@@ -14,6 +14,10 @@
   const $ = id => document.getElementById(id);
   let active = null;
   let currentQuestions = [];
+  let currentQuestionIndex = 0;
+  let markedQuestions = new Set();
+  let guessedQuestions = new Set();
+  let reviewFlaggedQuestions = new Set();
   let timerInterval = null;
   let timerSubmitting = false;
   let submissionInProgress = false;
@@ -321,47 +325,68 @@
 
   function renderQuestions(questions) {
     currentQuestions = questions || [];
-    const seenStimuli = new Set();
-
     $("questionStack").innerHTML = currentQuestions.map((q,index) => {
-      let stimulus = "";
-      if (q.stimulus_id && !seenStimuli.has(String(q.stimulus_id))) {
-        seenStimuli.add(String(q.stimulus_id));
-        stimulus = sharedStimulusMarkup(q);
-      }
-
+      const stimulus = q.stimulus_id ? sharedStimulusMarkup(q) : "";
       const individualFigure = !q.stimulus_id && q.figure_url
         ? `<img class="question-figure" src="${esc(q.figure_url)}" alt="Question figure" loading="lazy">`
         : "";
-
       return `
-        ${stimulus}
         <article class="mock-question" data-qid="${esc(q.id)}">
-          <div class="question-head">
-            <span class="question-number">Question ${index+1} of ${currentQuestions.length}</span>
-          </div>
+          ${stimulus}
+          <div class="question-head"><span class="question-number">Question ${index+1} of ${currentQuestions.length}</span></div>
           <div class="question-prompt">${esc(q.question_text || "")}</div>
           ${individualFigure}
           <div class="answer-area">${questionAnswerMarkup(q)}</div>
         </article>`;
     }).join("");
-
     $("questionStack").querySelectorAll(".mock-question").forEach(card => {
       card.querySelectorAll("input").forEach(input => {
         const onChange = () => {
-          card.classList.toggle("answered",
-            card.querySelectorAll("input:checked").length > 0 ||
-            (card.querySelector(".numeric-answer")?.value.trim() || "") !== "");
-          updateProgress();
-          saveDraftResponses();
+          card.classList.toggle("answered",card.querySelectorAll("input:checked").length>0 || (card.querySelector(".numeric-answer")?.value.trim()||"")!=="");
+          updateProgress(); updateReviewGrid(); saveDraftResponses();
         };
-        input.addEventListener("change",onChange);
-        input.addEventListener("input",onChange);
+        input.addEventListener("change",onChange); input.addEventListener("input",onChange);
       });
     });
     restoreDraftResponses();
-    updateProgress();
-    setupQuestionTiming();
+    currentQuestionIndex = Math.min(currentQuestionIndex,Math.max(0,currentQuestions.length-1));
+    showQuestionPage(currentQuestionIndex);
+    updateProgress(); updateReviewGrid(); setupQuestionTiming();
+  }
+
+  function showQuestionPage(index) {
+    if (!currentQuestions.length) return;
+    flushTrackedQuestion();
+    currentQuestionIndex = Math.max(0,Math.min(index,currentQuestions.length-1));
+    const cards = [...$("questionStack").querySelectorAll(".mock-question")];
+    cards.forEach((card,i)=>card.classList.toggle("current",i===currentQuestionIndex));
+    $("questionPosition").textContent = `Question ${currentQuestionIndex+1} of ${currentQuestions.length}`;
+    $("backQuestion").disabled = currentQuestionIndex===0;
+    $("nextQuestion").disabled = currentQuestionIndex===currentQuestions.length-1;
+    $("markQuestion").classList.toggle("active",markedQuestions.has(String(currentQuestions[currentQuestionIndex].id)));
+    $("markQuestion").textContent = markedQuestions.has(String(currentQuestions[currentQuestionIndex].id)) ? "Marked" : "Mark";
+    $("flagGuess").classList.toggle("active",guessedQuestions.has(String(currentQuestions[currentQuestionIndex].id)));
+    $("flagReview").classList.toggle("active",reviewFlaggedQuestions.has(String(currentQuestions[currentQuestionIndex].id)));
+    questionVisibility.clear();
+    const qid=String(currentQuestions[currentQuestionIndex].id);
+    questionVisibility.set(qid,1);
+    trackQuestion(qid);
+    updateReviewGrid();
+    window.scrollTo({top:0,behavior:"smooth"});
+  }
+
+  function updateReviewGrid() {
+    const grid=$("reviewGrid");
+    if(!grid) return;
+    grid.innerHTML=currentQuestions.map((q,i)=>{
+      const card=$("questionStack").querySelector('[data-qid="'+CSS.escape(String(q.id))+'"]');
+      const answered=!!card && (card.querySelectorAll("input:checked").length>0 || (card.querySelector(".numeric-answer")?.value.trim()||"")!=="");
+      const marked=markedQuestions.has(String(q.id));
+      return `<button type="button" data-review-index="${i}" class="${answered?"answered":""} ${marked?"marked":""}" aria-label="Question ${i+1}${answered?", answered":", unanswered"}${marked?", marked":""}">${i+1}${marked?" ⚑":""}</button>`;
+    }).join("");
+    grid.querySelectorAll("button").forEach(button=>button.addEventListener("click",()=>{
+      showQuestionPage(Number(button.dataset.reviewIndex)); $("reviewPanel").hidden=true;
+    }));
   }
 
   function displayAttemptSection(data) {
@@ -378,16 +403,22 @@
       timing_mode:mode,
       deadline_ts:allowance === null ? null :
         (sameSection && previous.deadline_ts ? previous.deadline_ts : Date.now()+allowance*1000),
-      question_times:previous.question_times || {}
+      question_times:previous.question_times || {},
+      marked_questions:previous.marked_questions || [],
+      guessed_questions:previous.guessed_questions || [],
+      review_flagged_questions:previous.review_flagged_questions || []
     };
     localStorage.setItem(ACTIVE_KEY,JSON.stringify(active));
     $("introPanel").hidden = true;
     $("resultPanel").hidden = true;
     $("testPanel").hidden = false;
-    $("sectionLabel").textContent = "Quantitative Reasoning · Section " + data.section_number;
-    $("sectionTitle").textContent = "Section " + data.section_number;
-    $("sectionDescription").textContent = "Work through the questions and review your answers before submitting. You may move freely within this section.";
+    $("sectionLabel").textContent = "QUANTITATIVE REASONING · SECTION " + data.section_number;
+    $("sectionDescription").textContent = "Select one or more answer choices.";
     $("submitSection").textContent = data.section_number === 1 ? "Submit Section 1" : "Finish mock test";
+    currentQuestionIndex=0;
+    markedQuestions=new Set((active.marked_questions||[]).map(String));
+    guessedQuestions=new Set((active.guessed_questions||[]).map(String));
+    reviewFlaggedQuestions=new Set((active.review_flagged_questions||[]).map(String));
     renderQuestions(data.questions || []);
     persistActive();
     startSectionTimer();
@@ -669,6 +700,59 @@
   }
 
   $("startMock").addEventListener("click",startMock);
+  $("backQuestion").addEventListener("click",()=>showQuestionPage(currentQuestionIndex-1));
+  $("nextQuestion").addEventListener("click",()=>showQuestionPage(currentQuestionIndex+1));
+  $("markQuestion").addEventListener("click",()=>{
+    const id=String(currentQuestions[currentQuestionIndex]?.id); if(!id) return;
+    markedQuestions.has(id)?markedQuestions.delete(id):markedQuestions.add(id);
+    active.marked_questions=[...markedQuestions]; persistActive(); showQuestionPage(currentQuestionIndex);
+  });
+  $("flagGuess").addEventListener("click",()=>{
+    const id=String(currentQuestions[currentQuestionIndex]?.id); if(!id) return;
+    guessedQuestions.has(id)?guessedQuestions.delete(id):guessedQuestions.add(id);
+    active.guessed_questions=[...guessedQuestions]; persistActive(); showQuestionPage(currentQuestionIndex);
+  });
+  $("flagReview").addEventListener("click",()=>{
+    const id=String(currentQuestions[currentQuestionIndex]?.id); if(!id) return;
+    reviewFlaggedQuestions.has(id)?reviewFlaggedQuestions.delete(id):reviewFlaggedQuestions.add(id);
+    active.review_flagged_questions=[...reviewFlaggedQuestions]; persistActive(); showQuestionPage(currentQuestionIndex);
+  });
+  $("reviewToggle").addEventListener("click",()=>{$("reviewPanel").hidden=!$("reviewPanel").hidden;updateReviewGrid();});
+  $("closeReview").addEventListener("click",()=>$("reviewPanel").hidden=true);
+  $("reviewSubmit").addEventListener("click",()=>submitSection(false));
+  $("quitSave").addEventListener("click",()=>{
+    if(!confirm("Save your progress and leave this test? You can resume this attempt later.")) return;
+    saveDraftResponses(); stopTrackedQuestion(); stopSectionTimer(); location.reload();
+  });
+  $("hideTimer").addEventListener("click",()=>{
+    const hidden=$("sectionTimer").style.visibility==="hidden";
+    $("sectionTimer").style.visibility=hidden?"visible":"hidden";
+    $("hideTimer").textContent=hidden?"Hide Time":"Show Time";
+  });
+  $("calculatorToggle").addEventListener("click",()=>{$("calculatorPanel").hidden=!$("calculatorPanel").hidden;});
+  $("closeCalculator").addEventListener("click",()=>$("calculatorPanel").hidden=true);
+  const calcKeys=["7","8","9","÷","4","5","6","×","1","2","3","−","0",".","C","+","(",")","⌫","="];
+  $("calculatorKeys").innerHTML=calcKeys.map(k=>`<button type="button" data-calc="${k}">${k}</button>`).join("");
+  let calcExpression="";
+  $("calculatorKeys").addEventListener("click",event=>{
+    const key=event.target.closest("button")?.dataset.calc;if(!key)return;
+    if(key==="C"){calcExpression="";$("calculatorDisplay").value="0";return;}
+    if(key==="⌫"){calcExpression=calcExpression.slice(0,-1);$("calculatorDisplay").value=calcExpression||"0";return;}
+    if(key==="="){
+      try{
+        const normalized=calcExpression.replace(/×/g,"*").replace(/÷/g,"/").replace(/−/g,"-");
+        if(!/^[0-9+*/().\-\s]+$/.test(normalized)) throw new Error("Invalid");
+        const tokens=normalized.match(/\d*\.?\d+|[()+*/-]/g)||[];
+        let pos=0;
+        function atom(){const t=tokens[pos++];if(t==="("){const v=expr();if(tokens[pos++]!==")")throw 0;return v;}if(t==="-")return -atom();const n=Number(t);if(!Number.isFinite(n))throw 0;return n;}
+        function term(){let v=atom();while(tokens[pos]==="*"||tokens[pos]==="/"){const op=tokens[pos++],n=atom();v=op==="*"?v*n:v/n;}return v;}
+        function expr(){let v=term();while(tokens[pos]==="+"||tokens[pos]==="-"){const op=tokens[pos++],n=term();v=op==="+"?v+n:v-n;}return v;}
+        const result=expr();if(pos!==tokens.length||!Number.isFinite(result))throw 0;calcExpression=String(result);$("calculatorDisplay").value=calcExpression;
+      }catch{$("calculatorDisplay").value="Error";calcExpression="";}
+      return;
+    }
+    calcExpression+=key;$("calculatorDisplay").value=calcExpression;
+  });
   $("submitSection").addEventListener("click",()=>submitSection(false));
   if ($("timingMode")) {
     $("timingMode").value=localStorage.getItem(TIMING_MODE_KEY)||"standard";
