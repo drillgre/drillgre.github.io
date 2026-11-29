@@ -105,6 +105,7 @@
         <button class="tab" data-tab="vocabulary">
           Vocab Mountain
         </button>
+        <button class="tab" data-tab="learners">Learners</button>
       </nav>
 
 
@@ -243,6 +244,34 @@
         <div class="meta" id="vocabCount" style="margin:8px 0">Loading vocabulary…</div>
         <p id="vocabStatus" class="msg" aria-live="polite"></p>
         <div id="vocabWordList"></div>
+      </section>
+
+
+      <!-- Learner management -->
+      <section id="learners" class="panel" hidden>
+        <div class="sectionhead">
+          <div><h2>Learner management</h2><p>View learner accounts, review activity, export records, and remove accounts when necessary.</p></div>
+          <div class="actions" style="margin:0"><button type="button" class="secondary" id="refreshLearners">Refresh</button><button type="button" id="exportLearners">Export CSV</button></div>
+        </div>
+        <div class="learner-stat-grid">
+          <article class="learner-stat"><span>Total learners</span><strong id="learnerTotal">—</strong></article>
+          <article class="learner-stat"><span>Joined in last 30 days</span><strong id="learnerNew">—</strong></article>
+          <article class="learner-stat"><span>Active in last 30 days</span><strong id="learnerActive">—</strong></article>
+          <article class="learner-stat"><span>Practice attempts</span><strong id="learnerAttempts">—</strong></article>
+        </div>
+        <div class="learner-filters">
+          <input id="learnerSearch" type="search" placeholder="Search by name, email or country" aria-label="Search learners">
+          <select id="learnerCountryFilter" aria-label="Filter learners by country"><option value="">All countries</option></select>
+          <select id="learnerSort" aria-label="Sort learners"><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="active">Recently active</option><option value="attempts">Most practice attempts</option></select>
+        </div>
+        <p id="learnerStatus" class="msg" role="status" aria-live="polite">Open Learners to load accounts.</p>
+        <div class="learner-table-wrap">
+          <table class="learner-table">
+            <thead><tr><th>Learner</th><th>Country</th><th>Joined</th><th>Last active</th><th>Practice</th><th>Actions</th></tr></thead>
+            <tbody id="learnerTableBody"><tr><td colspan="6">Learner records will appear here.</td></tr></tbody>
+          </table>
+        </div>
+        <div class="learner-pagination"><span id="learnerPageInfo">—</span><div><button type="button" class="secondary" id="learnerPrev">Previous</button><button type="button" class="secondary" id="learnerNext">Next</button></div></div>
       </section>
 
     </section>
@@ -820,6 +849,13 @@
       <button type="button" class="secondary" id="adminConfirmCancel">Cancel</button>
       <button type="button" id="adminConfirmAccept">Confirm</button>
     </div>
+  </dialog>
+
+
+  <dialog id="learnerDetailsDialog" class="admin-dialog learner-details-dialog">
+    <div class="dialoghead"><h2>Learner profile</h2><button type="button" class="x" data-close="learnerDetailsDialog">×</button></div>
+    <div id="learnerDetailsContent"></div>
+    <div class="actions"><button type="button" class="secondary" data-close="learnerDetailsDialog">Close</button><button type="button" id="learnerResetPassword">Send password reset email</button></div>
   </dialog>
 
   <!-- Admin JavaScript -->
