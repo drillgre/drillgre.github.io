@@ -439,9 +439,14 @@
     button.textContent = "Copying…";
     try {
       if (!navigator.clipboard?.write || !window.ClipboardItem) throw new Error("This browser does not support copying an image and link together.");
-      const imageItem = new ClipboardItem({"image/png":blob});
-      const textItem = new ClipboardItem({"text/plain":new Blob([link],{type:"text/plain"})});
-      await navigator.clipboard.write([imageItem,textItem]);
+      const dataUrl = await new Promise((resolve,reject) => { const reader = new FileReader(); reader.onload = () => resolve(reader.result); reader.onerror = reject; reader.readAsDataURL(blob); });
+      const richHtml = '<div><p><img src="' + dataUrl + '" alt="DrillGRE GRE practice question" style="max-width:100%"></p><p><a href="' + esc(link) + '">Try this question on DrillGRE</a></p></div>';
+      const clipboardItem = new ClipboardItem({
+        "image/png":blob,
+        "text/html":new Blob([richHtml],{type:"text/html"}),
+        "text/plain":new Blob(["Try this question on DrillGRE: " + link],{type:"text/plain"})
+      });
+      await navigator.clipboard.write([clipboardItem]);
       $("bankShareStatus").textContent = "Copied the question image and link. Paste them into Facebook or Reddit.";
       button.textContent = "Copied!";
     } catch (error) {
