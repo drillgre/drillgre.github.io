@@ -543,6 +543,7 @@
 
     visibleQuestions = questions.slice();
     host.innerHTML = questions.map(renderCard).join("");
+    if (window.DrillGREMath?.render) window.DrillGREMath.render(host);
     attachImageFallback(host);
     host.querySelectorAll("[data-open-question]").forEach(button => {
       button.addEventListener("click", () => {
@@ -589,6 +590,7 @@
       '</div>' +
       '<div class="bank-feedback" id="questionBankFeedback" hidden></div>' +
       (isGuestUser ? '<p class="attempt-meta" style="margin-top:12px">Guest practice: your answers are checked, but progress is not saved.</p>' : '<p class="attempt-meta" id="questionStatusHelp" style="margin-top:12px">A correct answer is marked Done. An incorrect answer is marked Review until you answer correctly.</p>');
+    if (window.DrillGREMath?.render) window.DrillGREMath.render(body);
 
     const displayIndex = visibleQuestions.findIndex(item => String(item.id) === id);
     const displayNumber = displayIndex + 1;
