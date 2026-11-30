@@ -410,6 +410,10 @@
     return "https://aayzpcfryixauwsytphd.supabase.co/functions/v1/share-question?id=" + encodeURIComponent(questionId);
   }
 
+  function canonicalQuestionUrl(question) {
+    return window.location.origin + "/question/" + encodeURIComponent(question.slug || question.id);
+  }
+
   async function publishBankSharePreview(blob, questionId) {
     const { data } = await db.auth.getSession();
     const token = data?.session?.access_token;
@@ -459,10 +463,8 @@
       $("bankShareDownload").addEventListener("click", downloadBankShareImage);
     }
 
-    const url = new URL("/question.html",window.location.origin);
-    url.searchParams.set("id",String(question.id));
-    const questionUrl = url.href;
-    const link = bankSocialShareUrl(question.id);
+    const questionUrl = canonicalQuestionUrl(question);
+    const link = questionUrl;
     const stimulus = getStimulus(question);
     $("bankShareMeta").textContent = (CATEGORY_LABELS[question.topic_category] || question.topic || "GRE Quant") + " · Difficulty " + (question.difficulty ?? "—") + "/5";
     $("bankShareQuestionText").textContent = question.question_text || "";
@@ -491,7 +493,7 @@
       try {
         const published = await publishBankSharePreview(blob, question.id);
         $("bankShareStatus").textContent = published.ok
-          ? "Social preview is ready. Copy the social link for Facebook, or copy the image separately."
+          ? "Share image is ready. Copy the image and DrillGRE question link together."
           : published.message;
       } catch (publishError) {
         $("bankShareStatus").textContent = publishError.message || "Image generated locally, but the social preview could not be published.";
@@ -520,7 +522,7 @@
         "text/plain":new Blob(["Try this question on DrillGRE: " + link],{type:"text/plain"})
       });
       await navigator.clipboard.write([clipboardItem]);
-      $("bankShareStatus").textContent = "Copied the question image and social preview link. Paste into Facebook or Reddit.";
+      $("bankShareStatus").textContent = "Copied the question image and DrillGRE question link. Paste into Facebook or Reddit.";
       button.textContent = "Copied!";
     } catch (error) {
       $("bankShareStatus").textContent = "Your browser could not copy both items together. Use Download image and Copy link below.";
