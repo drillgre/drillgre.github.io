@@ -19,9 +19,10 @@
   const SUPABASE_URL = "https://aayzpcfryixauwsytphd.supabase.co";
   const SUPABASE_KEY = "sb_publishable_hdrTlMQ0yEIzHYzJMOBDIQ_u0rWfRNz";
 
-  // Keep the canonical homepage clean: / rather than /index.html.
-  if (window.location.pathname === "/index.html") {
-    window.location.replace("/" + window.location.search + window.location.hash);
+  // Keep every directory index URL clean: /section/ rather than /section/index.html.
+  if (window.location.pathname.endsWith("/index.html")) {
+    const cleanPath = window.location.pathname.slice(0, -10) || "/";
+    window.location.replace(cleanPath + window.location.search + window.location.hash);
     return;
   }
 
