@@ -86,13 +86,13 @@
     subtopicWeak.slice(0,1).forEach(s => items.push({
       title: "Target " + label(s.subtopic),
       body: label(s.topic) + " subtopic accuracy is " + percent(s.accuracy) + " across " + number(s.answered) + " answers. Revisit the method and practise this specific skill.",
-      href: "/quant/quiz.html?focus=" + encodeURIComponent(s.topic + "::" + s.subtopic),
+      href: "/quant/quiz/?focus=" + encodeURIComponent(s.topic + "::" + s.subtopic),
       action: "Practise this subtopic"
     }));
     weak.slice(0,2).forEach(t => items.push({
       title: "Prioritise " + label(t.topic),
       body: "Your current accuracy is " + percent(t.accuracy) + " across " + number(t.answered) + " recorded answers. Review the concepts, then complete a focused practice set.",
-      href: "/quant/quiz.html?topic=" + encodeURIComponent(t.topic),
+      href: "/quant/quiz/?topic=" + encodeURIComponent(t.topic),
       action: "Build a focused quiz"
     }));
     if (!weak.length && eligible.length) {
@@ -100,16 +100,16 @@
       if (mid) items.push({
         title: "Strengthen " + label(mid.topic),
         body: "You are at " + percent(mid.accuracy) + ". A short targeted session can help make this performance more consistent.",
-        href: "/quant/quiz.html?topic=" + encodeURIComponent(mid.topic), action: "Practise this topic"
+        href: "/quant/quiz/?topic=" + encodeURIComponent(mid.topic), action: "Practise this topic"
       });
     }
     if (strong.length) items.push({
       title: "Maintain " + label(strong[0].topic),
       body: "You are performing well at " + percent(strong[0].accuracy) + ". Revisit this area periodically to retain accuracy.",
-      href: "/quant/question-bank.html", action: "Continue Question Bank practice"
+      href: "/quant/question-bank/", action: "Continue Question Bank practice"
     });
     if (!eligible.length) {
-      host.innerHTML = '<div class="recommendation"><strong>Build your first performance baseline</strong><p>Topic recommendations appear after at least five answers are recorded in a topic. Start with a short quiz or practise in the Question Bank.</p><a href="/quant/quiz.html">Create a topic quiz →</a></div>';
+      host.innerHTML = '<div class="recommendation"><strong>Build your first performance baseline</strong><p>Topic recommendations appear after at least five answers are recorded in a topic. Start with a short quiz or practise in the Question Bank.</p><a href="/quant/quiz/">Create a topic quiz →</a></div>';
       return;
     }
     host.innerHTML = items.map(item => '<article class="recommendation"><strong>' + safe(item.title) + '</strong><p>' + safe(item.body) + '</p><a href="' + item.href + '">' + safe(item.action) + ' →</a></article>').join("");
@@ -208,9 +208,9 @@
     if (!host) return;
     const eligible = (topics || []).filter(t=>Number(t.answered)>=5).sort((a,b)=>Number(a.accuracy)-Number(b.accuracy));
     const weak = eligible[0], hardWeak = (difficultyRows || []).filter(x=>Number(x.answered)>=3).sort((a,b)=>Number(a.accuracy)-Number(b.accuracy))[0];
-    if (!weak) { host.innerHTML = '<div class="next-action"><strong>Build your baseline</strong><p>Complete a short Quant quiz or Question Bank set. Recommendations become more reliable after at least five answers in a topic.</p><a href="/quant/quiz.html">Create a topic quiz →</a></div>'; return; }
+    if (!weak) { host.innerHTML = '<div class="next-action"><strong>Build your baseline</strong><p>Complete a short Quant quiz or Question Bank set. Recommendations become more reliable after at least five answers in a topic.</p><a href="/quant/quiz/">Create a topic quiz →</a></div>'; return; }
     const difficultyText = hardWeak ? ' Your weakest difficulty band is Level ' + hardWeak.difficulty + ' (' + percent(hardWeak.accuracy) + ' accuracy).' : '';
-    host.innerHTML = '<div class="next-action"><strong>Focus on ' + safe(label(weak.topic)) + '</strong><p>Current accuracy is ' + percent(weak.accuracy) + ' across ' + number(weak.answered) + ' answers.' + safe(difficultyText) + ' Review one lesson, then complete a focused practice set.</p><a href="/quant/quiz.html">Practise this topic →</a></div>';
+    host.innerHTML = '<div class="next-action"><strong>Focus on ' + safe(label(weak.topic)) + '</strong><p>Current accuracy is ' + percent(weak.accuracy) + ' across ' + number(weak.answered) + ' answers.' + safe(difficultyText) + ' Review one lesson, then complete a focused practice set.</p><a href="/quant/quiz/">Practise this topic →</a></div>';
   }
   function renderTrend(rows) {
     const host = $("weeklyTrend");
