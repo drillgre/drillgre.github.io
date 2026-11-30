@@ -739,6 +739,7 @@
       feedback.innerHTML = '<strong>' + (grade.correct ? "Correct!" : "Not quite.") + '</strong>' +
         '<div>Correct answer: ' + esc(answerLabel(grade.correct_answer)) + '</div>' +
         explanationMarkup(grade);
+      if (window.DrillGREMath?.render) window.DrillGREMath.render(feedback);
       button.textContent = grade.correct ? "Done" : "Try again";
       button.disabled = !!grade.correct;
       $("questionDialogBody").querySelectorAll("input").forEach(input => input.disabled = !!grade.correct);
