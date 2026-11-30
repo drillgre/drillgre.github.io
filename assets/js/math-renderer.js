@@ -3,7 +3,8 @@
   const delimiters = [
     {left:"\\(",right:"\\)",display:false},
     {left:"\\[",right:"\\]",display:true},
-    {left:"$$",right:"$$",display:true}
+    {left:"$",right:"$",display:true},
+    {left:"$",right:"$",display:false}
   ];
   const config = {
     delimiters,
