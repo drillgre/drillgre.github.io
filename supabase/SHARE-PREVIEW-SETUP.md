@@ -13,7 +13,7 @@ supabase functions deploy share-question
 supabase secrets set SUPABASE_ANON_KEY="YOUR_SUPABASE_PUBLISHABLE_OR_ANON_KEY"
 ```
 
-`SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are supplied by the Supabase Edge Functions runtime. Do not put the service-role key in the website or repository. The function creates the public `question-share-images` bucket on first authenticated image upload.
+`SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY` are supplied by the Supabase Edge Functions runtime. Do not put the service-role key in the website or repository, and do not add it to GitHub. The function creates the public `question-share-images` bucket on first authenticated image upload.
 
 The upload endpoint requires a signed-in learner session and checks that the question is publicly available through `get_shared_gre_question`. Only PNG files are accepted, with a size limit. The GET endpoint returns Open Graph and Twitter metadata for social crawlers and redirects human visitors to the normal question page.
 
