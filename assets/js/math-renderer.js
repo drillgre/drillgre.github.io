@@ -2,8 +2,8 @@
   "use strict";
   const dollar = String.fromCharCode(36);
   const delimiters = [
-    {left:"\\\\(",right:"\\\\)",display:false},
-    {left:"\\\\[",right:"\\\\]",display:true},
+    {left:"\\(",right:"\\)",display:false},
+    {left:"\\[",right:"\\]",display:true},
     {left:dollar+dollar,right:dollar+dollar,display:true},
     {left:dollar,right:dollar,display:false}
   ];
