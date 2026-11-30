@@ -1,0 +1,885 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+    <meta name="referrer" content="no-referrer">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+
+  <title>DrillGRE Admin Workspace</title>
+
+  <link rel="stylesheet" href="assets/css/admin.css?v=20261130-admin-latex-preview">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="/assets/css/site-nav.css?v=20261127-option2">
+  <script defer src="/assets/js/site-nav.js?v=20261128-community"></script>
+  <style>
+    #lessonDialog { width: min(1000px, calc(100% - 24px)); }
+    .lesson-content-field { min-width: 0; }
+    .lesson-editor { min-height:390px; max-height:65vh; overflow:auto; border:1px solid #cbd5e1; border-radius:0 0 9px 9px; padding:18px; background:#fff; }
+    .lesson-source { width:100%; min-height:390px; max-height:65vh; resize:vertical; border:1px solid #cbd5e1; border-radius:0 0 9px 9px; padding:16px; background:#fff; color:#172033; font:13px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace; tab-size:2; }
+    .field-note { font-size:12px; color:#64748b; margin:6px 0 0; }
+    .lesson-video-preview { width:100%; max-width:560px; aspect-ratio:16/9; border:0; border-radius:9px; background:#e2e8f0; }
+    .lesson-video-preview-wrap { padding:12px; border:1px solid #e2e8f0; border-radius:10px; background:#f8fafc; }
+    .tiptap-mathematics-render { margin:8px 0; }
+    #stimulusPanel { padding:14px; border:1px solid #cbd5e1; border-radius:10px; background:#f8fafc; }
+    #stimulusPanel h3 { margin:0 0 6px; }
+    #stimulusEditor { margin-top:12px; }
+    #vocabulary .entry{align-items:flex-start}
+    #vocabulary .entry .buttons{flex:0 0 auto}
+    #vocabWordDialog textarea{min-height:64px;resize:vertical}
+    #importVocabDialog .panel{background:#f8fafc}
+    #vocabImportPreview table th,#vocabImportPreview table td{padding:8px;text-align:left;vertical-align:top;border-bottom:1px solid #e2e8f0}
+    #stimulusPanel { padding:14px; border:1px solid #cbd5e1; border-radius:10px; background:#f8fafc; }
+    #stimulusPanel h3 { margin:0 0 6px; }
+    #stimulusEditor { margin-top:12px; }
+
+  </style>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/assets/js/database-loader.js"></script>
+</head>
+
+<body>
+  <main class="wrap">
+
+    <!-- Header -->
+    <header>
+      <a class="brand" href="/">Drill<span>GRE</span></a>
+      <span id="who">Admin workspace · FREE initiative</span>
+    </header>
+
+
+    <!-- Login -->
+    <section id="login" class="panel narrow">
+      <small>ADMIN ACCESS</small>
+
+      <h1>Sign in to DrillGRE</h1>
+
+      <p>Manage Quant lessons, GRE questions, and Vocab Mountain.</p>
+
+      <form id="loginForm">
+        <label>
+          Email
+          <input id="email" type="email" required>
+        </label>
+
+        <label>
+          Password
+          <input id="password" type="password" required>
+        </label>
+
+        <button>Sign in</button>
+
+        <p id="loginMsg" class="msg"></p>
+      </form>
+    </section>
+
+
+    <!-- Dashboard -->
+    <section id="dashboard" hidden>
+
+      <div class="heading">
+        <div>
+          <small>CONTENT MANAGEMENT</small>
+
+          <h1>Admin dashboard</h1>
+
+          <p>Manage course lessons, GRE Quant questions, and vocabulary.</p>
+        </div>
+
+        <div class="actions" style="margin:0;gap:8px;flex-wrap:wrap">
+          <a class="secondary" href="/admin-dashboard-layout.html" style="display:inline-flex;align-items:center;text-decoration:none;padding:10px 14px;border-radius:8px;font-weight:700">Manage learner dashboard layout</a>
+          <button id="logout" class="secondary">Sign out</button>
+        </div>
+      </div>
+
+
+      <!-- Navigation -->
+      <nav>
+        <button class="tab selected" data-tab="lessons">
+          Lessons
+        </button>
+
+        <button class="tab" data-tab="questions">
+          Question bank
+        </button>
+
+        <button class="tab" data-tab="vocabulary">
+          Vocab Mountain
+        </button>
+        <button class="tab" data-tab="learners">Learners</button>
+      </nav>
+
+
+      <!-- Lessons -->
+      <section id="lessons" class="panel">
+
+        <div class="sectionhead">
+          <div>
+            <h2>Course lessons</h2>
+            <p>Create, revise, publish, or remove lessons.</p>
+          </div>
+
+          <div class="actions" style="margin:0;gap:8px;flex-wrap:wrap"><button type="button" class="secondary" id="importCoursePackage">Import course package</button><button id="newLesson">+ New lesson</button></div>
+        </div>
+
+        <div id="lessonList"></div>
+
+      </section>
+
+
+      <!-- Question bank -->
+      <section id="questions" class="panel" hidden>
+
+        <div class="sectionhead">
+          <div>
+            <h2>GRE Quant question bank</h2>
+
+            <p>
+              Manage formats, difficulty, figures, answers, and explanations.
+            </p>
+          </div>
+
+          <div class="actions" style="margin:0;gap:8px;flex-wrap:wrap">
+            <button type="button" class="secondary" id="importQuestions">Import questions</button>
+            <button id="newQuestion">+ New question</button>
+          </div>
+        </div>
+
+
+        <!-- Filters -->
+        <div class="filters">
+
+          <input
+            id="search"
+            placeholder="Search topic or question">
+
+          <select id="categoryFilter" aria-label="Filter by category">
+            <option value="">All categories</option>
+            <option value="arithmetic">Arithmetic</option>
+            <option value="algebra">Algebra</option>
+            <option value="geometry">Geometry</option>
+            <option value="data_analysis">Data Analysis</option>
+          </select>
+
+          <select id="subtopicFilter" aria-label="Filter by subcategory">
+            <option value="">All subcategories</option>
+          </select>
+
+          <select id="typeFilter" aria-label="Filter by question type">
+            <option value="">All question types</option>
+
+            <option value="quantitative_comparison">
+              Quantitative Comparison
+            </option>
+
+            <option value="multiple_choice_single">
+              Multiple Choice: Single Answer
+            </option>
+
+            <option value="multiple_choice_multiple">
+              Multiple Choice: Multiple Answers
+            </option>
+
+            <option value="numeric_entry">
+              Numeric Entry
+            </option>
+
+            <option value="data_interpretation">
+              Data Interpretation
+            </option>
+          </select>
+
+          <select id="levelFilter" aria-label="Filter by difficulty">
+            <option value="">All levels</option>
+            <option>1</option>
+            <option>2</option>
+            <option>3</option>
+            <option>4</option>
+            <option>5</option>
+          </select>
+
+          <select id="statusFilter" aria-label="Filter by publication status">
+            <option value="">All statuses</option>
+            <option value="published">Published</option>
+            <option value="unpublished">Unpublished</option>
+          </select>
+
+        </div>
+
+        <div class="question-bulkbar">
+          <label class="bulk-select"><input type="checkbox" id="selectAllQuestions"> Select all visible</label>
+          <span id="questionSelectionCount" class="meta" aria-live="polite">0 selected</span>
+          <div class="actions">
+            <button type="button" id="publishSelectedQuestions" disabled>Publish selected</button>
+            <button type="button" id="publishCategoryQuestions" disabled>Publish category</button>
+            <button type="button" class="secondary" id="deleteSelectedQuestions" disabled>Delete selected</button>
+            <button type="button" class="del-button" id="deleteCategoryQuestions" disabled>Delete category</button>
+          </div>
+        </div>
+        <div id="questionList"></div>
+
+      </section>
+
+      <!-- Vocab Mountain -->
+      <section id="vocabulary" class="panel" hidden>
+        <div class="sectionhead">
+          <div>
+            <h2>Vocab Mountain</h2>
+            <p>Manage words by day. Add entries individually or import new vocabulary from CSV or Excel files.</p>
+          </div>
+          <div class="actions" style="margin:0;gap:8px;flex-wrap:wrap">
+            <button type="button" class="secondary" id="importVocab">Import CSV / Excel</button>
+            <button type="button" id="newVocabWord">+ Add word</button>
+          </div>
+        </div>
+
+        <div class="filters">
+          <input id="vocabSearch" type="search" placeholder="Search words or meanings">
+          <select id="vocabDayFilter"><option value="">All days</option></select>
+          <select id="vocabPublishFilter">
+            <option value="">All statuses</option>
+            <option value="true">Published</option>
+            <option value="false">Draft</option>
+          </select>
+        </div>
+        <div class="meta" id="vocabCount" style="margin:8px 0">Loading vocabulary…</div>
+        <p id="vocabStatus" class="msg" aria-live="polite"></p>
+        <div id="vocabWordList"></div>
+      </section>
+
+
+      <!-- Learner management -->
+      <section id="learners" class="panel" hidden>
+        <div class="sectionhead">
+          <div><h2>Learner management</h2><p>View learner accounts, review activity, export records, and remove accounts when necessary.</p></div>
+          <div class="actions" style="margin:0"><button type="button" class="secondary" id="refreshLearners">Refresh</button><button type="button" id="exportLearners">Export CSV</button></div>
+        </div>
+        <div class="learner-stat-grid">
+          <article class="learner-stat"><span>Total learners</span><strong id="learnerTotal">—</strong></article>
+          <article class="learner-stat"><span>Joined in last 30 days</span><strong id="learnerNew">—</strong></article>
+          <article class="learner-stat"><span>Active in last 30 days</span><strong id="learnerActive">—</strong></article>
+          <article class="learner-stat"><span>Practice attempts</span><strong id="learnerAttempts">—</strong></article>
+        </div>
+        <div class="learner-filters">
+          <input id="learnerSearch" type="search" placeholder="Search by name, email or country" aria-label="Search learners">
+          <select id="learnerCountryFilter" aria-label="Filter learners by country"><option value="">All countries</option></select>
+          <select id="learnerSort" aria-label="Sort learners"><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="active">Recently active</option><option value="attempts">Most practice attempts</option></select>
+        </div>
+        <p id="learnerStatus" class="msg" role="status" aria-live="polite">Open Learners to load accounts.</p>
+        <div class="learner-table-wrap">
+          <table class="learner-table">
+            <thead><tr><th>Learner</th><th>Country</th><th>Joined</th><th>Last active</th><th>Practice</th><th>Actions</th></tr></thead>
+            <tbody id="learnerTableBody"><tr><td colspan="6">Learner records will appear here.</td></tr></tbody>
+          </table>
+        </div>
+        <div class="learner-pagination"><span id="learnerPageInfo">—</span><div><button type="button" class="secondary" id="learnerPrev">Previous</button><button type="button" class="secondary" id="learnerNext">Next</button></div></div>
+      </section>
+
+    </section>
+
+
+    <!-- Footer -->
+    <footer>
+      DrillGRE · Admin
+    </footer>
+
+  </main>
+
+
+  <dialog id="topicRenameDialog" class="admin-dialog">
+    <form id="topicRenameForm">
+      <div class="dialoghead">
+        <h2>Rename topic</h2>
+        <button type="button" class="x" id="topicRenameClose">×</button>
+      </div>
+      <label>
+        Topic name
+        <input id="topicRenameInput" type="text" maxlength="120" required placeholder="Enter topic name">
+      </label>
+      <p id="topicRenameMsg" class="msg" aria-live="polite"></p>
+      <div class="actions">
+        <button type="button" class="secondary" id="topicRenameCancel">Cancel</button>
+        <button type="submit" id="topicRenameSave">Save topic name</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ======================================================
+       LESSON DIALOG
+       ====================================================== -->
+
+  <dialog id="lessonDialog">
+
+    <form id="lessonForm">
+
+      <div class="dialoghead">
+        <h2 id="lessonFormTitle">New lesson</h2>
+
+        <button
+          type="button"
+          class="x"
+          data-close="lessonDialog">
+          ×
+        </button>
+      </div>
+
+      <input id="lessonId" type="hidden">
+
+      <div class="grid">
+
+        <label>
+          Module title
+          <input
+            id="moduleTitle"
+            required
+            placeholder="Number Properties">
+        </label>
+
+        <label>
+          Module slug
+          <input
+            id="moduleSlug"
+            required
+            placeholder="number-properties">
+        </label>
+
+        <label>
+          Lesson title
+          <input id="title" required>
+        </label>
+
+        <label>
+          Lesson slug
+          <input id="slug" required>
+        </label>
+
+        <label>
+          Sort order
+          <input id="order" type="number" value="0">
+        </label>
+
+        <label class="check">
+          <input id="lessonPublished" type="checkbox">
+          Publish lesson
+        </label>
+
+        <div class="full lesson-content-field">
+          <label>Lesson content</label>
+
+          <textarea id="lessonSource" class="lesson-source" spellcheck="false" aria-label="Lesson HTML source" placeholder="Write your lesson in HTML here..."></textarea>
+          <p class="field-note">
+            Write lesson content directly in HTML. Use $...$ for inline equations and &#36;&#36;...&#36;&#36; for block equations.
+            In HTML mode, write inline LaTeX as <code>$x^2 + y^2 = z^2$</code> and display equations as <code>&#36;&#36;x^2 + y^2 = z^2&#36;&#36;</code>. Standard HTML elements such as headings, paragraphs, lists, tables, links, and images are supported.
+          </p>
+        </div>
+
+        <label class="full">
+          YouTube teaching video (optional)
+          <input
+            id="lessonVideo"
+            type="url"
+            placeholder="https://www.youtube.com/watch?v=VIDEO_ID">
+        </label>
+
+        <div id="lessonVideoPreview" class="full"></div>
+
+      </div>
+
+      <div class="actions">
+
+        <button
+          type="button"
+          class="secondary"
+          data-close="lessonDialog">
+          Cancel
+        </button>
+
+        <button>Save lesson</button>
+
+      </div>
+
+      <p id="lessonMsg" class="msg"></p>
+
+    </form>
+
+  </dialog>
+
+
+  <!-- ======================================================
+       QUESTION DIALOG
+       ====================================================== -->
+
+  <dialog id="questionDialog">
+
+    <form id="questionForm">
+
+      <div class="dialoghead">
+
+        <h2 id="questionFormTitle">New question</h2>
+
+        <button
+          type="button"
+          class="x"
+          data-close="questionDialog">
+          ×
+        </button>
+
+      </div>
+
+      <input id="questionId" type="hidden">
+
+
+      <div class="grid">
+
+
+        <label>
+          GRE category
+          <select id="topicCategory" required>
+            <option value="arithmetic">Arithmetic</option>
+            <option value="algebra">Algebra</option>
+            <option value="geometry">Geometry</option>
+            <option value="data_analysis">Data Analysis</option>
+          </select>
+        </label>
+
+        <label>
+          Subtopic
+          <select id="subtopic" required></select>
+        </label>
+
+        <label class="full">
+          Topic label
+          <input id="topic" required placeholder="e.g. Number properties, ratios, triangles">
+        </label>
+
+
+        <!-- Question type -->
+        <label>
+          Question type
+
+          <select id="qType">
+
+            <option value="quantitative_comparison">
+              Quantitative Comparison
+            </option>
+
+            <option value="multiple_choice_single">
+              Multiple Choice: Single Answer
+            </option>
+
+            <option value="multiple_choice_multiple">
+              Multiple Choice: Multiple Answers
+            </option>
+
+            <option value="numeric_entry">
+              Numeric Entry
+            </option>
+
+            <option value="data_interpretation">
+              Data Interpretation
+            </option>
+
+          </select>
+        </label>
+
+
+        <!-- Difficulty -->
+        <label>
+          Difficulty
+
+          <select id="difficulty">
+
+            <option value="1">1 · Foundational</option>
+            <option value="2">2 · Easy</option>
+            <option value="3">3 · Medium</option>
+            <option value="4">4 · Hard</option>
+            <option value="5">5 · Very hard</option>
+
+          </select>
+        </label>
+
+
+        <label>
+          Question availability
+          <select id="questionUsage" required>
+            <option value="both">Both mock and practice</option>
+            <option value="mock">Mock tests only</option>
+            <option value="practice">Practice lessons only</option>
+          </select>
+        </label>
+
+        <!-- Linked lesson -->
+        <label>
+          Linked lesson (optional)
+
+          <select id="linkedLesson">
+            <option value="">None</option>
+          </select>
+        </label>
+
+
+        <div id="stimulusPanel" class="full" hidden>
+          <h3>Shared Data Analysis stimulus</h3>
+          <p class="field-note">
+            Create one shared chart, table, graph, or data context, then link exactly three Data Analysis questions to it.
+            The mock test presents the stimulus once and keeps the three questions together.
+          </p>
+          <label>
+            Existing stimulus group
+            <select id="stimulusGroup">
+              <option value="">No shared stimulus (standalone question)</option>
+            </select>
+          </label>
+          <div id="stimulusSelectedPreview" class="preview"></div>
+          <div class="actions" style="justify-content:flex-start">
+            <button type="button" class="secondary" id="newStimulusGroup">+ Create shared stimulus</button>
+          </div>
+          <div id="stimulusEditor" class="dynamic-card" hidden>
+            <label>Stimulus title
+              <input id="stimulusTitle" placeholder="e.g. Annual sales by product category">
+            </label>
+            <label>Shared context or instructions
+              <textarea id="stimulusText" rows="3" placeholder="Provide the instructions or context shared by the three questions."></textarea>
+            </label>
+            <label>Shared chart / table / figure
+              <input id="stimulusFigure" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+            </label>
+            <div id="stimulusFigurePreview" class="preview"></div>
+            <button type="button" id="saveStimulusGroup">Save shared stimulus group</button>
+            <p class="field-note">After saving, select this group for each of its three questions. For mock eligibility, the three published questions must be Level 2, 3, and 4 for Section 1; Level 1, 2, and 3 for the easier Section 2 route; or Level 3, 4, and 5 for the harder Section 2 route.</p>
+            <p id="stimulusMsg" class="msg"></p>
+          </div>
+        </div>
+
+        </div>
+
+        <!-- Question text -->
+        <label class="full">
+          Question text
+
+          <textarea
+            id="qText"
+            rows="5"
+            required></textarea>
+          <p class="field-note">LaTeX is supported in question text, answer options, Quantities A and B, shared stimulus text, and explanations. Use \( ... \) for inline math, for example \(13\frac{1}{2}\), or \[ ... \] for a centred equation.</p>
+        </label>
+
+
+        <!-- Dynamic question fields -->
+        <div id="dynamicFields" class="full"></div>
+
+
+        <!-- Figure upload -->
+        <label>
+          Figure upload
+
+          <input
+            id="figure"
+            type="file"
+            accept="image/png,image/jpeg,image/webp,image/gif">
+        </label>
+
+
+        <!-- Figure preview -->
+        <div id="preview" class="full preview"></div>
+
+
+        <!-- =================================================
+             EXPLANATION SECTION
+             ================================================= -->
+
+        <div class="full explanation-section">
+
+          <h3>Question explanation</h3>
+
+          <p class="field-note">
+            Provide a written solution, a YouTube video explanation,
+            or both.
+          </p>
+
+
+          <!-- Explanation format -->
+          <label>
+            Explanation format
+
+            <select id="explanationType">
+
+              <option value="text">
+                Written explanation
+              </option>
+
+              <option value="video">
+                YouTube video
+              </option>
+
+              <option value="both">
+                Written explanation + YouTube video
+              </option>
+
+            </select>
+          </label>
+
+
+          <!-- Written explanation -->
+          <div id="textExplanationField">
+
+            <label>
+              Written explanation
+
+              <textarea
+                id="explanation"
+                rows="6"
+                placeholder="Explain the solution step by step."></textarea>
+            </label>
+
+          </div>
+
+
+          <!-- YouTube explanation -->
+          <div id="videoExplanationField" hidden>
+
+            <label>
+              YouTube video URL
+
+              <input
+                id="explanationVideo"
+                type="url"
+                placeholder="https://www.youtube.com/watch?v=VIDEO_ID">
+            </label>
+
+            <p class="field-note">
+              Paste the normal YouTube video URL. The video will be
+              embedded directly on the learner page.
+            </p>
+
+          </div>
+
+        </div>
+
+
+        <!-- Publish question -->
+        <label class="check">
+          <input id="qPublished" type="checkbox">
+          Publish question
+        </label>
+
+
+      </div>
+
+
+      <!-- Form actions -->
+      <div class="actions">
+
+        <button
+          type="button"
+          class="secondary"
+          data-close="questionDialog">
+          Cancel
+        </button>
+
+        <button>Save question</button>
+
+      </div>
+
+
+      <p id="questionMsg" class="msg"></p>
+
+    </form>
+
+  </dialog>
+
+
+
+  <dialog id="adminQuestionPreviewDialog" class="admin-question-preview-dialog">
+    <div class="dialoghead">
+      <div>
+        <h2 id="adminQuestionPreviewTitle">Question preview</h2>
+        <p class="field-note">Read-only preview of the saved question, answer, and explanation.</p>
+      </div>
+      <button type="button" class="x" data-close="adminQuestionPreviewDialog" aria-label="Close preview">×</button>
+    </div>
+    <div id="adminQuestionPreviewBody"></div>
+    <div class="actions">
+      <button type="button" class="secondary" data-close="adminQuestionPreviewDialog">Close</button>
+    </div>
+  </dialog>
+
+  <!-- Bulk question import -->
+  <dialog id="importQuestionsDialog" style="width:min(1100px,calc(100% - 24px));max-width:1100px">
+    <div class="dialoghead">
+      <div>
+        <h2>Import questions</h2>
+        <p class="field-note">Upload an Excel workbook, CSV file, or JSON array. Review validation before importing.</p>
+      </div>
+      <button type="button" class="x" data-close="importQuestionsDialog">×</button>
+    </div>
+
+    <div class="panel" style="padding:14px;margin:12px 0">
+      <div class="actions" style="justify-content:flex-start;margin-top:0">
+        <button type="button" class="secondary" id="downloadQuestionTemplate">Download blank CSV template</button>
+        <button type="button" class="secondary" id="downloadQuestionExample">Download example CSV</button>
+      </div>
+      <label style="display:block;margin-top:12px">
+        Question file
+        <input id="questionImportFile" type="file" accept=".xlsx,.xls,.csv,.json" style="display:block;margin-top:6px">
+      </label>
+      <p class="field-note">Use the canonical category and subtopic IDs shown in the example CSV. For multiple-choice questions, use option_a to option_f and put the correct option label(s) in correct_answer. For Quantitative Comparison, use quantity_a and quantity_b. For Numeric Entry, use numeric_answer and optional numeric_tolerance. Leave unused cells blank.</p>
+      <button type="button" id="validateQuestionImport">Preview and validate</button>
+      <p id="questionImportStatus" class="msg" aria-live="polite"></p>
+    </div>
+
+    <div id="questionImportSummary" hidden></div>
+    <div id="questionImportPreview" style="max-height:420px;overflow:auto"></div>
+
+    <div class="actions">
+      <button type="button" class="secondary" data-close="importQuestionsDialog">Close</button>
+      <button type="button" id="runQuestionImport" disabled>Import valid questions</button>
+    </div>
+  </dialog>
+
+  <!-- Unified course package import -->
+  <dialog id="importCoursePackageDialog" style="width:min(1100px,calc(100% - 24px));max-width:1100px">
+    <div class="dialoghead">
+      <div>
+        <h2>Import a complete course package</h2>
+        <p class="field-note">One JSON file can create new lessons and attach their practice questions to the Question Bank.</p>
+      </div>
+      <button type="button" class="x" data-close="importCoursePackageDialog">×</button>
+    </div>
+    <div class="panel" style="padding:14px;margin:12px 0">
+      <div class="actions" style="justify-content:flex-start;margin-top:0"><button type="button" class="secondary" id="downloadCoursePackageExample">Download sample package</button></div>
+      <label style="display:block;margin-top:12px">Course package (.json)
+        <input id="coursePackageFile" type="file" accept=".json,application/json" style="display:block;margin-top:6px">
+      </label>
+      <label style="display:block;margin-top:12px">Import mode
+        <select id="coursePackageMode">
+          <option value="add">Add missing content only (safe, default)</option>
+          <option value="update">Update existing lessons and matching questions</option>
+        </select>
+      </label>
+      <p class="field-note">Add mode leaves existing lessons and duplicate questions unchanged. Update mode refreshes matching lesson content and questions, links shared Data Analysis figures, and keeps updated content as drafts. It does not delete unmatched questions.</p>
+      <button type="button" id="validateCoursePackage">Preview and validate</button>
+      <p id="coursePackageStatus" class="msg" aria-live="polite"></p>
+    </div>
+    <div id="coursePackageSummary" hidden></div>
+    <div id="coursePackagePreview" style="max-height:420px;overflow:auto"></div>
+    <div class="actions">
+      <button type="button" class="secondary" data-close="importCoursePackageDialog">Close</button>
+      <button type="button" id="runCoursePackage" disabled>Import course package</button>
+    </div>
+  </dialog>
+
+  <!-- Vocab Mountain word form -->
+  <dialog id="vocabWordDialog" style="width:min(900px,calc(100% - 24px))">
+    <form id="vocabWordForm">
+      <div class="dialoghead">
+        <h2 id="vocabWordTitle">Add vocabulary word</h2>
+        <button type="button" class="x" data-close="vocabWordDialog">×</button>
+      </div>
+      <input id="vocabWordId" type="hidden">
+      <div class="grid">
+        <label>Day
+          <input id="vocabDay" type="number" min="1" step="1" required placeholder="1">
+        </label>
+        <label>Serial number (optional)
+          <input id="vocabSn" type="number" min="1" step="1" placeholder="1">
+        </label>
+        <label>Word
+          <input id="vocabWord" required maxlength="120" placeholder="e.g. Abound">
+        </label>
+        <label>Category
+          <input id="vocabCategory" maxlength="100" placeholder="e.g. Academic, Science, Business">
+        </label>
+        <label>Meaning 1
+          <textarea id="vocabMeaning1" rows="2" placeholder="First meaning"></textarea>
+        </label>
+        <label>Meaning 2
+          <textarea id="vocabMeaning2" rows="2" placeholder="Second meaning (optional)"></textarea>
+        </label>
+        <label class="full">Meaning 3
+          <textarea id="vocabMeaning3" rows="2" placeholder="Third meaning (optional)"></textarea>
+        </label>
+        <label class="full">Synonyms
+          <input id="vocabSynonyms" placeholder="e.g. plentiful, numerous, ample">
+        </label>
+        <label>Example 1
+          <textarea id="vocabExample1" rows="2" placeholder="Example sentence"></textarea>
+        </label>
+        <label>Example 2
+          <textarea id="vocabExample2" rows="2" placeholder="Optional"></textarea>
+        </label>
+        <label class="full">Example 3
+          <textarea id="vocabExample3" rows="2" placeholder="Optional"></textarea>
+        </label>
+        <label class="check full">
+          <input id="vocabPublished" type="checkbox" checked>
+          Publish this word on Vocab Mountain
+        </label>
+      </div>
+      <p id="vocabWordMsg" class="msg"></p>
+      <div class="actions">
+        <button type="button" class="secondary" data-close="vocabWordDialog">Cancel</button>
+        <button type="submit" id="saveVocabWord">Save word</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Vocab Mountain CSV import -->
+  <dialog id="importVocabDialog" style="width:min(1000px,calc(100% - 24px));max-width:1000px">
+    <div class="dialoghead">
+      <div>
+        <h2>Import vocabulary from CSV</h2>
+        <p class="field-note">Upload a CSV or Excel workbook, review validation, then import the valid new words.</p>
+      </div>
+      <button type="button" class="x" data-close="importVocabDialog">×</button>
+    </div>
+    <div class="panel" style="padding:14px;margin:12px 0">
+      <div class="actions" style="justify-content:flex-start;margin-top:0">
+        <button type="button" class="secondary" id="downloadVocabTemplate">Download CSV template</button>
+      </div>
+      <label style="display:block;margin-top:12px">Vocabulary CSV or Excel file
+        <input id="vocabImportFile" type="file" accept=".csv,.xlsx,.xls,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" style="display:block;margin-top:6px">
+      </label>
+      <p class="field-note">Required columns: day, word, and at least one meaning field. Optional columns: sn, category, synonyms, example1 to example3, and is_published. Existing words are skipped rather than replaced.</p>
+      <button type="button" id="validateVocabImport">Preview and validate</button>
+      <p id="vocabImportStatus" class="msg" aria-live="polite"></p>
+    </div>
+    <div id="vocabImportSummary" hidden></div>
+    <div id="vocabImportPreview" style="max-height:420px;overflow:auto"></div>
+    <div class="actions">
+      <button type="button" class="secondary" data-close="importVocabDialog">Close</button>
+      <button type="button" id="runVocabImport" disabled>Import valid words</button>
+    </div>
+  </dialog>
+
+  <dialog id="adminConfirmDialog" style="width:min(480px,calc(100% - 24px));max-width:480px">
+    <div class="dialoghead">
+      <div>
+        <h2 id="adminConfirmTitle">Confirm action</h2>
+        <p id="adminConfirmMessage" class="field-note">Please confirm this action.</p>
+      </div>
+      <button type="button" class="x" id="adminConfirmClose" aria-label="Close">×</button>
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:22px">
+      <button type="button" class="secondary" id="adminConfirmCancel">Cancel</button>
+      <button type="button" id="adminConfirmAccept">Confirm</button>
+    </div>
+  </dialog>
+
+
+  <dialog id="learnerDetailsDialog" class="admin-dialog learner-details-dialog">
+    <div class="dialoghead"><h2>Learner profile</h2><button type="button" class="x" data-close="learnerDetailsDialog">×</button></div>
+    <div id="learnerDetailsContent"></div>
+    <div class="actions"><button type="button" class="secondary" data-close="learnerDetailsDialog">Close</button><button type="button" id="learnerResetPassword">Send password reset email</button></div>
+  </dialog>
+
+  <!-- Admin JavaScript -->
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="/assets/js/math-renderer.js?v=20261130-admin-math"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script type="module" src="assets/js/admin.js?v=20261130-admin-latex-preview"></script>
+
+<p style="padding:12px"><a href="/community.html">Manage public access & community</a></p>
+</body>
+</html>
