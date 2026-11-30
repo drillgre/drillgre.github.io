@@ -118,7 +118,7 @@
     } else {
       $("leaderOptIn").hidden = true;
       $("leaderSignInNote").hidden = false;
-      $("leaderSignInNote").innerHTML = ' <a href="/account.html">Sign in</a> to choose whether to appear on the leaderboard.';
+      $("leaderSignInNote").innerHTML = ' <a href="/account/">Sign in</a> to choose whether to appear on the leaderboard.';
     }
 
     await loadRankings();
