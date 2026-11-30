@@ -1734,13 +1734,28 @@ async function viewQuestion(id) {
       (options.length ? '<div class="admin-question-preview-options">' + options.map((option,index) =>
         '<div><strong>' + esc(option.label || String.fromCharCode(65+index)) + '.</strong> ' + esc(option.text || "") + '</div>'
       ).join("") + '</div>' : '') +
-      (data.question_type === "quantitative_comparison" ? '<div class="admin-question-preview-answer"><strong>Correct answer:</strong> ' + esc(answerLabel) + '</div>' : '') +
     '</section>' +
     '<section class="admin-question-preview-answer"><strong>Correct answer:</strong> ' + esc(answerLabel || "Not specified") + '</section>' +
     (data.explanation ? '<section class="admin-question-preview-section"><h3>Explanation</h3><div class="admin-question-preview-copy">' + esc(data.explanation).replace(/\\n/g,"<br>") + '</div></section>' : '') +
     (videoUrl ? '<section class="admin-question-preview-section"><h3>Video explanation</h3><iframe class="admin-question-preview-video" src="' + esc(videoUrl) + '" title="Question explanation video" allowfullscreen loading="lazy"></iframe></section>' : '') +
     '<p class="field-note">Usage: ' + esc(data.question_usage || "both") + (data.lesson_id ? ' · Linked lesson' : '') + '</p>';
 
+  if (window.renderMathInElement) {
+    try {
+      window.renderMathInElement($("adminQuestionPreviewBody"), {
+        delimiters: [
+          {left:"\\\\(",right:"\\\\)",display:false},
+          {left:"\\\\[",right:"\\\\]",display:true},
+          {left:String.fromCharCode(36,36),right:String.fromCharCode(36,36),display:true},
+          {left:String.fromCharCode(36),right:String.fromCharCode(36),display:false}
+        ],
+        throwOnError:false,
+        ignoredTags:["script","noscript","style","textarea","pre","code"]
+      });
+    } catch (error) {
+      console.warn("Admin question preview math rendering skipped:",error);
+    }
+  }
   $("adminQuestionPreviewDialog").showModal();
 }
 
