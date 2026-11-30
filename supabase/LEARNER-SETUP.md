@@ -222,6 +222,14 @@ A Question Bank item is marked Done only when the submitted answer is correct. A
 The Question Bank listing shows an excerpt. Selecting **Open full question** opens the complete question in a lightbox. Figures are displayed only when a usable figure is provided; questions without figures do not display empty image placeholders. Correct answers and explanations are returned only after the signed-in learner submits an answer.
 
 
+## Persistent question slugs
+
+Run `question-slugs.sql` once in the Supabase SQL Editor. It adds a persistent unique `slug` to every question, backfills existing records, and updates the public question lookup RPC so it accepts either the legacy UUID or the new slug. New questions receive a readable slug with a short unique suffix; existing slugs do not change when question text is edited.
+
+Public question links use `https://drillgre.com/question/{slug}`. GitHub Pages does not provide dynamic path rewrites, so `404.html` forwards these clean paths to `question.html?slug=...`; the question page then loads the question through the public RPC. Legacy UUID links continue to work.
+
+After running the SQL migration, deploy the updated `share-question` Edge Function if social preview cards are required. The function accepts slugs for GET metadata requests and UUIDs for authenticated image uploads.
+
 ## Bulk question import
 
 The admin workspace includes **Import questions** in the Question bank tab. Sign in at `/admin.html` using your own administrator account. No credentials need to be shared with anyone. A blank [CSV template](../templates/drillgre-question-import-template.csv) is also available in the repository.
