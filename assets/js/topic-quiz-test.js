@@ -720,7 +720,7 @@
       if(!(await showExamDialog("Your progress will be saved. You can resume it later from Your quizzes.",{title:"Quit with Save",confirmLabel:"Save and Quit"}))) return;
       try { storeCurrentResponse(); await persistProgress(); }
       catch(error) { setStatus("Your progress could not be saved. "+(error.message||""),true); return; }
-      window.location.href="/quant/quiz.html";
+      window.location.href="/quant/quiz/";
     });
     $("hideQuizTimer").addEventListener("click",()=>{
       const hidden=$("timerCard").style.visibility==="hidden";
