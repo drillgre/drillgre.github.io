@@ -38,8 +38,8 @@ async function getQuestion(id: string) {
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   const url = new URL(req.url);
-  const id = url.searchParams.get("id") || "";
-  if (!/^[0-9a-f-]{36}$/i.test(id)) return req.method === "GET" ? htmlResponse("Question not found", 404) : jsonResponse({ error: "Invalid question ID." }, 400);
+  const id = url.searchParams.get("id") || url.searchParams.get("slug") || "";
+  if (!id || id.length > 180) return req.method === "GET" ? htmlResponse("Question not found", 404) : jsonResponse({ error: "Invalid question identifier." }, 400);
 
   if (req.method === "POST") {
     const authHeader = req.headers.get("Authorization") || "";
@@ -75,7 +75,7 @@ Deno.serve(async (req) => {
   if (req.method !== "GET") return jsonResponse({ error: "Method not allowed." }, 405);
   const question = await getQuestion(id);
   if (!question) return htmlResponse(page("Question unavailable | DrillGRE", "This GRE practice question is no longer available.", "", `${siteUrl}/quant/question-bank.html`), 404);
-  const questionUrl = `${siteUrl}/question.html?id=${encodeURIComponent(id)}`;
+  const questionUrl = `${siteUrl}/question/${encodeURIComponent(question.slug || id)}`;
   const topic = question.topic || question.topic_category || "GRE Quant";
   const prompt = String(question.question_text || "Practise this GRE question on DrillGRE").replace(/\s+/g, " ").trim();
   const title = `${topic} GRE Practice Question | DrillGRE`;
