@@ -26,6 +26,10 @@ where slug is null or btrim(slug) = '';
 create unique index if not exists questions_slug_unique
   on public.questions (slug);
 
+-- The Question Bank selects the slug to construct clean share URLs.
+-- learner-read-policies.sql revokes table-wide SELECT, so grant this column explicitly.
+grant select (slug) on public.questions to anon, authenticated;
+
 create or replace function public.set_gre_question_slug()
 returns trigger
 language plpgsql
