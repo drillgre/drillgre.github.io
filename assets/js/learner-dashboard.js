@@ -85,18 +85,18 @@
   function renderLessonProgress(items) {
     const host = $("completedLessonList");
     if (!items.length) {
-      host.innerHTML = '<span class="attempt-meta">No lessons completed yet. Start with the <a href="/quant/index.html">Quant lessons</a>.</span>';
+      host.innerHTML = '<span class="attempt-meta">No lessons completed yet. Start with the <a href="/quant/">Quant lessons</a>.</span>';
       return;
     }
     host.innerHTML = items.map(item =>
-      '<a href="/quant/lesson.html?id=' + encodeURIComponent(item.lesson_id) + '">' +
+      '<a href="/quant/lesson/?id=' + encodeURIComponent(item.lesson_id) + '">' +
       '✓ ' + escapeHtml(item.title || "Completed lesson") + '</a>'
     ).join("");
   }
 
   function renderQuizHistory(attempts) {
     if (!attempts.length) {
-      $("quizHistory").innerHTML = '<div class="empty-state">No topic quizzes attempted yet. <a href="/quant/quiz.html">Create your first quiz</a>.</div>';
+      $("quizHistory").innerHTML = '<div class="empty-state">No topic quizzes attempted yet. <a href="/quant/quiz/">Create your first quiz</a>.</div>';
       return;
     }
     $("quizHistory").innerHTML = attempts.map(attempt => {
@@ -107,8 +107,8 @@
         ? '<strong class="attempt-score">' + escapeHtml(attempt.total_correct ?? 0) + ' / ' + escapeHtml(attempt.question_count) + ' correct</strong>'
         : '<strong class="attempt-status">In progress</strong>';
       const action = completed
-        ? '<a target="_blank" rel="noopener" href="/quant/topic-quiz.html?attempt=' + encodeURIComponent(attempt.id) + '&token=' + encodeURIComponent(attempt.session_token) + '">Review answers →</a>'
-        : '<a target="_blank" rel="noopener" href="/quant/topic-quiz.html?attempt=' + encodeURIComponent(attempt.id) + '&token=' + encodeURIComponent(attempt.session_token) + '">Resume quiz →</a>';
+        ? '<a target="_blank" rel="noopener" href="/quant/topic-quiz/?attempt=' + encodeURIComponent(attempt.id) + '&token=' + encodeURIComponent(attempt.session_token) + '">Review answers →</a>'
+        : '<a target="_blank" rel="noopener" href="/quant/topic-quiz/?attempt=' + encodeURIComponent(attempt.id) + '&token=' + encodeURIComponent(attempt.session_token) + '">Resume quiz →</a>';
       return '<article class="quiz-attempt-row"><div><strong>Quant topic quiz</strong><div class="attempt-meta">' + escapeHtml(date) + '</div><div class="attempt-meta">' + escapeHtml(topic) + ' · ' + escapeHtml(attempt.question_count) + ' questions</div></div>' +
         '<div style="text-align:right;display:grid;justify-items:end;gap:5px">' + score + action + '</div></article>';
     }).join("");
@@ -278,7 +278,7 @@
     const { data:sessionData, error:sessionError } = await db.auth.getSession();
     const session = sessionData?.session;
     if (sessionError || !session) {
-      window.location.replace("/account.html");
+      window.location.replace("/account/");
       return;
     }
 
