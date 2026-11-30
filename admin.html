@@ -7,7 +7,7 @@
 
   <title>DrillGRE Admin Workspace</title>
 
-  <link rel="stylesheet" href="assets/css/admin.css?v=20261129-learner-management">
+  <link rel="stylesheet" href="assets/css/admin.css?v=20261130-question-preview-copy">
   <link rel="stylesheet" href="/assets/css/site-nav.css?v=20261127-option2">
   <script defer src="/assets/js/site-nav.js?v=20261128-community"></script>
   <style>
@@ -689,6 +689,20 @@
 
 
 
+  <dialog id="adminQuestionPreviewDialog" class="admin-question-preview-dialog">
+    <div class="dialoghead">
+      <div>
+        <h2 id="adminQuestionPreviewTitle">Question preview</h2>
+        <p class="field-note">Read-only preview of the saved question, answer, and explanation.</p>
+      </div>
+      <button type="button" class="x" data-close="adminQuestionPreviewDialog" aria-label="Close preview">×</button>
+    </div>
+    <div id="adminQuestionPreviewBody"></div>
+    <div class="actions">
+      <button type="button" class="secondary" data-close="adminQuestionPreviewDialog">Close</button>
+    </div>
+  </dialog>
+
   <!-- Bulk question import -->
   <dialog id="importQuestionsDialog" style="width:min(1100px,calc(100% - 24px));max-width:1100px">
     <div class="dialoghead">
@@ -860,7 +874,7 @@
 
   <!-- Admin JavaScript -->
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-  <script type="module" src="assets/js/admin.js?v=20261129-learner-management"></script>
+  <script type="module" src="assets/js/admin.js?v=20261130-question-preview-copy"></script>
 
 <p style="padding:12px"><a href="/community.html">Manage public access & community</a></p>
 </body>
