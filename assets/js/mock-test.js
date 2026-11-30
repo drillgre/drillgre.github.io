@@ -226,16 +226,16 @@
     if (!note) return;
     const { data } = await db.auth.getSession();
     if (data.session) {
-      note.innerHTML = 'You are signed in. You can create unlimited mock tests. <a href="../dashboard.html">Open your learner dashboard</a>.';
+      note.innerHTML = 'You are signed in. You can create unlimited mock tests. <a href="../dashboard/">Open your learner dashboard</a>.';
       return;
     }
 
     const used = Number(localStorage.getItem(GUEST_USED_KEY) || 0);
     const left = remaining === null ? Math.max(0, 2 - used) : remaining;
     if (left > 0) {
-      note.innerHTML = `Guest access: ${left} of 2 free mock attempts remaining on this browser. <a href="../account.html">Sign in or create an account</a> for unlimited mocks.`;
+      note.innerHTML = `Guest access: ${left} of 2 free mock attempts remaining on this browser. <a href="../account/">Sign in or create an account</a> for unlimited mocks.`;
     } else {
-      note.innerHTML = 'You have used both free mock attempts on this browser. <a href="../account.html">Sign in with email and password</a> to continue with unlimited mocks.';
+      note.innerHTML = 'You have used both free mock attempts on this browser. <a href="../account/">Sign in with email and password</a> to continue with unlimited mocks.';
     }
   }
 
