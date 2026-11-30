@@ -63,7 +63,7 @@
         <div class="drillgre-footer-column">
           <h3>Explore</h3>
           <a href="/quant/index.html">Quant Lessons</a>
-          <a href="/quant/question-bank.html">Question Bank</a>
+          <a href="/quant/question-bank/">Question Bank</a>
           <a href="/quant/quiz.html">Topic Quizzes</a>
           <a href="/quant/mock.html">Mock Tests</a>
           <a href="/community.html#forum">Discussion Forum</a>
