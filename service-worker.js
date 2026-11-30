@@ -1,7 +1,6 @@
 const CACHE_NAME = "drillgre-shell-v1";
 const CORE_ASSETS = [
   "/",
-  "/index.html",
   "/offline/",
   "/assets/images/drillgre-icon.svg",
   "/assets/images/drillgre-logo.svg",
