@@ -43,6 +43,7 @@ using (
 revoke select on public.questions from anon, authenticated, public;
 grant select (
   id,
+  slug,
   lesson_id,
   topic,
   question_type,
