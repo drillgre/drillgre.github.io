@@ -1510,11 +1510,13 @@ async function loadQuestions() {
           </div>
         </div>
         <div class="buttons">
-          <button data-qedit="${esc(x.id)}">Edit</button>
-          <button data-qpub="${esc(x.id)}" data-published="${x.published}">
+          <button type="button" data-qview="${esc(x.id)}">View</button>
+          <button type="button" data-qcopy="${esc(x.id)}">Make a copy</button>
+          <button type="button" data-qedit="${esc(x.id)}">Edit</button>
+          <button type="button" data-qpub="${esc(x.id)}" data-published="${x.published}">
             ${x.published ? "Unpublish" : "Publish"}
           </button>
-          <button class="del" data-qdel="${esc(x.id)}">Delete</button>
+          <button type="button" class="del" data-qdel="${esc(x.id)}">Delete</button>
         </div>
       </div>
     `).join("")
@@ -1527,6 +1529,14 @@ async function loadQuestions() {
       else selectedQuestionIds.delete(id);
       updateQuestionBulkControls();
     });
+  });
+
+  $("questionList").querySelectorAll("[data-qview]").forEach(b => {
+    b.onclick = () => viewQuestion(b.dataset.qview);
+  });
+
+  $("questionList").querySelectorAll("[data-qcopy]").forEach(b => {
+    b.onclick = () => copyQuestion(b.dataset.qcopy);
   });
 
   $("questionList").querySelectorAll("[data-qedit]").forEach(b => {
@@ -1663,6 +1673,86 @@ $("categoryFilter").addEventListener("change", () => {
   populateSubtopicFilter(true);
   loadQuestions();
 });
+
+// ============================================================
+// View and duplicate questions
+// ============================================================
+
+async function loadAdminQuestionDetails(id) {
+  const { data, error } = await db.rpc("admin_get_question", {
+    p_question_id: String(id)
+  });
+  if (error || !data) {
+    showAdminNotice(error?.message || "Question details could not be loaded.");
+    return null;
+  }
+  return data;
+}
+
+async function viewQuestion(id) {
+  const data = await loadAdminQuestionDetails(id);
+  if (!data) return;
+
+  const options = parseOptions(data.options);
+  const answer = answerString(data.correct_answer);
+  const answerLabel = Array.isArray(answer)
+    ? answer.join(", ")
+    : typeof answer === "object"
+      ? String(answer.value ?? answer.answer ?? JSON.stringify(answer))
+      : String(answer ?? "");
+
+  let stimulusHtml = "";
+  if (data.stimulus_id) {
+    const { data: stimulus, error } = await db
+      .from("question_stimuli")
+      .select("title,stimulus_text,figure_url")
+      .eq("id", data.stimulus_id)
+      .maybeSingle();
+    if (!error && stimulus) {
+      stimulusHtml = '<section class="admin-question-preview-stimulus"><h3>' +
+        esc(stimulus.title || "Shared stimulus") + '</h3>' +
+        (stimulus.stimulus_text ? '<div class="admin-question-preview-copy">' + esc(stimulus.stimulus_text).replace(/\\n/g,"<br>") + '</div>' : '') +
+        (stimulus.figure_url ? '<img src="' + esc(stimulus.figure_url) + '" alt="Shared stimulus figure">' : '') +
+        '</section>';
+    }
+  }
+
+  const videoUrl = data.explanation_video_url ? getYouTubeEmbedUrl(data.explanation_video_url) : null;
+  const typeLabel = typeNames[data.question_type] || data.question_type || "Question";
+  const categoryLabel = categoryLabels[data.topic_category] || data.topic_category || "Unclassified";
+  $("adminQuestionPreviewTitle").textContent = data.topic || "Question preview";
+  $("adminQuestionPreviewBody").innerHTML =
+    '<div class="admin-question-preview-meta">' +
+      '<span>' + esc(categoryLabel) + '</span><span>' + esc((data.subtopic || "").replaceAll("_"," ")) + '</span>' +
+      '<span>' + esc(typeLabel) + '</span><span>Difficulty ' + esc(data.difficulty) + '/5</span>' +
+      '<span>' + (data.published ? 'Published' : 'Draft') + '</span>' +
+    '</div>' +
+    stimulusHtml +
+    '<section class="admin-question-preview-section"><h3>Question</h3><div class="admin-question-preview-copy">' +
+      esc(data.question_text || "").replace(/\\n/g,"<br>") + '</div>' +
+      (data.figure_url ? '<img class="admin-question-preview-figure" src="' + esc(data.figure_url) + '" alt="Question figure">' : '') +
+      (options.length ? '<div class="admin-question-preview-options">' + options.map((option,index) =>
+        '<div><strong>' + esc(option.label || String.fromCharCode(65+index)) + '.</strong> ' + esc(option.text || "") + '</div>'
+      ).join("") + '</div>' : '') +
+      (data.question_type === "quantitative_comparison" ? '<div class="admin-question-preview-answer"><strong>Correct answer:</strong> ' + esc(answerLabel) + '</div>' : '') +
+    '</section>' +
+    '<section class="admin-question-preview-answer"><strong>Correct answer:</strong> ' + esc(answerLabel || "Not specified") + '</section>' +
+    (data.explanation ? '<section class="admin-question-preview-section"><h3>Explanation</h3><div class="admin-question-preview-copy">' + esc(data.explanation).replace(/\\n/g,"<br>") + '</div></section>' : '') +
+    (videoUrl ? '<section class="admin-question-preview-section"><h3>Video explanation</h3><iframe class="admin-question-preview-video" src="' + esc(videoUrl) + '" title="Question explanation video" allowfullscreen loading="lazy"></iframe></section>' : '') +
+    '<p class="field-note">Usage: ' + esc(data.question_usage || "both") + (data.lesson_id ? ' · Linked lesson' : '') + '</p>';
+
+  $("adminQuestionPreviewDialog").showModal();
+}
+
+async function copyQuestion(id) {
+  await editQuestion(id);
+  if (!$("questionDialog").open) return;
+  $("questionId").value = "";
+  $("qPublished").checked = false;
+  $("questionFormTitle").textContent = "Make a copy";
+  message("questionMsg", "This will create a new draft. The original question will remain unchanged.");
+}
+
 
 // ============================================================
 // Edit question
