@@ -62,21 +62,21 @@
         </div>
         <div class="drillgre-footer-column">
           <h3>Explore</h3>
-          <a href="/quant/index.html">Quant Lessons</a>
+          <a href="/quant/">Quant Lessons</a>
           <a href="/quant/question-bank/">Question Bank</a>
-          <a href="/quant/quiz.html">Topic Quizzes</a>
-          <a href="/quant/mock.html">Mock Tests</a>
-          <a href="/community.html#forum">Discussion Forum</a>
+          <a href="/quant/quiz/">Topic Quizzes</a>
+          <a href="/quant/mock/">Mock Tests</a>
+          <a href="/community/#forum">Discussion Forum</a>
         </div>
         <div class="drillgre-footer-column">
           <h3>More</h3>
-          <a href="/vocab.html">Vocab Mountain</a>
-          <a href="/leaderboard.html">Leaderboard</a>
-          <a href="/pricing.html">Pricing</a>
-          <a href="/contact.html">Contact Us</a>
-          <a href="/faq.html">FAQs</a>
-          <a href="/privacy.html">Privacy Policy</a>
-          <a href="/account.html">Learner Account</a>
+          <a href="/vocab/">Vocab Mountain</a>
+          <a href="/leaderboard/">Leaderboard</a>
+          <a href="/pricing/">Pricing</a>
+          <a href="/contact/">Contact Us</a>
+          <a href="/faq/">FAQs</a>
+          <a href="/privacy/">Privacy Policy</a>
+          <a href="/account/">Learner Account</a>
         </div>
       </div>
       <div class="drillgre-footer-bottom">
@@ -100,14 +100,14 @@
       if (before) links.insertBefore(link, before);
       else links.appendChild(link);
     };
-    ensureNavLink("/community.html#forum", "Discussion Forum", "/contact.html");
-    ensureNavLink("/pricing.html", "Pricing", "/contact.html");
+    ensureNavLink("/community/#forum", "Discussion Forum", "/contact/");
+    ensureNavLink("/pricing/", "Pricing", "/contact/");
     // Remove Contact Us from the main navigation on every page.
-    links.querySelectorAll('a[href="/contact.html"]').forEach(link => link.remove());
+    links.querySelectorAll('a[href="/contact/"]').forEach(link => link.remove());
   }
 
   // Convert the Vocab Mountain link into the shared Verbal dropdown.
-  const vocabLink = document.querySelector('.drillgre-nav-links a[href="/vocab.html"]');
+  const vocabLink = document.querySelector('.drillgre-nav-links a[href="/vocab/"]');
   if (vocabLink && !vocabLink.closest(".drillgre-verbal-dropdown")) {
     const verbalMenu = document.createElement("details");
     verbalMenu.className = "drillgre-nav-dropdown drillgre-verbal-dropdown";
@@ -116,16 +116,16 @@
     const submenu = document.createElement("div");
     submenu.className = "drillgre-nav-submenu";
     const vocabItem = document.createElement("a");
-    vocabItem.href = "/vocab.html";
+    vocabItem.href = "/vocab/";
     vocabItem.textContent = "Vocab Mountain";
     const archeryItem = document.createElement("a");
-    archeryItem.href = "/word-archery.html";
+    archeryItem.href = "/word-archery/";
     archeryItem.textContent = "Word Archery";
     const currentPath = window.location.pathname.endsWith("/")
       ? window.location.pathname.slice(0,-1)
       : window.location.pathname;
-    if (currentPath === "/vocab.html") vocabItem.setAttribute("aria-current","page");
-    if (currentPath === "/word-archery.html") archeryItem.setAttribute("aria-current","page");
+    if (currentPath === "/vocab/") vocabItem.setAttribute("aria-current","page");
+    if (currentPath === "/word-archery/") archeryItem.setAttribute("aria-current","page");
     submenu.append(vocabItem,archeryItem);
     verbalMenu.append(summary,submenu);
     vocabLink.replaceWith(verbalMenu);
@@ -268,14 +268,14 @@
 
   function displaySignedOut() {
     accountLink.textContent = "Login / Sign up";
-    accountLink.href = "/account.html";
+    accountLink.href = "/account/";
     accountLink.removeAttribute("data-signed-in");
     accountLink.setAttribute("aria-label", "Login or sign up");
   }
 
   function displaySignedIn(name, isAdmin = false) {
     accountLink.textContent = name;
-    accountLink.href = isAdmin ? "/admin.html" : "/dashboard.html";
+    accountLink.href = isAdmin ? "/admin/" : "/dashboard/";
     accountLink.dataset.signedIn = "true";
     accountLink.setAttribute("aria-label", isAdmin ? name + "'s admin workspace" : name + "'s learner dashboard");
     accountLink.title = isAdmin ? "Open admin workspace" : "Open learner dashboard";
