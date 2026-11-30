@@ -54,7 +54,7 @@ label:has(input[type="checkbox"]) input[type="checkbox"]{width:18px;height:18px;
 .admin-question-preview-meta span{padding:5px 9px;border:1px solid #dbe4f0;border-radius:999px;background:#f7f9fc;color:#526078;font-size:12px;font-weight:700}
 .admin-question-preview-section,.admin-question-preview-stimulus{padding:16px;margin:12px 0;border:1px solid #e2e8f0;border-radius:11px;background:#fff}
 .admin-question-preview-section h3,.admin-question-preview-stimulus h3{margin:0 0 10px;font-size:16px}
-.admin-question-preview-copy{color:#172033;line-height:1.75;white-space:normal;overflow-wrap:anywhere}
+.admin-question-preview-copy{color:#172033;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere}
 .admin-question-preview-options{display:grid;gap:10px;margin-top:16px}
 .admin-question-preview-options>div{padding:10px 12px;border:1px solid #e2e8f0;border-radius:8px;background:#fbfcff}
 .admin-question-preview-answer{padding:12px 14px;margin:12px 0;border:1px solid #c9d7ff;border-radius:9px;background:#f1f5ff;color:#173b78}
