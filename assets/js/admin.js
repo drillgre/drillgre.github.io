@@ -1740,21 +1740,25 @@ async function viewQuestion(id) {
     (videoUrl ? '<section class="admin-question-preview-section"><h3>Video explanation</h3><iframe class="admin-question-preview-video" src="' + esc(videoUrl) + '" title="Question explanation video" allowfullscreen loading="lazy"></iframe></section>' : '') +
     '<p class="field-note">Usage: ' + esc(data.question_usage || "both") + (data.lesson_id ? ' · Linked lesson' : '') + '</p>';
 
-  if (window.renderMathInElement) {
-    try {
+  try {
+    if (window.DrillGREMath?.render) {
+      window.DrillGREMath.render($("adminQuestionPreviewBody"));
+    } else if (window.renderMathInElement) {
       window.renderMathInElement($("adminQuestionPreviewBody"), {
         delimiters: [
-          {left:"\\(",right:"\\)",display:false},
-          {left:"\\[",right:"\\]",display:true},
+          {left:"\\\\(",right:"\\\\)",display:false},
+          {left:"\\\\[",right:"\\\\]",display:true},
           {left:String.fromCharCode(36,36),right:String.fromCharCode(36,36),display:true},
           {left:String.fromCharCode(36),right:String.fromCharCode(36),display:false}
         ],
         throwOnError:false,
         ignoredTags:["script","noscript","style","textarea","pre","code"]
       });
-    } catch (error) {
-      console.warn("Admin question preview math rendering skipped:",error);
+    } else {
+      console.warn("Admin question preview: KaTeX auto-render is not loaded.");
     }
+  } catch (error) {
+    console.warn("Admin question preview math rendering skipped:",error);
   }
   $("adminQuestionPreviewDialog").showModal();
 }
