@@ -2,18 +2,18 @@ const CACHE_NAME = "drillgre-shell-v1";
 const CORE_ASSETS = [
   "/",
   "/index.html",
-  "/offline.html",
+  "/offline/",
   "/assets/images/drillgre-icon.svg",
   "/assets/images/drillgre-logo.svg",
   "/assets/css/site-nav.css",
   "/assets/js/site-nav.js",
-  "/quant/index.html",
-  "/quant/question-bank.html",
-  "/quant/quiz.html",
-  "/quant/topic-quiz.html",
-  "/quant/mock.html",
-  "/vocab.html",
-  "/account.html"
+  "/quant/",
+  "/quant/question-bank/",
+  "/quant/quiz/",
+  "/quant/topic-quiz/",
+  "/quant/mock/",
+  "/vocab/",
+  "/account/"
 ];
 
 self.addEventListener("install", event => {
@@ -49,7 +49,7 @@ self.addEventListener("fetch", event => {
         }
         return response;
       } catch (error) {
-        return (await caches.match(request)) || (await caches.match("/offline.html")) || Response.error();
+        return (await caches.match(request)) || (await caches.match("/offline/")) || Response.error();
       }
     })());
     return;
