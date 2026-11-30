@@ -454,21 +454,23 @@
       dialog = $("bankShareDialog");
       $("bankShareClose").addEventListener("click", () => dialog.close());
       dialog.addEventListener("click", event => { if (event.target === dialog) dialog.close(); });
-      $("bankShareCopy").addEventListener("click", copyBankShareImageAndLink);\n      $("bankShareCopyImage").addEventListener("click", async () => { try { await copyBankShareImage(); } catch (error) { $("bankShareStatus").textContent = error.message || "Could not copy the image."; } });
+      $("bankShareCopy").addEventListener("click", copyBankShareImageAndLink);
+      $("bankShareCopyImage").addEventListener("click", async () => { try { await copyBankShareImage(); } catch (error) { $("bankShareStatus").textContent = error.message || "Could not copy the image."; } });
       $("bankShareDownload").addEventListener("click", downloadBankShareImage);
       $("bankShareCopyLink").addEventListener("click", async () => {
-        try { await navigator.clipboard.writeText($("bankShareUrl").value); $("bankShareStatus").textContent = "Question link copied."; }
+        try { await navigator.clipboard.writeText($("bankShareUrl").value); $("bankShareStatus").textContent = "Social preview link copied. Paste this link into Facebook or another platform."; }
         catch (error) { $("bankShareStatus").textContent = "Could not copy the link. Select and copy it from the field above."; }
       });
     }
 
     const url = new URL("/question.html",window.location.origin);
     url.searchParams.set("id",String(question.id));
-    const link = url.href;
+    const questionUrl = url.href;
+    const link = bankSocialShareUrl(question.id);
     const stimulus = getStimulus(question);
     $("bankShareMeta").textContent = (CATEGORY_LABELS[question.topic_category] || question.topic || "GRE Quant") + " · Difficulty " + (question.difficulty ?? "—") + "/5";
     $("bankShareQuestionText").textContent = question.question_text || "";
-    $("bankShareCardUrl").textContent = link;
+    $("bankShareCardUrl").textContent = questionUrl;
     $("bankShareUrl").value = link;
     $("bankShareStimulus").hidden = !stimulus;
     $("bankShareStimulus").innerHTML = stimulus ? (stimulus.title ? "<strong>" + esc(stimulus.title) + "</strong><br>" : "") + (stimulus.stimulus_text ? esc(stimulus.stimulus_text) : "") + (stimulus.figure_url ? '<img crossorigin="anonymous" src="' + esc(stimulus.figure_url) + '" alt="Data Analysis material">' : "") : "";
