@@ -1,0 +1,2 @@
+[functions.share-question]
+verify_jwt = false
