@@ -3,8 +3,8 @@
   const delimiters = [
     {left:"\\(",right:"\\)",display:false},
     {left:"\\[",right:"\\]",display:true},
-    {left:"$",right:"$",display:true},
-    {left:"$",right:"$",display:false}
+    {left:String.fromCharCode(36,36),right:String.fromCharCode(36,36),display:true},
+    {left:String.fromCharCode(36),right:String.fromCharCode(36),display:false}
   ];
   const config = {
     delimiters,
