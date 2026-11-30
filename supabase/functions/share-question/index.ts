@@ -76,7 +76,8 @@ Deno.serve(async (req) => {
   const title = `${topic} GRE Practice Question | DrillGRE`;
   const description = prompt.length > 190 ? prompt.slice(0, 187) + "…" : prompt;
   const admin = createClient(supabaseUrl, serviceRoleKey, { auth: { persistSession: false } });
-  const { data: imageData } = admin.storage.from(bucket).getPublicUrl(`${id}.png`);
-  const imageUrl = imageData.publicUrl;
+  const { data: storedImages } = await admin.storage.from(bucket).list("", { search: `${id}.png`, limit: 1 });
+  const hasImage = (storedImages || []).some((item) => item.name === `${id}.png`);
+  const imageUrl = hasImage ? admin.storage.from(bucket).getPublicUrl(`${id}.png`).data.publicUrl : "";
   return htmlResponse(page(title, description, imageUrl, questionUrl));
 });
