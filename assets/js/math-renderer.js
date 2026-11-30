@@ -1,10 +1,11 @@
 (() => {
   "use strict";
+  const dollar = String.fromCharCode(36);
   const delimiters = [
-    {left:"\\(",right:"\\)",display:false},
-    {left:"\\[",right:"\\]",display:true},
-    {left:String.fromCharCode(36,36),right:String.fromCharCode(36,36),display:true},
-    {left:String.fromCharCode(36),right:String.fromCharCode(36),display:false}
+    {left:"\\\\(",right:"\\\\)",display:false},
+    {left:"\\\\[",right:"\\\\]",display:true},
+    {left:dollar+dollar,right:dollar+dollar,display:true},
+    {left:dollar,right:dollar,display:false}
   ];
   const config = {
     delimiters,
@@ -21,20 +22,11 @@
     catch (error) { console.warn("DrillGRE math rendering skipped:",error); }
   }
   function start() {
-    render(document.body);
-    const observer = new MutationObserver(records => {
-      const added = new Set();
-      records.forEach(record => record.addedNodes.forEach(node => {
-        if (node.nodeType === 1 && !node.classList.contains("katex")) added.add(node);
-        else if (node.nodeType === 3 && node.parentElement && !node.parentElement.closest(".katex")) added.add(node.parentElement);
-      }));
-      added.forEach(render);
-    });
-    observer.observe(document.body,{childList:true,subtree:true});
     window.DrillGREMath = {
       render,
       refresh: () => render(document.body)
     };
+    render(document.body);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded",start,{once:true});
   else start();
