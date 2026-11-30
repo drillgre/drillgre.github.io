@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+    <meta name="referrer" content="no-referrer">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Timed GRE Quant topic quiz on DrillGRE.">
+  <title>GRE Quant Quiz | DrillGRE</title>
+  <link rel="stylesheet" href="/assets/css/lms.css">
+  <link rel="stylesheet" href="/assets/css/site-nav.css?v=20261127-brand">
+  <script defer src="/assets/js/site-nav.js?v=20261127-brand"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+  <script defer src="/assets/js/math-renderer.js?v=20261127-math"></script>
+  <script defer src="/assets/js/topic-quiz-test.js?v=20261129-pro-calculator"></script>
+  <style>
+    body{background:#f3f5f9}
+    .exam-header{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid #dce2ec;box-shadow:0 2px 9px #1d31500a}
+    .exam-header-inner{max-width:1320px;margin:auto;min-height:66px;padding:10px 22px;display:flex;align-items:center;gap:22px}
+    .exam-brand{font-weight:900;font-size:20px;letter-spacing:-.7px;color:#17233c;text-decoration:none;white-space:nowrap}
+    .exam-brand span{color:#3154c5}
+    .exam-section-name{font-size:13px;font-weight:800;color:#344158;border-left:1px solid #dce2ec;padding-left:20px}
+    .exam-header-spacer{flex:1}
+    .exam-timer{min-width:136px;text-align:center;border:1px solid #dce2ec;border-radius:10px;padding:6px 12px;background:#fff}
+    .exam-timer small{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:#68758c}
+    .exam-timer strong{display:block;font-size:24px;line-height:1.2;color:#17233c;font-variant-numeric:tabular-nums}
+    .exam-timer.low-time{background:#fff6f4;border-color:#e7aaa4}
+    .exam-timer.low-time strong{color:#b8322a}
+    .exam-shell{max-width:1320px;margin:24px auto;padding:0 20px 50px}
+    .exam-titlebar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 2px;border-bottom:1px solid #dce2ec}
+    .exam-titlebar h1{font-size:21px;margin:0;color:#17233c}
+    .exam-titlebar p{font-size:12px;color:#6b778c;margin:5px 0 0}
+    .exam-main{display:grid;grid-template-columns:205px minmax(0,1fr);gap:22px;margin-top:20px;align-items:start}
+    .exam-sidebar{position:sticky;top:92px;background:#fff;border:1px solid #dce2ec;border-radius:12px;padding:15px}
+    .exam-sidebar h2{font-size:13px;margin:0 0 5px;color:#17233c}
+    .exam-sidebar p{font-size:11px;color:#6b778c;margin:0 0 13px;line-height:1.5}
+    .question-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+    .question-nav button{aspect-ratio:1;border:1px solid #cbd5e1;border-radius:7px;background:#fff;color:#344158;font-weight:750;cursor:pointer;font:inherit;font-size:12px}
+    .question-nav button.current{border:2px solid #3154c5;background:#eef2ff;color:#2344ad}
+    .question-nav button.answered{background:#eaf5ef;border-color:#91c8a8;color:#17683b}
+    .question-nav button.flagged{box-shadow:inset 0 -3px #e6a23c}
+    .nav-legend{display:grid;gap:7px;margin-top:14px;font-size:10px;color:#68758c}
+    .nav-legend span{display:flex;align-items:center;gap:7px}
+    .legend-dot{width:10px;height:10px;border:1px solid #cbd5e1;border-radius:3px;display:inline-block;background:#fff}
+    .legend-dot.done{background:#eaf5ef;border-color:#91c8a8}
+    .legend-dot.flag{background:#fff;border-color:#cbd5e1;box-shadow:inset 0 -3px #e6a23c}
+    .exam-content{min-width:0}
+    .exam-status{padding:11px 14px;border:1px solid #dce2ec;border-radius:9px;background:#fff;color:#5d6a80;font-size:12px;margin-bottom:12px}
+    .exam-status.error{background:#fff5f4;border-color:#f3d0cb;color:#9a2e20}
+    .question-panel{background:#fff;border:1px solid #dce2ec;border-radius:12px;min-height:440px;padding:clamp(18px,3vw,32px)}
+    .question-panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:14px;border-bottom:1px solid #e7ebf2}
+    .question-count-label{font-size:12px;font-weight:800;color:#3154c5}
+    .flag-button{border:1px solid #cbd5e1;background:#fff;border-radius:8px;padding:8px 11px;color:#39465e;font-size:12px;font-weight:750;cursor:pointer}
+    .flag-button.active{border-color:#d99b3d;background:#fff8eb;color:#8b5a10}
+    .question-body{padding:22px 4px 10px}
+    .question-prompt{white-space:pre-line;font-size:16px;line-height:1.8;color:#17233c;margin:0 0 18px}
+    .question-figure{display:block;max-width:100%;max-height:460px;object-fit:contain;margin:12px 0 20px}
+    .shared-stimulus{background:#f2f5ff;border:1px solid #d0d9fa;border-radius:10px;padding:16px;margin:0 0 20px}
+    .shared-stimulus h3{font-size:15px;margin:4px 0 8px;color:#17233c}
+    .stimulus-label{font-size:10px;text-transform:uppercase;letter-spacing:.07em;font-weight:850;color:#3154c5}
+    .stimulus-context{white-space:pre-line;font-size:13px;line-height:1.7;color:#344158;margin:0}
+    .qc-comparison{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(18px,9vw,96px);width:100%;max-width:760px;margin:18px auto 26px;padding:4px 12px 12px}
+    .qc-column{min-width:0;text-align:center;padding:3px 8px}
+    .qc-label{display:inline-block;color:#17233c;font-size:16px;font-weight:500;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;margin-bottom:7px}
+    .qc-value{color:#17233c;font-size:18px;line-height:1.6;white-space:pre-line;overflow-wrap:anywhere}
+    .answer-choice{display:flex;align-items:flex-start;gap:12px;padding:13px 14px;margin:9px 0;border:1px solid #dce2ec;border-radius:9px;cursor:pointer;font-size:14px;line-height:1.6;color:#26334a}
+    .answer-choice:has(input:checked){border-color:#7795ef;background:#f2f5ff}
+    .answer-choice input{margin-top:4px;accent-color:#3154c5}
+    .numeric-wrap{display:grid;gap:8px;max-width:300px;font-size:13px;font-weight:750;color:#344158}
+    .numeric-answer{padding:12px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;width:100%}
+    .exam-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:15px;padding:14px 2px}
+    .exam-footer-note{font-size:11px;color:#6b778c}
+    .exam-button{border:1px solid #3154c5;border-radius:8px;background:#3154c5;color:#fff;padding:11px 18px;font-weight:800;font-size:13px;cursor:pointer}
+    .exam-button.secondary{background:#fff;color:#3154c5}
+    .exam-button:disabled{opacity:.45;cursor:not-allowed}
+    .review-panel,.result-panel{background:#fff;border:1px solid #dce2ec;border-radius:12px;padding:24px}
+    .review-panel h2,.result-panel h2{margin:0 0 8px;color:#17233c;font-size:21px}
+    .review-panel p,.result-panel>p{color:#68758c;font-size:13px;line-height:1.6}
+    .review-table{width:100%;border-collapse:collapse;margin:16px 0;font-size:13px}
+    .review-table th,.review-table td{padding:11px 8px;border-bottom:1px solid #e7ebf2;text-align:left}
+    .review-table th{font-size:11px;color:#68758c}
+    .review-table button{border:0;background:none;color:#3154c5;font-weight:800;cursor:pointer;padding:3px}
+    .result-score{font-size:52px;line-height:1.1;font-weight:900;letter-spacing:-1.5px;color:#17233c;margin:10px 0}
+    .result-score span{font-size:20px;color:#68758c;font-weight:650;letter-spacing:0}
+    .review-answer{background:#f6f8fb;border-radius:8px;padding:11px;margin:10px 0;font-size:12px;line-height:1.7}
+    .review-explanation{white-space:pre-wrap;color:#39465e;font-size:13px;line-height:1.7;margin:10px 0}
+    .result-question{border:1px solid #dce2ec;border-left:4px solid #d69b45;border-radius:9px;padding:16px;margin:12px 0}
+    .result-question.right{border-left-color:#269b61}
+    .result-question h3{font-size:12px;margin:0 0 10px;color:#344158}
+    .result-question .question-prompt{font-size:14px}
+    .screen-hidden{display:none!important}
+    @media(max-width:780px){.exam-main{grid-template-columns:1fr}.exam-sidebar{position:static;order:2}.question-nav{grid-template-columns:repeat(8,minmax(0,1fr))}.exam-sidebar p{margin-bottom:9px}}
+    @media(max-width:560px){.exam-header-inner{padding:9px 12px;gap:10px}.exam-section-name{padding-left:10px;font-size:11px}.exam-brand{font-size:17px}.exam-timer{min-width:90px;padding:5px 8px}.exam-timer strong{font-size:21px}.exam-shell{padding:0 12px 32px}.exam-titlebar h1{font-size:18px}.question-nav{grid-template-columns:repeat(5,minmax(0,1fr))}.exam-footer{flex-wrap:wrap}.exam-footer .exam-button{flex:1}}
+
+    /* ETS-inspired topic quiz testing workspace */
+    body{background:#b8b8b8}
+    .exam-header{background:#292629;color:#fff;box-shadow:none;border:0}
+    .exam-header-inner{max-width:none;min-height:48px;padding:0 14px;gap:14px}
+    .exam-brand{color:#fff;font-size:15px}
+    .exam-brand span{color:#fff}
+    .exam-section-name{color:#fff;border-left-color:#666}
+    .exam-header-spacer{flex:1}
+    .exam-toolbar-actions{display:flex;align-items:stretch;gap:3px}
+    .exam-toolbar-actions button{border:1px solid #5b565b;border-radius:2px;background:#49464a;color:#fff;padding:8px 12px;font-size:12px;font-weight:750;white-space:nowrap}
+    .exam-toolbar-actions button.nav-action{background:#1769a5;border-color:#3986bd}
+    .exam-toolbar-actions button.active{background:#77602a;border-color:#d7b55c;color:#fff3c4}
+    .exam-toolbar-actions button:disabled{opacity:.45;cursor:not-allowed}
+    .exam-subbar{height:29px;background:#e8e8e8;display:flex;align-items:center;justify-content:space-between;padding:0 14px;font-size:12px;color:#222}
+    .exam-subbar button{border:0;background:none;color:#333;font-size:12px;cursor:pointer}
+    .exam-flags{height:25px;background:#17639a;color:#fff;display:flex;align-items:center;justify-content:flex-end;gap:18px;padding:0 16px}
+    .exam-flags button{border:0;background:none;color:#fff;font-size:12px;font-weight:750;cursor:pointer}
+    .exam-flags button.active{color:#ffeb70}
+    .exam-timer{min-width:0;border:0;border-radius:0;padding:0;background:none}
+    .exam-timer small{display:none}
+    .exam-timer strong{font-size:13px;display:inline;color:#222}
+    .exam-shell{max-width:none;margin:0 auto;padding:3px 5px 24px;background:#b8b8b8}
+    .exam-titlebar{display:none}
+    .exam-main{display:block;margin:0}
+    .exam-sidebar{display:none}
+    .exam-content{min-width:0}
+    .question-panel{width:100%;max-width:none;min-height:calc(100vh - 160px);border:1px solid #777;border-radius:0;padding:clamp(36px,8vh,90px) clamp(24px,7vw,90px);box-shadow:0 0 2px #555}
+    .question-panel-head{max-width:820px;margin:0 auto;padding-bottom:14px}
+    .question-body{max-width:820px;margin:0 auto;padding:24px 4px 10px}
+    .question-count-label{color:#333}
+    .flag-button{display:none}
+    .question-prompt{font-family:Georgia,'Times New Roman',serif;font-size:17px;line-height:1.65;color:#111}
+    .shared-stimulus{background:#fff;border:0;padding:0;margin:0 0 22px}
+    .shared-stimulus .stimulus-label{display:none}
+    .answer-choice{border:0;border-radius:0;padding:7px 10px;margin:8px 0;font-family:Georgia,'Times New Roman',serif;font-size:16px;color:#111}
+    .answer-choice:has(input:checked){background:#f2f5f8;border-color:transparent}
+    .numeric-answer{max-width:220px}
+    .exam-footer{background:#e5e5e5;margin:0;padding:10px 14px;min-height:48px}
+    .exam-footer-note{flex:1;text-align:center}
+    .exam-footer .exam-button{border-radius:2px;padding:8px 16px}
+    .exam-footer #previousQuestion{background:#ddd;color:#222;border-color:#999}
+    .exam-footer #nextQuestion{background:#1769a5;border-color:#3986bd;color:#fff}
+    .exam-footer #reviewQuiz{background:#ddd;color:#222;border-color:#999}
+    .review-panel{border-radius:0;border-color:#777;max-width:1000px;margin:16px auto}
+    .exam-calculator{position:fixed;z-index:50;right:18px;top:58px;width:250px;background:#eee;border:1px solid #555;box-shadow:0 5px 20px #0005;padding:10px}
+    .exam-calculator-head{display:flex;justify-content:space-between;font-size:13px;margin-bottom:8px}
+    .exam-calculator-head button{border:0;background:none;font-size:20px}
+    .exam-calculator input{width:100%;padding:10px;text-align:right;font-size:20px;border:1px solid #888;background:#fff}
+    .exam-calculator-keys{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:8px}
+    .exam-calculator-keys button{padding:10px 4px;border:1px solid #aaa;background:#fafafa}
+    @media(max-width:760px){
+      .exam-header-inner{flex-wrap:wrap;padding:8px;gap:7px}
+      .exam-header-spacer{display:none}
+      .exam-toolbar-actions{width:100%;overflow-x:auto}
+      .exam-toolbar-actions button{padding:8px 9px}
+      .exam-subbar{padding:0 8px}
+      .exam-shell{padding:3px 3px 18px}
+      .question-panel{min-height:calc(100vh - 220px);padding:35px 18px}
+      .exam-footer{flex-wrap:wrap}
+      .exam-footer-note{order:5;flex-basis:100%}
+      .exam-footer .exam-button{flex:1}
+    }
+
+/* Refined GRE calculator and branded confirmation lightbox */
+.ets-calculator,.exam-calculator{position:fixed!important;z-index:1000!important;right:24px!important;top:72px!important;width:286px!important;padding:0!important;overflow:hidden;background:#f4f6f9!important;border:1px solid #aeb8c8!important;border-radius:12px!important;box-shadow:0 18px 48px rgba(18,32,56,.28)!important;color:#17233c!important;font-family:Arial,Helvetica,sans-serif}
+.ets-calculator-head,.exam-calculator-head{height:38px;display:flex;align-items:center;justify-content:space-between;padding:0 12px!important;margin:0!important;background:#26364d;color:#fff;font-size:13px}
+.ets-calculator-head button,.exam-calculator-head button{width:26px;height:26px;border:1px solid #73839a!important;border-radius:5px;background:#344a67!important;color:#fff!important;font-size:19px!important;line-height:1;cursor:pointer}
+.ets-calculator-display,.exam-calculator-display{display:block;width:calc(100% - 20px)!important;height:54px!important;margin:10px!important;padding:8px 12px!important;border:1px solid #cbd3df!important;border-radius:6px!important;background:#fff!important;color:#17233c!important;text-align:right!important;font:700 27px/1.2 Arial,Helvetica,sans-serif!important;font-variant-numeric:tabular-nums}
+.ets-calculator-keys,.exam-calculator-keys{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:5px!important;padding:0 10px 10px!important;margin:0!important}
+.ets-calculator-keys button,.exam-calculator-keys button{min-width:0;height:43px;padding:0!important;border:1px solid #b8c3d1!important;border-radius:5px!important;background:linear-gradient(#fff,#e8edf3)!important;color:#26364d!important;font:600 17px Arial,Helvetica,sans-serif!important;box-shadow:0 1px 1px rgba(20,35,55,.12);cursor:pointer;transition:filter .08s,transform .08s}
+.ets-calculator-keys button:hover,.exam-calculator-keys button:hover{filter:brightness(.97)}
+.ets-calculator-keys button:active,.exam-calculator-keys button:active{transform:translateY(1px);filter:brightness(.92)}
+.ets-calculator-keys button[data-calc-key="÷"],.ets-calculator-keys button[data-calc-key="×"],.ets-calculator-keys button[data-calc-key="−"],.ets-calculator-keys button[data-calc-key="+"],.exam-calculator-keys button[data-calc-key="÷"],.exam-calculator-keys button[data-calc-key="×"],.exam-calculator-keys button[data-calc-key="−"],.exam-calculator-keys button[data-calc-key="+"]{background:linear-gradient(#4c719a,#345679)!important;border-color:#294b6d!important;color:#fff!important}
+.ets-calculator-keys button[data-calc-key="C"],.ets-calculator-keys button[data-calc-key="CE"],.exam-calculator-keys button[data-calc-key="C"],.exam-calculator-keys button[data-calc-key="CE"]{background:linear-gradient(#c47b29,#a85b0c)!important;border-color:#96500b!important;color:#fff!important}
+.ets-calculator-keys button[data-calc-key="="],.exam-calculator-keys button[data-calc-key="="]{background:linear-gradient(#354c68,#24384f)!important;border-color:#1e3148!important;color:#fff!important}
+.ets-calculator-keys button[data-calc-key="MR"],.ets-calculator-keys button[data-calc-key="MC"],.ets-calculator-keys button[data-calc-key="M+"],.exam-calculator-keys button[data-calc-key="MR"],.exam-calculator-keys button[data-calc-key="MC"],.exam-calculator-keys button[data-calc-key="M+"]{font-size:14px!important;background:#dce5ef!important}
+.ets-calculator-keys button.transfer-display,.exam-calculator-keys button.transfer-display{grid-column:1/-1;height:40px;background:#344b66!important;border-color:#263c56!important;color:#fff!important;font-size:14px!important;letter-spacing:.01em}
+.ets-calculator-hint,.exam-calculator-hint{padding:0 12px 10px;color:#637188;font-size:10px}
+.exam-dialog-backdrop{position:fixed;inset:0;z-index:2000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(13,24,42,.58);backdrop-filter:blur(3px)}
+.exam-dialog{width:min(430px,100%);overflow:hidden;border:1px solid #d6deea;border-radius:14px;background:#fff;box-shadow:0 24px 70px rgba(0,0,0,.28);font-family:Inter,Arial,sans-serif;color:#17233c}
+.exam-dialog-head{padding:17px 20px;background:#26364d;color:#fff;font-size:15px;font-weight:800}
+.exam-dialog-body{padding:20px;font-size:14px;line-height:1.6;color:#39475d}
+.exam-dialog-actions{display:flex;justify-content:flex-end;gap:9px;padding:0 20px 18px}
+.exam-dialog-actions button{min-width:92px;padding:10px 15px;border:1px solid #cbd5e1;border-radius:7px;background:#fff;color:#344158;font-weight:750;cursor:pointer}
+.exam-dialog-actions button.primary{border-color:#3154c5;background:#3154c5;color:#fff}
+@media(max-width:520px){.ets-calculator,.exam-calculator{right:10px!important;top:60px!important;width:min(286px,calc(100vw - 20px))!important}}
+  </style>
+  <script src="/assets/js/database-loader.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+</head>
+<body>
+  <header class="exam-header">
+    <div class="exam-header-inner">
+      <a class="exam-brand" href="/quant/quiz.html">Drill<span>GRE</span></a>
+      <div class="exam-section-name">Quantitative Reasoning · Topic Quiz</div>
+      <div class="exam-header-spacer"></div>
+      <div class="exam-toolbar-actions">
+        <button type="button" id="quitQuiz">Quit w/Save</button>
+        <button type="button" id="calculatorToggle">Calc</button>
+        <button type="button" id="markToolbar">Mark</button>
+        <button type="button" id="reviewToolbar">Review</button>
+        <button type="button" class="nav-action" id="backToolbar">Back</button>
+        <button type="button" class="nav-action" id="nextToolbar">Next</button>
+      </div>
+    </div>
+    <div class="exam-subbar">
+      <span id="toolbarQuestionPosition">Question 1</span>
+      <span><span id="timerCard" class="exam-timer"><small>Time remaining</small><strong id="quizTimer">--:--</strong></span> <button type="button" id="hideQuizTimer">⊖ Hide Time</button></span>
+    </div>
+    <div class="exam-flags">
+      <button type="button" id="guessToolbar">⚑ Flag as Guess</button>
+      <button type="button" id="reviewFlagToolbar">⚑ Flag as Review</button>
+    </div>
+  </header>
+  <section id="quizCalculator" class="exam-calculator" hidden><div class="exam-calculator-head"><strong>Calculator</strong><button type="button" id="closeQuizCalculator" aria-label="Close calculator">×</button></div><input id="quizCalculatorDisplay" class="exam-calculator-display" type="text" value="0" readonly aria-label="Calculator display"><div id="quizCalculatorKeys" class="exam-calculator-keys"></div><div class="exam-calculator-hint">Use the keypad or your keyboard. Transfer Display sends the result to a numeric answer.</div></section>
+
+  <main class="exam-shell">
+    <div id="loadingPanel" class="exam-status">Loading your quiz questions…</div>
+
+    <div id="quizStatus" class="exam-status" hidden role="status"></div>
+
+    <section id="testPanel" hidden>
+      <div class="exam-titlebar">
+        <div>
+          <h1>Quantitative Reasoning</h1>
+          <p id="quizSubtitle">Topic practice · 12 questions</p>
+        </div>
+        <div id="answeredSummary" style="font-size:12px;color:#68758c">0 answered</div>
+      </div>
+      <div class="exam-main">
+        <aside class="exam-sidebar">
+          <h2>Question navigation</h2>
+          <p>Select any question number to move through the quiz.</p>
+          <div id="questionNav" class="question-nav"></div>
+          <div class="nav-legend">
+            <span><i class="legend-dot done"></i> Answered</span>
+            <span><i class="legend-dot flag"></i> Marked for review</span>
+            <span><i class="legend-dot"></i> Not answered</span>
+          </div>
+        </aside>
+        <div class="exam-content">
+          <article id="questionPanel" class="question-panel"></article>
+          <div class="exam-footer">
+            <button id="previousQuestion" class="exam-button secondary" type="button">Previous</button>
+            <span class="exam-footer-note">You may move between questions and change answers before submitting.</span>
+            <button id="nextQuestion" class="exam-button" type="button">Next</button>
+            <button id="reviewQuiz" class="exam-button secondary" type="button">Review &amp; Submit</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="reviewPanel" class="review-panel" hidden>
+      <h2>Review your answers</h2>
+      <p>Check unanswered and marked questions before submitting. Select a question number to return to it.</p>
+      <div id="reviewSummary"></div>
+      <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:18px">
+        <button id="returnToQuiz" class="exam-button secondary" type="button">Return to quiz</button>
+        <button id="finalSubmit" class="exam-button" type="button">Submit quiz</button>
+      </div>
+    </section>
+
+    <section id="resultPanel" class="result-panel" hidden>
+      <h2>Quiz result</h2>
+      <p id="resultSubtitle">Your topic quiz is complete.</p>
+      <div id="resultScore" class="result-score">—</div>
+      <p id="resultDetail">Correct answers</p>
+      <h2 style="margin-top:26px">Answer review</h2>
+      <div id="resultReview"></div>
+      <div style="margin-top:20px"><a class="exam-button" href="/quant/quiz.html" style="display:inline-block;text-decoration:none">Create another quiz</a></div>
+    </section>
+  </main>
+</body>
+</html>
