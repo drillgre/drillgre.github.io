@@ -1744,8 +1744,8 @@ async function viewQuestion(id) {
     try {
       window.renderMathInElement($("adminQuestionPreviewBody"), {
         delimiters: [
-          {left:"\\\\(",right:"\\\\)",display:false},
-          {left:"\\\\[",right:"\\\\]",display:true},
+          {left:"\\(",right:"\\)",display:false},
+          {left:"\\[",right:"\\]",display:true},
           {left:String.fromCharCode(36,36),right:String.fromCharCode(36,36),display:true},
           {left:String.fromCharCode(36),right:String.fromCharCode(36),display:false}
         ],
