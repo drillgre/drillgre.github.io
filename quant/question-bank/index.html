@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Browse and practise every published GRE Quant question available for practice in the DrillGRE question bank.">
+  <title>Quant Question Bank | DrillGRE</title>
+  <link rel="stylesheet" href="../../assets/css/lms.css">
+  <link rel="stylesheet" href="/assets/css/site-nav.css?v=20261127-brand">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+  <script defer src="/assets/js/math-renderer.js?v=20261130-latex-delimiter-fix"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script defer src="/assets/js/site-nav.js?v=20261128-community"></script>
+  <script defer src="/assets/js/question-bank.js?v=20261130-question-slugs"></script>
+  <script defer src="/assets/js/question-bank-timer.js?v=20261127-likes"></script>
+  <style>
+    .bank-hero{display:flex;justify-content:space-between;align-items:center;gap:24px}
+    .bank-hero p{max-width:760px}
+    .bank-count{flex:0 0 auto;background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 20px;min-width:150px;text-align:center}
+    .bank-count strong{display:block;font-size:28px;color:var(--ink)}
+    .bank-count span{font-size:11px;color:var(--muted)}
+    .bank-count small{display:block;margin-top:5px;font-size:11px;color:#64748b;font-weight:750}
+    .bank-count [hidden]{display:none!important}
+    .bank-diagnostics-trigger{margin-top:12px;border:1px solid #dbe3f0;background:#fff;color:#3154c5;border-radius:9px;padding:8px 11px;font:inherit;font-size:11px;font-weight:800;cursor:pointer}
+    .bank-diagnostics-trigger:hover{background:#f4f7ff;border-color:#b9c7ff}
+    .bank-filters{display:grid;grid-template-columns:minmax(220px,1.6fr) repeat(5,minmax(120px,1fr));gap:10px;margin:20px 0 12px;padding:16px;background:#fff;border:1px solid var(--line);border-radius:14px}
+    .bank-filters input,.bank-filters select{width:100%;min-width:0;padding:11px 12px;border:1px solid #d4dbe7;border-radius:9px;background:#fff;color:var(--ink);font:inherit;font-size:13px}
+    .bank-results-line{display:flex;justify-content:space-between;align-items:center;gap:12px;color:var(--muted);font-size:12px;margin:12px 2px}
+    .bank-question-list{display:grid;gap:14px}
+    .bank-question{background:#fff;border:1px solid var(--line);border-radius:15px;padding:19px 21px}
+    .bank-question-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;color:var(--muted);font-size:11px}
+    .bank-question-number{font-weight:850;color:#3154c5;background:#eef2ff;padding:5px 9px;border-radius:20px}
+    .bank-tag{padding:4px 8px;border-radius:20px;background:#f1f4f8;color:#536078}
+    .bank-prompt{white-space:pre-line;font-size:15px;line-height:1.75;color:var(--ink);margin:8px 0 14px}
+    .bank-figure{display:block;max-width:100%;max-height:440px;object-fit:contain;margin:12px 0 18px;border-radius:9px}
+    .bank-stimulus{background:#f2f5ff;border:1px solid #d0d9fa;border-radius:12px;padding:16px;margin:0 0 12px}
+    .bank-stimulus h3{font-size:15px;margin:4px 0 8px;color:#17233c}
+    .bank-stimulus-label{font-size:10px;text-transform:uppercase;letter-spacing:.07em;font-weight:850;color:#3154c5}
+    .bank-stimulus-text{white-space:pre-line;font-size:13px;line-height:1.7;color:#344158;margin:0}
+    .bank-qc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(18px,9vw,96px);max-width:760px;margin:18px auto 22px}
+    .bank-qc-col{text-align:center;min-width:0;padding:4px 8px}
+    .bank-qc-label{display:inline-block;font-size:15px;text-decoration:underline;text-underline-offset:3px;margin-bottom:7px}
+    .bank-qc-value{white-space:pre-line;overflow-wrap:anywhere;font-size:17px;line-height:1.6}
+    .bank-answer-option{display:flex;align-items:flex-start;gap:11px;padding:11px 13px;margin:8px 0;border:1px solid var(--line);border-radius:10px;cursor:pointer;font-size:13px;line-height:1.6}
+    .bank-answer-option:has(input:checked){border-color:#8aa5ff;background:#f3f6ff}
+    .bank-answer-option input{margin-top:4px;accent-color:var(--blue)}
+    .bank-numeric{display:block;width:min(100%,300px);padding:11px 12px;border:1px solid #cbd5e1;border-radius:9px;font:inherit}
+    .bank-check{margin-top:13px;border:0;border-radius:9px;background:var(--blue);color:#fff;padding:10px 15px;font-weight:800;font-size:12px}
+    .bank-check:disabled{opacity:.55;cursor:wait}
+    .bank-feedback{margin-top:12px;padding:13px;border:1px solid var(--line);border-radius:10px;background:#f7f9fc;color:#354158;font-size:13px;line-height:1.7}
+    .bank-feedback.correct{border-color:#b9e2c8;background:#f0fbf4}
+    .bank-feedback.incorrect{border-color:#f0d0ca;background:#fff6f4}
+    .bank-explanation{white-space:pre-wrap;margin-top:8px}
+    .bank-video{position:relative;aspect-ratio:16/9;width:min(100%,640px);margin-top:12px}
+    .bank-video iframe{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:9px}
+    .bank-empty{background:#fff;border:1px dashed #cbd5e1;border-radius:14px;padding:30px;text-align:center;color:var(--muted)}
+    .bank-empty h2{margin:0 0 8px;color:var(--ink)}
+    .bank-empty p{max-width:620px;margin:0 auto 16px;line-height:1.65}
+    .bank-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:17px 19px;display:grid;grid-template-columns:minmax(0,1fr) 180px;gap:18px;align-items:center}
+    .bank-card.no-figure{grid-template-columns:minmax(0,1fr)}
+    .bank-card-main{min-width:0}
+    .bank-card-title{font-size:14px;font-weight:850;color:#26344c;margin:0 0 8px}
+    .bank-excerpt{font-size:13px;line-height:1.65;color:#56637a;margin:0 0 13px;white-space:pre-line}
+    .bank-card-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    .bank-open{border:0;border-radius:8px;background:var(--blue);color:#fff;padding:9px 13px;font-weight:800;font-size:12px;cursor:pointer}
+    .bank-bookmark{border:1px solid #d4dce9;border-radius:8px;background:#fff;color:#344158;padding:8px 11px;font-weight:800;font-size:12px;cursor:pointer}
+    .bank-bookmark[aria-pressed="true"]{border-color:#f0c66d;background:#fff8e7;color:#80530d}
+    .bank-bookmark:disabled{opacity:.55;cursor:wait}
+    .bank-like{border:1px solid #f1c8d0;border-radius:8px;background:#fff;color:#9f2948;padding:8px 11px;font-weight:800;font-size:12px;cursor:pointer}
+    .bank-like[aria-pressed="true"]{border-color:#e7a0b1;background:#fff0f3;color:#a51f45}
+    .bank-like:disabled{opacity:.55;cursor:wait}
+
+    .bank-share-dialog{width:min(650px,calc(100% - 24px));max-width:650px;max-height:92vh;padding:0;border:0;border-radius:18px;box-shadow:0 24px 90px rgba(14,27,52,.3);overflow:auto}
+    .bank-share-dialog::backdrop{background:rgba(11,20,38,.68);backdrop-filter:blur(3px)}
+    .bank-share-shell{background:#fff}
+    .bank-share-head{display:flex;justify-content:space-between;align-items:center;padding:18px 22px;border-bottom:1px solid var(--line);background:#fbfcff}
+    .bank-share-eyebrow{font-size:9px;letter-spacing:.14em;font-weight:900;color:#4169ff}
+    .bank-share-head h2{font-size:19px;margin:3px 0 0;color:var(--ink)}
+    .bank-share-close{width:35px;height:35px;border:1px solid var(--line);border-radius:9px;background:#fff;font-size:24px;cursor:pointer;color:#536078}
+    .bank-share-content{padding:18px 22px 22px}
+    .bank-share-hint,.bank-share-footnote{font-size:12px;color:var(--muted);line-height:1.6}
+    .bank-share-preview{border:1px solid var(--line);border-radius:11px;overflow:hidden;background:#f7f9fc;margin:14px 0}
+    .bank-share-preview img{display:block;width:100%;height:auto}
+    .bank-share-link-label{display:block;font-size:11px;font-weight:800;color:#536078;margin:13px 0 5px}
+    .bank-share-url{display:block;width:100%;padding:11px 12px;border:1px solid #d4dce9;border-radius:9px;background:#fbfcff;color:#344158;font:12px Inter,system-ui,sans-serif}
+    .bank-share-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
+    .bank-share-copy{border:0;border-radius:9px;background:#4169ff;color:#fff;padding:11px 16px;font-size:12px;font-weight:850;cursor:pointer}
+    .bank-share-copy:disabled{opacity:.55;cursor:wait}
+    .bank-share-secondary{border:1px solid #d4dce9;border-radius:9px;background:#fff;color:#344158;padding:10px 13px;font-size:12px;font-weight:800;cursor:pointer}
+    .bank-share-status{font-size:12px;color:#3154c5;font-weight:750;min-height:18px;margin:12px 0 0}
+    .bank-share-canvas{position:fixed;left:-12000px;top:0;width:1080px;padding:58px;background:#f5f7fc;color:#17213a;font-family:Arial,sans-serif;z-index:-1}
+    .bank-share-card{background:#fff;border:2px solid #e3e8f1;border-radius:24px;padding:48px 54px;min-height:560px}
+    .bank-share-brand{font-size:30px;font-weight:900;letter-spacing:-1px;color:#17213a}
+    .bank-share-brand span{color:#4169ff}
+    .bank-share-label{margin-top:35px;color:#4169ff;font-size:16px;font-weight:900;letter-spacing:3px}
+    .bank-share-meta{font-size:17px;color:#65728a;margin-top:10px}
+    .bank-share-question{font-size:30px;line-height:1.5;font-weight:750;margin:22px 0}
+    .bank-share-option{font-size:22px;line-height:1.5;margin:9px 0;color:#334155}
+    .bank-share-canvas img{display:block;max-width:100%;max-height:280px;object-fit:contain;margin:20px auto;border-radius:10px}
+    .bank-share-stimulus{font-size:18px;line-height:1.5;color:#344158;margin:15px 0;padding:16px;background:#f2f5ff;border-radius:12px}
+    .bank-share-footer{margin-top:38px;border-top:2px solid #e8edf5;padding-top:20px;color:#526078;font-size:18px}
+    .bank-share-footer strong{color:#4169ff}
+    @media(max-width:560px){.bank-share-content{padding:14px}.bank-share-head{padding:15px}.bank-share-actions>*{flex:1 1 100%}.bank-share-copy{min-height:44px}}
+
+    .bank-share{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid #cbd7f5;border-radius:8px;background:#fff;color:#3154c5;padding:8px 11px;font-weight:800;font-size:12px;cursor:pointer;white-space:nowrap;vertical-align:middle}.bank-share:hover{background:#f5f8ff;border-color:#9eb3ff}.bank-share:focus-visible{outline:2px solid #9db7ff;outline-offset:2px}.bank-share-icon{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;min-width:14px;color:currentColor}.bank-share-icon svg{display:block;width:14px;height:14px}.bank-share-text{padding:0;font-size:12px;font-weight:800}
+    .bank-attempt-count{display:inline-flex;align-items:center;gap:5px;color:#6a7589;font-size:11px;font-weight:750}
+    .bank-superquiz-link{display:block;text-decoration:none;margin:10px auto 0;width:max-content;max-width:100%}
+    .bank-done{display:inline-flex;align-items:center;border:1px solid #b9e2c8;border-radius:99px;background:#f0fbf4;color:#187447;padding:5px 9px;font-size:11px;font-weight:800}
+    .bank-review{display:inline-flex;align-items:center;border:1px solid #f3d3a4;border-radius:99px;background:#fff8eb;color:#9a5b0b;padding:5px 9px;font-size:11px;font-weight:800}
+    .bank-diagnostics-dialog{width:min(820px,calc(100% - 28px))}
+    .bank-diagnostics-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:23px}
+    .bank-diagnostic-stat{border:1px solid var(--line);border-radius:12px;background:#fbfcff;padding:15px}
+    .bank-diagnostic-stat span{display:block;color:var(--muted);font-size:11px;font-weight:700}
+    .bank-diagnostic-stat strong{display:block;margin-top:7px;color:var(--ink);font-size:25px}
+    .bank-diagnostic-stat small{display:block;margin-top:4px;color:var(--muted);font-size:10px}
+    .bank-diagnostics-subtitle{font-size:15px;color:var(--ink);margin:8px 0 10px}
+    .bank-diagnostics-table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+    .bank-diagnostics-table{width:100%;border-collapse:collapse;font-size:12px;min-width:600px}
+    .bank-diagnostics-table th,.bank-diagnostics-table td{padding:11px 12px;text-align:left;border-bottom:1px solid #e9edf4;white-space:nowrap}
+    .bank-diagnostics-table th{background:#f7f9fc;color:#536078;font-size:10px;text-transform:uppercase;letter-spacing:.04em}
+    .bank-diagnostics-table tr:last-child td{border-bottom:0}
+    .bank-diagnostics-note{margin:13px 0 0;color:var(--muted);font-size:11px;line-height:1.6}
+    .bank-card-figure{display:block;width:100%;max-height:115px;object-fit:contain;border-radius:8px;background:#f8fafc}
+    .bank-card-figure[hidden]{display:none}
+    .bank-dialog{width:min(900px,calc(100% - 28px));max-width:900px;max-height:88vh;padding:0;border:0;border-radius:16px;box-shadow:0 24px 90px rgba(14,27,52,.28);overflow:hidden}
+    .bank-dialog::backdrop{background:rgba(11,20,38,.64);backdrop-filter:blur(3px)}
+    .bank-dialog-shell{display:flex;flex-direction:column;max-height:88vh;background:#fff}
+    .bank-dialog-head{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:17px 22px;border-bottom:1px solid var(--line);background:#fbfcff}
+    .bank-dialog-head .eyebrow{font-size:10px}
+    .bank-dialog-head h2{margin:4px 0 0;font-size:19px;color:var(--ink)}
+    .bank-dialog-close{width:36px;height:36px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:25px;line-height:1;color:#526078;cursor:pointer;flex:0 0 auto}.bank-dialog-close-form{margin:0;display:flex;flex:0 0 auto}
+    .bank-dialog-body{padding:20px 22px 26px;overflow:auto}
+    .bank-modal-prompt{white-space:pre-line;font-size:15px;line-height:1.8;color:var(--ink);margin:12px 0 17px}
+    .bank-modal-figure{display:block;max-width:100%;max-height:430px;object-fit:contain;margin:14px auto 18px;border-radius:9px}
+    .bank-modal-figure[hidden]{display:none}
+    .bank-modal-stimulus{background:#f2f5ff;border:1px solid #d0d9fa;border-radius:12px;padding:16px;margin:12px 0}
+    .bank-modal-stimulus h3{font-size:15px;margin:4px 0 8px;color:#17233c}
+    .bank-modal-stimulus p{white-space:pre-line;font-size:13px;line-height:1.7;color:#344158;margin:0}
+    .bank-modal-navigation{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 0 4px;padding-top:16px;border-top:1px solid var(--line)}
+    .bank-modal-navigation span{color:var(--muted);font-size:12px;font-weight:750;font-variant-numeric:tabular-nums}
+    .bank-modal-nav-button{border:1px solid #d4dce9;border-radius:9px;background:#fff;color:#344158;padding:10px 15px;font:inherit;font-size:12px;font-weight:800;cursor:pointer}
+    .bank-modal-nav-button.primary{border-color:var(--blue);background:var(--blue);color:#fff}
+    .bank-modal-nav-button:disabled{opacity:.4;cursor:not-allowed}
+    .bank-card:focus-within{border-color:#9db5ff}
+    @media(max-width:650px){.bank-card{grid-template-columns:1fr}.bank-card-figure{max-height:180px}.bank-dialog-head{padding:14px}.bank-dialog-body{padding:16px}}
+    .bank-status{padding:13px 15px;margin:14px 0;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--muted);font-size:13px;line-height:1.6}
+    .bank-status.error{border-color:#f3d0cb;background:#fff5f4;color:#9a2e20}
+    @media(max-width:900px){.bank-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.bank-filters input{grid-column:1/-1}}
+    @media(max-width:650px){.bank-hero{align-items:flex-start;flex-direction:column}.bank-count{width:100%}.bank-filters{grid-template-columns:1fr}.bank-filters input{grid-column:auto}.bank-question{padding:16px}.bank-results-line{align-items:flex-start;flex-direction:column}.bank-diagnostics-summary{grid-template-columns:1fr}}
+  </style>
+  <script src="/assets/js/database-loader.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="canonical" href="https://drillgre.com/quant/question-bank/"></head>
+<body>
+<header class="drillgre-site-header">
+  <div class="drillgre-nav-shell">
+    <a class="drillgre-brand" href="/" aria-label="DrillGRE home">
+      <span class="drillgre-brand-mark">D</span>
+      <span class="drillgre-brand-name">Drill<span>GRE</span></span>
+      <span class="drillgre-free-tag">FREE</span>
+    </a>
+    <button class="drillgre-nav-toggle" type="button" data-site-nav-toggle aria-label="Open navigation" aria-expanded="false">☰</button>
+    <nav class="drillgre-nav-links" data-site-nav-links aria-label="Main navigation">
+      <details class="drillgre-nav-dropdown">
+        <summary>Quant</summary>
+        <div class="drillgre-nav-submenu">
+          <a href="/quant/index.html">Lessons</a>
+          <a href="/quant/question-bank/" aria-current="page">Question Bank</a>
+          <a href="/quant/quiz.html">Quiz</a>
+        </div>
+      </details>
+      <a href="/vocab.html">Vocab Mountain</a>
+      <a href="/leaderboard.html">Leaderboard</a>
+      <a href="/quant/mock.html">Mock Tests</a>
+
+    </nav>
+    <div class="drillgre-nav-actions">
+      <a class="drillgre-account-link" data-site-auth-link href="/account.html">Login / Sign up</a>
+      <a class="drillgre-start-link" href="/#practice">Start drilling <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</header>
+
+<main class="shell">
+  <div class="crumb"><a href="/">Home</a> / <a href="/quant/index.html">Quant</a> / Question Bank</div>
+
+  <section class="hero bank-hero">
+    <div>
+      <div class="eyebrow">GRE Quant practice library</div>
+      <h1>Question Bank</h1>
+      <p>Browse published questions made available for practice. Filter by topic, question format, or difficulty, then work through each question and check your answer. Correct answers and explanations are revealed only after you submit a response.</p>
+    </div>
+    <div class="bank-count">
+      <strong id="bankTotal">—</strong>
+      <span id="bankCountLabel">Practice questions</span>
+      <small id="bankCompletedSummary" hidden>0 completed by you</small>
+      <small id="bankBookmarkSummary" hidden>0 saved for Superquiz</small>
+      <a id="bankSuperquizLink" class="bank-diagnostics-trigger bank-superquiz-link" href="/quant/quiz.html#superquiz" hidden>Build Superquiz</a>
+      <button id="openBankDiagnostics" class="bank-diagnostics-trigger" type="button" hidden>View diagnostics</button>
+    </div>
+  </section>
+
+  <section id="bankAuthGate" class="bank-empty" hidden>
+    <h2>Sign in to access the Question Bank</h2>
+    <p id="bankAuthGateMessage">Sign in or create a free account to browse questions, check answers, and save your progress.</p>
+    <a class="btn primary" href="/account.html?redirect=%2Fquant%2Fquestion-bank.html">Sign in or create an account</a>
+  </section>
+
+  <div id="bankWorkspace" hidden>
+  <div id="bankStatus" class="bank-status" role="status">Loading the practice question bank…</div>
+
+  <section class="bank-filters" aria-label="Filter question bank">
+    <input id="bankSearch" type="search" placeholder="Search question text or topic…" aria-label="Search questions">
+    <select id="bankCategory" aria-label="Filter by topic"><option value="">All topics</option></select>
+    <select id="bankSubtopic" aria-label="Filter by subtopic"><option value="">All subtopics</option></select>
+    <select id="bankType" aria-label="Filter by question type"><option value="">All question types</option></select>
+    <select id="bankSavedFilter" aria-label="Filter by saved status">
+      <option value="">All questions</option>
+      <option value="saved">Bookmarked only</option>
+    </select>
+    <select id="bankDifficulty" aria-label="Filter by difficulty">
+      <option value="">All difficulty levels</option>
+      <option value="1">Difficulty 1</option>
+      <option value="2">Difficulty 2</option>
+      <option value="3">Difficulty 3</option>
+      <option value="4">Difficulty 4</option>
+      <option value="5">Difficulty 5</option>
+    </select>
+  </section>
+
+  <div class="bank-results-line">
+    <span id="bankResultCount">Preparing questions…</span>
+    <span>Showing published questions available for practice</span>
+  </div>
+  <section id="bankQuestionList" class="bank-question-list" aria-live="polite"></section>
+  </div>
+
+  <dialog id="questionDialog" class="bank-dialog" aria-labelledby="dialogQuestionTitle">
+    <div class="bank-dialog-shell">
+      <div class="bank-dialog-head">
+        <div>
+          <div class="eyebrow">Question Bank practice</div>
+          <h2 id="dialogQuestionTitle">Full question</h2>
+        </div>
+        <form method="dialog" class="bank-dialog-close-form"><button id="closeQuestionDialog" class="bank-dialog-close" type="submit" aria-label="Close question">×</button></form>
+      </div>
+      <div id="questionDialogBody" class="bank-dialog-body"></div>
+    </div>
+  </dialog>
+
+  <dialog id="bankDiagnosticsDialog" class="bank-dialog bank-diagnostics-dialog" aria-labelledby="bankDiagnosticsTitle">
+    <div class="bank-dialog-shell">
+      <div class="bank-dialog-head">
+        <div>
+          <div class="eyebrow">Your learning analysis</div>
+          <h2 id="bankDiagnosticsTitle">Question Bank diagnostics</h2>
+        </div>
+        <button id="closeBankDiagnostics" class="bank-dialog-close" type="button" aria-label="Close diagnostics">×</button>
+      </div>
+      <div id="bankDiagnosticsBody" class="bank-dialog-body"></div>
+    </div>
+  </dialog>
+</main>
+
+<footer style="max-width:1240px;margin:auto;padding:22px 18px;color:#69758b;font-size:12px">DrillGRE · Quant Question Bank</footer>
+</body>
+</html>
