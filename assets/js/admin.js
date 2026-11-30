@@ -1711,7 +1711,7 @@ async function viewQuestion(id) {
     if (!error && stimulus) {
       stimulusHtml = '<section class="admin-question-preview-stimulus"><h3>' +
         esc(stimulus.title || "Shared stimulus") + '</h3>' +
-        (stimulus.stimulus_text ? '<div class="admin-question-preview-copy">' + esc(stimulus.stimulus_text).replace(/\\n/g,"<br>") + '</div>' : '') +
+        (stimulus.stimulus_text ? '<div class="admin-question-preview-copy">' + esc(stimulus.stimulus_text).replace(/\r?\n/g,"<br>") + '</div>' : '') +
         (stimulus.figure_url ? '<img src="' + esc(stimulus.figure_url) + '" alt="Shared stimulus figure">' : '') +
         '</section>';
     }
@@ -1729,14 +1729,14 @@ async function viewQuestion(id) {
     '</div>' +
     stimulusHtml +
     '<section class="admin-question-preview-section"><h3>Question</h3><div class="admin-question-preview-copy">' +
-      esc(data.question_text || "").replace(/\\n/g,"<br>") + '</div>' +
+      esc(data.question_text || "").replace(/\r?\n/g,"<br>") + '</div>' +
       (data.figure_url ? '<img class="admin-question-preview-figure" src="' + esc(data.figure_url) + '" alt="Question figure">' : '') +
       (options.length ? '<div class="admin-question-preview-options">' + options.map((option,index) =>
         '<div><strong>' + esc(option.label || String.fromCharCode(65+index)) + '.</strong> ' + esc(option.text || "") + '</div>'
       ).join("") + '</div>' : '') +
     '</section>' +
     '<section class="admin-question-preview-answer"><strong>Correct answer:</strong> ' + esc(answerLabel || "Not specified") + '</section>' +
-    (data.explanation ? '<section class="admin-question-preview-section"><h3>Explanation</h3><div class="admin-question-preview-copy">' + esc(data.explanation).replace(/\\n/g,"<br>") + '</div></section>' : '') +
+    (data.explanation ? '<section class="admin-question-preview-section"><h3>Explanation</h3><div class="admin-question-preview-copy">' + esc(data.explanation).replace(/\r?\n/g,"<br>") + '</div></section>' : '') +
     (videoUrl ? '<section class="admin-question-preview-section"><h3>Video explanation</h3><iframe class="admin-question-preview-video" src="' + esc(videoUrl) + '" title="Question explanation video" allowfullscreen loading="lazy"></iframe></section>' : '') +
     '<p class="field-note">Usage: ' + esc(data.question_usage || "both") + (data.lesson_id ? ' · Linked lesson' : '') + '</p>';
 
