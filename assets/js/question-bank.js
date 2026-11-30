@@ -406,6 +406,40 @@
     return parseOptions(question.options).map((item,index) => (item.label || String.fromCharCode(65+index)) + ". " + (item.text ?? item.value ?? ""));
   }
 
+  function bankSocialShareUrl(questionId) {
+    return "https://aayzpcfryixauwsytphd.supabase.co/functions/v1/share-question?id=" + encodeURIComponent(questionId);
+  }
+
+  async function publishBankSharePreview(blob, questionId) {
+    const { data } = await db.auth.getSession();
+    const token = data?.session?.access_token;
+    if (!token) return { ok:false, message:"Sign in to publish the image preview for Facebook and other social platforms." };
+    const dataUrl = await new Promise((resolve,reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = reject;
+      reader.readAsDataURL(blob);
+    });
+    const endpoint = bankSocialShareUrl(questionId);
+    const response = await fetch(endpoint, {
+      method:"POST",
+      headers:{"Authorization":"Bearer " + token,"apikey":SUPABASE_KEY,"Content-Type":"application/json"},
+      body:JSON.stringify({image:dataUrl})
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(result.error || "Could not publish the social preview image.");
+    return {ok:true};
+  }
+
+  async function copyBankShareImage() {
+    const dialog = $("bankShareDialog");
+    const blob = dialog?._shareBlob;
+    if (!blob) return;
+    if (!navigator.clipboard?.write || !window.ClipboardItem) throw new Error("Image copying is not supported in this browser. Use Download image instead.");
+    await navigator.clipboard.write([new ClipboardItem({"image/png":blob})]);
+    $("bankShareStatus").textContent = "Question image copied. Paste it into Facebook or another post.";
+  }
+
   async function openQuestionShareDialog(question) {
     let dialog = $("bankShareDialog");
     if (!dialog) {
@@ -414,13 +448,13 @@
           '<div class="bank-share-head"><div><span class="bank-share-eyebrow">DRILLGRE QUESTION SHARE</span><h2>Share this question</h2></div><button type="button" class="bank-share-close" id="bankShareClose" aria-label="Close">×</button></div>' +
           '<div class="bank-share-content"><p class="bank-share-hint">Your question image and its public link are ready to copy together.</p><div class="bank-share-preview"><img id="bankSharePreview" alt="Generated DrillGRE question image"></div>' +
           '<label class="bank-share-link-label" for="bankShareUrl">Question link</label><input id="bankShareUrl" class="bank-share-url" readonly>' +
-          '<div class="bank-share-actions"><button type="button" class="bank-share-copy" id="bankShareCopy">Copy Image + Link</button><button type="button" class="bank-share-secondary" id="bankShareDownload">Download image</button><button type="button" class="bank-share-secondary" id="bankShareCopyLink">Copy link</button></div>' +
+          '<div class="bank-share-actions"><button type="button" class="bank-share-copy" id="bankShareCopy">Copy Image + Link</button><button type="button" class="bank-share-secondary" id="bankShareCopyImage">Copy Image</button><button type="button" class="bank-share-secondary" id="bankShareDownload">Download image</button><button type="button" class="bank-share-secondary" id="bankShareCopyLink">Copy Social Link</button></div>' +
           '<p class="bank-share-status" id="bankShareStatus" role="status">Preparing image…</p><p class="bank-share-footnote">Paste into Facebook or Reddit. Clipboard support for image and text together depends on the browser and destination platform.</p></div></div></dialog>' +
         '<div id="bankShareCanvas" class="bank-share-canvas" aria-hidden="true"><div class="bank-share-card"><img class="bank-share-brand-logo" src="data:image/png;base64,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" alt="DrillGRE"><div class="bank-share-label">GRE QUANTITATIVE REASONING</div><div id="bankShareMeta" class="bank-share-meta"></div><div id="bankShareStimulus" class="bank-share-stimulus" hidden></div><div id="bankShareQuestionText" class="bank-share-question"></div><div id="bankShareFigure"></div><div id="bankShareOptions" class="bank-share-options"></div><div class="bank-share-footer">Try this question and practise for free at <strong>drillgre.com</strong><div id="bankShareCardUrl"></div></div></div></div>');
       dialog = $("bankShareDialog");
       $("bankShareClose").addEventListener("click", () => dialog.close());
       dialog.addEventListener("click", event => { if (event.target === dialog) dialog.close(); });
-      $("bankShareCopy").addEventListener("click", copyBankShareImageAndLink);
+      $("bankShareCopy").addEventListener("click", copyBankShareImageAndLink);\n      $("bankShareCopyImage").addEventListener("click", async () => { try { await copyBankShareImage(); } catch (error) { $("bankShareStatus").textContent = error.message || "Could not copy the image."; } });
       $("bankShareDownload").addEventListener("click", downloadBankShareImage);
       $("bankShareCopyLink").addEventListener("click", async () => {
         try { await navigator.clipboard.writeText($("bankShareUrl").value); $("bankShareStatus").textContent = "Question link copied."; }
@@ -455,7 +489,15 @@
       dialog.dataset.imageUrl = URL.createObjectURL(blob);
       dialog._shareBlob = blob;
       $("bankSharePreview").src = dialog.dataset.imageUrl;
-      $("bankShareStatus").textContent = "Image and question link are ready.";
+      $("bankShareStatus").textContent = "Publishing social preview…";
+      try {
+        const published = await publishBankSharePreview(blob, question.id);
+        $("bankShareStatus").textContent = published.ok
+          ? "Social preview is ready. Copy the social link for Facebook, or copy the image separately."
+          : published.message;
+      } catch (publishError) {
+        $("bankShareStatus").textContent = publishError.message || "Image generated locally, but the social preview could not be published.";
+      }
       $("bankShareCopy").disabled = false;
     } catch (error) {
       $("bankShareStatus").textContent = error.message || "Could not generate the question image.";
@@ -480,7 +522,7 @@
         "text/plain":new Blob(["Try this question on DrillGRE: " + link],{type:"text/plain"})
       });
       await navigator.clipboard.write([clipboardItem]);
-      $("bankShareStatus").textContent = "Copied the question image and link. Paste them into Facebook or Reddit.";
+      $("bankShareStatus").textContent = "Copied the question image and social preview link. Paste into Facebook or Reddit.";
       button.textContent = "Copied!";
     } catch (error) {
       $("bankShareStatus").textContent = "Your browser could not copy both items together. Use Download image and Copy link below.";
