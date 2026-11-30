@@ -11,10 +11,10 @@
   function postAuthDestination() {
     const requested = new URLSearchParams(window.location.search).get("redirect") || "";
     if (!requested || !requested.startsWith("/") || requested.startsWith("//") || requested.includes("\\")) {
-      return "/dashboard.html";
+      return "/dashboard/";
     }
     const target = new URL(requested, window.location.origin);
-    if (target.origin !== window.location.origin) return "/dashboard.html";
+    if (target.origin !== window.location.origin) return "/dashboard/";
     return target.pathname + target.search + target.hash;
   }
 
@@ -275,7 +275,7 @@
 
       if (profile?.role === "admin") {
         showMessage("Admin account recognised. Opening the admin workspace…");
-        window.location.replace("/admin.html");
+        window.location.replace("/admin/");
         return;
       }
     }
@@ -291,7 +291,7 @@
       }
     }
     const destination = postAuthDestination();
-    const isQuestionBank = destination.startsWith("/quant/question-bank.html");
+    const isQuestionBank = destination.startsWith("/quant/question-bank/");
     showMessage(isQuestionBank ? "Your account is ready. Opening the Question Bank…" : "Your account is ready. Opening your learner dashboard…");
     window.location.replace(destination);
   }
