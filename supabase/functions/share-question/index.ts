@@ -23,7 +23,7 @@ function jsonResponse(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 }
 function page(title: string, description: string, imageUrl: string, questionUrl: string) {
-  const imageTag = imageUrl ? `<meta property="og:image" content="${escapeHtml(imageUrl)}"><meta property="og:image:secure_url" content="${escapeHtml(imageUrl)}"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:image" content="${escapeHtml(imageUrl)}">` : "";
+  const imageTag = imageUrl ? `<meta property="og:image" content="${escapeHtml(imageUrl)}"><meta property="og:image:secure_url" content="${escapeHtml(imageUrl)}"><meta property="og:image:type" content="image/png"><meta property="og:image:alt" content="DrillGRE GRE practice question"><meta name="twitter:image" content="${escapeHtml(imageUrl)}">` : "";
   const safeUrl = escapeHtml(questionUrl);
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(title)}</title><meta name="description" content="${escapeHtml(description)}"><meta property="og:type" content="website"><meta property="og:site_name" content="DrillGRE"><meta property="og:title" content="${escapeHtml(title)}"><meta property="og:description" content="${escapeHtml(description)}">${imageTag}<meta property="og:url" content="${safeUrl}"><meta name="twitter:card" content="${imageUrl ? "summary_large_image" : "summary"}"><link rel="canonical" href="${safeUrl}"><meta http-equiv="refresh" content="0;url=${safeUrl}"><script>location.replace(${JSON.stringify(questionUrl)});</script></head><body><p>Opening your <a href="${safeUrl}">DrillGRE question</a>…</p></body></html>`;
 }
@@ -54,15 +54,20 @@ Deno.serve(async (req) => {
     let payload: { image?: string };
     try { payload = await req.json(); } catch { return jsonResponse({ error: "Invalid image payload." }, 400); }
     const encoded = String(payload.image || "").replace(/^data:image\/png;base64,/, "");
-    if (!encoded || encoded.length > 7_000_000) return jsonResponse({ error: "The share image is missing or too large." }, 400);
+    if (!encoded || encoded.length > 6_990_000) return jsonResponse({ error: "The share image is missing or too large." }, 400);
     let bytes: Uint8Array;
     try { bytes = Uint8Array.from(atob(encoded), (c) => c.charCodeAt(0)); } catch { return jsonResponse({ error: "Invalid image encoding." }, 400); }
     if (bytes.length < 8 || bytes[0] !== 137 || bytes[1] !== 80 || bytes[2] !== 78 || bytes[3] !== 71) return jsonResponse({ error: "Only PNG share images are accepted." }, 400);
 
     const admin = createClient(supabaseUrl, serviceRoleKey, { auth: { persistSession: false } });
     await admin.storage.createBucket(bucket, { public: true, fileSizeLimit: "5MB", allowedMimeTypes: ["image/png"] }).catch(() => null);
-    const { error: uploadError } = await admin.storage.from(bucket).upload(`${id}.png`, bytes, { contentType: "image/png", upsert: true, cacheControl: "86400" });
-    if (uploadError) return jsonResponse({ error: "Could not publish the social preview image: " + uploadError.message }, 500);
+    if (bytes.length > 5 * 1024 * 1024) return jsonResponse({ error: "The share image exceeds the 5 MB limit." }, 400);
+    const { data: existingImages } = await admin.storage.from(bucket).list("", { search: `${id}.png`, limit: 1 });
+    const alreadyPublished = (existingImages || []).some((item) => item.name === `${id}.png`);
+    if (!alreadyPublished) {
+      const { error: uploadError } = await admin.storage.from(bucket).upload(`${id}.png`, bytes, { contentType: "image/png", upsert: false, cacheControl: "86400" });
+      if (uploadError) return jsonResponse({ error: "Could not publish the social preview image: " + uploadError.message }, 500);
+    }
     const { data: publicData } = admin.storage.from(bucket).getPublicUrl(`${id}.png`);
     return jsonResponse({ imageUrl: publicData.publicUrl });
   }
