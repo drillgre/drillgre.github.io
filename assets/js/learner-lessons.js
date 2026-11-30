@@ -18,7 +18,7 @@
     const resume=$("continueLearning");
     if(resume){
       resume.innerHTML=next
-        ? '<div class="lesson-resume-copy"><span class="lesson-resume-label">'+(next.status==="in_progress"?"PICK UP WHERE YOU LEFT OFF":"YOUR NEXT LESSON")+'</span><strong>'+esc(next.title)+'</strong><small>'+esc(next.module_title||"GRE Quant")+' · '+(next.status==="in_progress"?fmtTime(next.active_seconds)+" studied":"Not started")+'</small></div><a class="dash-button" href="/quant/lesson.html?slug='+encodeURIComponent(next.slug)+'">Continue learning →</a>'
+        ? '<div class="lesson-resume-copy"><span class="lesson-resume-label">'+(next.status==="in_progress"?"PICK UP WHERE YOU LEFT OFF":"YOUR NEXT LESSON")+'</span><strong>'+esc(next.title)+'</strong><small>'+esc(next.module_title||"GRE Quant")+' · '+(next.status==="in_progress"?fmtTime(next.active_seconds)+" studied":"Not started")+'</small></div><a class="dash-button" href="/quant/lesson/?slug='+encodeURIComponent(next.slug)+'">Continue learning →</a>'
         : '<div class="lesson-resume-copy"><strong>All published lessons completed</strong><small>Check back as new lessons are published.</small></div>';
     }
     if($("lessonCompletionPercent"))$("lessonCompletionPercent").textContent=pct.toFixed(1)+"%";
@@ -31,7 +31,7 @@
     if(list){
       list.innerHTML=lessons.map(x=>{
         const label=x.status==="completed"?"Completed":x.status==="in_progress"?"In progress":"Not started";
-        return '<a class="learner-lesson-row '+x.status+'" href="/quant/lesson.html?slug='+encodeURIComponent(x.slug)+'"><span><strong>'+esc(x.title)+'</strong><small>'+esc(x.module_title||"GRE Quant")+' · '+label+'</small></span><span class="learner-lesson-action">'+(x.status==="completed"?"Review →":x.status==="in_progress"?"Resume →":"Start →")+'</span></a>';
+        return '<a class="learner-lesson-row '+x.status+'" href="/quant/lesson/?slug='+encodeURIComponent(x.slug)+'"><span><strong>'+esc(x.title)+'</strong><small>'+esc(x.module_title||"GRE Quant")+' · '+label+'</small></span><span class="learner-lesson-action">'+(x.status==="completed"?"Review →":x.status==="in_progress"?"Resume →":"Start →")+'</span></a>';
       }).join("")||'<p class="account-muted">No published lessons are available yet.</p>';
     }
   }
