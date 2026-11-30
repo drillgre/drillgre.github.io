@@ -870,7 +870,7 @@
     let offset = 0;
     while (true) {
       const {data,error} = await db.from("questions")
-        .select("id,topic,topic_category,subtopic,question_type,difficulty,question_text,options,figure_url,stimulus_id,question_usage,created_at")
+        .select("id,slug,topic,topic_category,subtopic,question_type,difficulty,question_text,options,figure_url,stimulus_id,question_usage,created_at")
         .eq("published",true)
         .in("question_usage",["practice","both"])
         .order("created_at",{ascending:true})
