@@ -1250,7 +1250,9 @@ function updateStimulusBatchControls() {
   if (!addButton) return;
   const count = groupId ? stimulusQuestionCount(groupId) : 0;
   const remaining = Math.max(0,3-count);
-  addButton.hidden = !groupId || !isNewQuestion || remaining === 0;
+  // Keep the action visible as soon as Data Analysis is selected.
+  // It becomes enabled once an existing stimulus group is selected.
+  addButton.hidden = !isDataAnalysis || !isNewQuestion || remaining === 0;
   addButton.disabled = !groupId || !isNewQuestion || remaining === 0;
   if (status) {
     status.hidden = !groupId;
