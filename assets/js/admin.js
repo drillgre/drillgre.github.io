@@ -436,7 +436,7 @@ function updateLessonVideoPreview() {
 async function loadLessons() {
   const { data, error } = await db
     .from("lessons")
-    .select("id,title,slug,module_id,sort_order,published,content,modules(id,title,slug)")
+    .select("id,title,slug,module_id,sort_order,published,modules(id,title,slug)")
     .order("sort_order");
 
   if (error) {
@@ -492,7 +492,6 @@ async function loadLessons() {
                 <div class="meta">
                   ${l.published ? "Published" : "Draft"}
                   · order ${l.sort_order}
-                  ${l.content?.video_url ? " · YouTube video" : ""}
                 </div>
                 </span>
               </label>
@@ -752,8 +751,7 @@ $("lessonForm").onsubmit = async e => {
   }
 
   $("lessonDialog").close();
-  await loadLessons();
-  await loadLessonOptions();
+  await Promise.all([loadLessons(),loadLessonOptions()]);
 };
 
 async function toggleLesson(id) {
