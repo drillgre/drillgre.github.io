@@ -1346,6 +1346,7 @@ $("saveStimulusGroup").addEventListener("click", async () => {
 // ============================================================
 
 $("newQuestion").onclick = async () => {
+  await ensureAdminTabLoaded("questions");
   $("questionForm").reset();
 
   $("questionId").value = "";
@@ -1777,6 +1778,7 @@ async function copyQuestion(id) {
 // ============================================================
 
 async function editQuestion(id) {
+  await ensureAdminTabLoaded("questions");
   const { data, error } = await db.rpc("admin_get_question", {
     p_question_id: String(id)
   });
