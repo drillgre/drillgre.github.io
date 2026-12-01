@@ -2079,8 +2079,8 @@ $("questionForm").onsubmit = async e => {
   }
 
   const result = id
-    ? await db.from("questions").update(body).eq("id", id).select("id,stimulus_id,published").single()
-    : await db.from("questions").insert(body).select("id,stimulus_id,published").single();
+    ? await db.from("questions").update(body).eq("id", id)
+    : await db.from("questions").insert(body).select("id").single();
 
   if (result.error) {
     message("questionMsg", result.error.message);
