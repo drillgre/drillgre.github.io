@@ -1242,7 +1242,8 @@ function stimulusQuestionCount(stimulusId) {
 }
 
 function updateStimulusBatchControls() {
-  const groupId = $("stimulusGroup")?.value || "";
+  const isDataAnalysis = $("topicCategory")?.value === "data_analysis";
+  const groupId = isDataAnalysis ? ($("stimulusGroup")?.value || "") : "";
   const isNewQuestion = !$("questionId")?.value;
   const addButton = $("saveAndAddQuestion");
   const status = $("stimulusBatchStatus");
@@ -1832,7 +1833,6 @@ async function editQuestion(id) {
   }
 
   $("questionId").value = data.id;
-  updateStimulusBatchControls();
 
   $("topicCategory").value = data.topic_category || "arithmetic";
   fillSubtopicOptions(data.subtopic || "arithmetic_other");
@@ -2066,8 +2066,6 @@ $("questionForm").onsubmit = async e => {
     updated_at: new Date().toISOString()
   };
 
-
-  const id = $("questionId").value;
 
   const id = $("questionId").value;
   const addAnother = e.submitter?.id === "saveAndAddQuestion";
