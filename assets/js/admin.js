@@ -24,6 +24,7 @@ let learnersCache = [];
 let learnerPage = 1;
 const LEARNER_PAGE_SIZE = 25;
 let selectedLearner = null;
+let adminQuestionsCache = null;
 const loadedAdminTabs = new Set();
 const adminTabLoads = new Map();
 
@@ -1240,12 +1241,9 @@ async function loadStimulusGroups(selectedId = "") {
   const select = $("stimulusGroup");
   if (!select) return;
 
-  const [groupsResult, linksResult] = await Promise.all([
-    db.from("question_stimuli")
-      .select("id,title,stimulus_text,figure_url")
-      .order("created_at", { ascending: false }),
-    db.from("questions").select("stimulus_id,published").not("stimulus_id", "is", null)
-  ]);
+  const groupsResult = await db.from("question_stimuli")
+    .select("id,title,stimulus_text,figure_url")
+    .order("created_at", { ascending: false });
 
   if (groupsResult.error) {
     select.innerHTML = '<option value="">No shared stimulus (standalone question)</option>';
@@ -1255,7 +1253,7 @@ async function loadStimulusGroups(selectedId = "") {
 
   const counts = {};
   const publishedCounts = {};
-  (linksResult.data || []).forEach(row => {
+  (adminQuestionsCache || []).forEach(row => {
     if (row.stimulus_id) {
       counts[row.stimulus_id] = (counts[row.stimulus_id] || 0) + 1;
       if (row.published) publishedCounts[row.stimulus_id] = (publishedCounts[row.stimulus_id] || 0) + 1;
@@ -1469,6 +1467,7 @@ async function loadQuestions() {
     return;
   }
 
+  adminQuestionsCache = data || [];
   const search = $("search").value.toLowerCase();
   const category = $("categoryFilter").value;
   const subtopic = $("subtopicFilter").value;
@@ -2037,10 +2036,9 @@ $("questionForm").onsubmit = async e => {
 
   // The question is saved. Refresh the list and stimulus counts in the
   // background so the admin can continue entering content immediately.
-  void Promise.all([
-    loadQuestions(),
-    loadStimulusGroups(stimulusId || "")
-  ]).catch(error => console.warn("Question saved, but the admin lists could not be refreshed:",error));
+  void loadQuestions()
+    .then(() => loadStimulusGroups(stimulusId || ""))
+    .catch(error => console.warn("Question saved, but the admin lists could not be refreshed:",error));
 };
 
 
