@@ -751,7 +751,11 @@ $("lessonForm").onsubmit = async e => {
   }
 
   $("lessonDialog").close();
-  await Promise.all([loadLessons(),loadLessonOptions()]);
+  // Keep the editor responsive after save; refresh the background lists without
+  // holding the form workflow open for two additional database round trips.
+  void Promise.all([loadLessons(),loadLessonOptions()]).catch(error =>
+    console.warn("Lesson saved, but the admin lists could not be refreshed:",error)
+  );
 };
 
 async function toggleLesson(id) {
@@ -1342,7 +1346,6 @@ $("saveStimulusGroup").addEventListener("click", async () => {
 // ============================================================
 
 $("newQuestion").onclick = async () => {
-  await loadLessonOptions();
   $("questionForm").reset();
 
   $("questionId").value = "";
@@ -1351,7 +1354,6 @@ $("newQuestion").onclick = async () => {
   $("questionUsage").value = "both";
   fillSubtopicOptions("number_properties");
   updateStimulusPanel();
-  await loadStimulusGroups();
   $("stimulusGroup").value = "";
   $("stimulusEditor").hidden = true;
   stimulusFigureUrl = null;
@@ -1775,7 +1777,6 @@ async function copyQuestion(id) {
 // ============================================================
 
 async function editQuestion(id) {
-  await loadLessonOptions();
   const { data, error } = await db.rpc("admin_get_question", {
     p_question_id: String(id)
   });
@@ -1790,7 +1791,6 @@ async function editQuestion(id) {
   $("topicCategory").value = data.topic_category || "arithmetic";
   fillSubtopicOptions(data.subtopic || "arithmetic_other");
   updateStimulusPanel();
-  await loadStimulusGroups(data.stimulus_id || "");
   $("stimulusGroup").value = data.stimulus_id || "";
   $("stimulusEditor").hidden = true;
 
@@ -2033,10 +2033,12 @@ $("questionForm").onsubmit = async e => {
 
   $("questionDialog").close();
 
-  await Promise.all([
+  // The question is saved. Refresh the list and stimulus counts in the
+  // background so the admin can continue entering content immediately.
+  void Promise.all([
     loadQuestions(),
     loadStimulusGroups(stimulusId || "")
-  ]);
+  ]).catch(error => console.warn("Question saved, but the admin lists could not be refreshed:",error));
 };
 
 
@@ -3502,8 +3504,10 @@ async function ensureAdminTabLoaded(tabId) {
   if (loadedAdminTabs.has(tabId)) return;
   if (adminTabLoads.has(tabId)) return adminTabLoads.get(tabId);
   const load = (async () => {
-    if (tabId === "questions") await loadQuestions();
-    else if (tabId === "vocabulary") await loadVocabWords();
+    if (tabId === "questions") {
+      await loadQuestions();
+      await Promise.all([loadLessonOptions(),loadStimulusGroups()]);
+    } else if (tabId === "vocabulary") await loadVocabWords();
     else if (tabId === "learners") await loadLearners();
     loadedAdminTabs.add(tabId);
   })();
@@ -3511,6 +3515,71 @@ async function ensureAdminTabLoaded(tabId) {
   try { await load; }
   finally { adminTabLoads.delete(tabId); }
 }
+
+// ============================================================
+// Full content backup
+// ============================================================
+
+async function fetchAllAdminRows(table) {
+  const pageSize = 1000;
+  const rows = [];
+  for (let offset = 0; ; offset += pageSize) {
+    const {data,error} = await db.from(table).select("*").range(offset,offset + pageSize - 1);
+    if (error) throw new Error("Could not export " + table + ": " + error.message);
+    const page = data || [];
+    rows.push(...page);
+    if (page.length < pageSize) break;
+  }
+  return rows;
+}
+
+$("downloadContentBackup").addEventListener("click", async () => {
+  const button = $("downloadContentBackup");
+  const originalLabel = button.textContent;
+  button.disabled = true;
+  button.textContent = "Preparing backup…";
+  try {
+    const [modules,lessons,questions,stimuli] = await Promise.all([
+      fetchAllAdminRows("modules"),
+      fetchAllAdminRows("lessons"),
+      fetchAllAdminRows("questions"),
+      fetchAllAdminRows("question_stimuli")
+    ]);
+    const backup = {
+      application: "DrillGRE",
+      backup_type: "lessons_and_questions",
+      exported_at: new Date().toISOString(),
+      record_counts: {
+        modules: modules.length,
+        lessons: lessons.length,
+        questions: questions.length,
+        question_stimuli: stimuli.length
+      },
+      modules,
+      lessons,
+      questions,
+      question_stimuli: stimuli
+    };
+    const date = new Date().toISOString().slice(0,10);
+    const blob = new Blob([JSON.stringify(backup,null,2)],{type:"application/json;charset=utf-8"});
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "drillgre-content-backup-" + date + ".json";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url),1000);
+    button.textContent = "Backup downloaded";
+    setTimeout(() => { button.textContent = originalLabel; },2200);
+  } catch (error) {
+    console.error("Content backup failed:",error);
+    await showAdminNotice(error.message || "The content backup could not be created.","Backup failed");
+    button.textContent = originalLabel;
+  } finally {
+    button.disabled = false;
+  }
+});
 
 // ============================================================
 // Dialog controls
