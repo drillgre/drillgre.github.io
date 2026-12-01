@@ -215,8 +215,12 @@
     likeCounts = new Map();
     likedIds = new Set();
     const ids = questions.map(question => String(question.id));
-    for (let index = 0; index < ids.length; index += 200) {
-      const {data,error} = await db.rpc("get_gre_question_bank_likes",{p_question_ids:ids.slice(index,index+200)});
+    const batches = [];
+    for (let index = 0; index < ids.length; index += 200) batches.push(ids.slice(index,index+200));
+    const results = await Promise.all(batches.map(batch =>
+      db.rpc("get_gre_question_bank_likes",{p_question_ids:batch})
+    ));
+    for (const {data,error} of results) {
       if (error) {
         likeFeatureAvailable = false;
         likeCounts = new Map();
@@ -293,9 +297,12 @@
     attemptCounts = new Map();
     attemptSuccessRates = new Map();
     const ids = questions.map(question => String(question.id));
-    for (let index=0; index<ids.length; index+=200) {
-      const batch = ids.slice(index,index+200);
-      const {data,error} = await db.rpc("get_gre_question_bank_attempt_stats",{p_question_ids:batch});
+    const batches = [];
+    for (let index=0; index<ids.length; index+=200) batches.push(ids.slice(index,index+200));
+    const results = await Promise.all(batches.map(batch =>
+      db.rpc("get_gre_question_bank_attempt_stats",{p_question_ids:batch})
+    ));
+    for (const {data,error} of results) {
       if (error) {
         attemptCountsAvailable = false;
         attemptCounts = new Map();
@@ -1067,12 +1074,16 @@
     dialog.addEventListener("close",() => { currentQuestion = null; });
 
     try {
-      // Read the learner's saved completion state before rendering the list.
-      await fetchProgress();
-      allQuestions = await fetchAllQuestions();
-      await fetchBookmarks();
-      await fetchAttemptCounts(allQuestions);
-      await fetchLikes(allQuestions);
+      // Load independent datasets concurrently to reduce the time before
+      // the learner can browse the Question Bank.
+      const [,questions] = await Promise.all([fetchProgress(),fetchAllQuestions()]);
+      allQuestions = questions;
+      await Promise.all([
+        fetchBookmarks(),
+        fetchAttemptCounts(allQuestions),
+        fetchLikes(allQuestions),
+        fetchStimuli(allQuestions)
+      ]);
       $("bankTotal").textContent = allQuestions.length.toLocaleString();
       $("bankStatus").hidden = bookmarkFeatureAvailable && attemptCountsAvailable && likeFeatureAvailable;
       if (!bookmarkFeatureAvailable || !attemptCountsAvailable || !likeFeatureAvailable) {
@@ -1091,14 +1102,24 @@
         return;
       }
 
-      await fetchStimuli(allQuestions);
       populateFilters();
       applyFilters();
+      let lastFocusRefreshAt = 0;
+      let focusRefreshInFlight = false;
       window.addEventListener("focus",async () => {
-        await fetchBookmarks();
-        await fetchAttemptCounts(allQuestions);
-        await fetchLikes(allQuestions);
-        applyFilters();
+        // Returning to the browser should not trigger every analytics RPC again.
+        // Bookmarks are the only cross-tab state refreshed automatically.
+        if (focusRefreshInFlight || Date.now() - lastFocusRefreshAt < 30000) return;
+        lastFocusRefreshAt = Date.now();
+        focusRefreshInFlight = true;
+        try {
+          await fetchBookmarks();
+          applyFilters();
+        } catch (error) {
+          console.warn("Could not refresh Question Bank bookmarks:",error);
+        } finally {
+          focusRefreshInFlight = false;
+        }
       });
     } catch (error) {
       $("bankStatus").hidden = false;
