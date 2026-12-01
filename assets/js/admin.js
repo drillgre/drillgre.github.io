@@ -1318,6 +1318,7 @@ $("stimulusGroup").addEventListener("change", () => {
 $("topicCategory").addEventListener("change", () => {
   fillSubtopicOptions();
   updateStimulusPanel();
+  updateStimulusBatchControls();
 });
 
 $("newStimulusGroup").addEventListener("click", () => {
@@ -1837,6 +1838,7 @@ async function editQuestion(id) {
   fillSubtopicOptions(data.subtopic || "arithmetic_other");
   updateStimulusPanel();
   $("stimulusGroup").value = data.stimulus_id || "";
+  updateStimulusBatchControls();
   $("stimulusEditor").hidden = true;
 
   $("topic").value = data.topic;
