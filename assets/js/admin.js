@@ -24,6 +24,8 @@ let learnersCache = [];
 let learnerPage = 1;
 const LEARNER_PAGE_SIZE = 25;
 let selectedLearner = null;
+const loadedAdminTabs = new Set();
+const adminTabLoads = new Map();
 
 const typeNames = {
   quantitative_comparison: "Quantitative Comparison",
@@ -1346,6 +1348,7 @@ $("saveStimulusGroup").addEventListener("click", async () => {
 // ============================================================
 
 $("newQuestion").onclick = async () => {
+  await loadLessonOptions();
   $("questionForm").reset();
 
   $("questionId").value = "";
@@ -1778,6 +1781,7 @@ async function copyQuestion(id) {
 // ============================================================
 
 async function editQuestion(id) {
+  await loadLessonOptions();
   const { data, error } = await db.rpc("admin_get_question", {
     p_question_id: String(id)
   });
@@ -3500,6 +3504,20 @@ $("learnerResetPassword").addEventListener("click",async()=>{
  if(error)await showAdminNotice(error.message,"Password reset");else await showAdminNotice("A password reset email has been sent to "+selectedLearner.email+".","Password reset sent");
 });
 
+async function ensureAdminTabLoaded(tabId) {
+  if (loadedAdminTabs.has(tabId)) return;
+  if (adminTabLoads.has(tabId)) return adminTabLoads.get(tabId);
+  const load = (async () => {
+    if (tabId === "questions") await loadQuestions();
+    else if (tabId === "vocabulary") await loadVocabWords();
+    else if (tabId === "learners") await loadLearners();
+    loadedAdminTabs.add(tabId);
+  })();
+  adminTabLoads.set(tabId, load);
+  try { await load; }
+  finally { adminTabLoads.delete(tabId); }
+}
+
 // ============================================================
 // Dialog controls
 // ============================================================
@@ -3509,13 +3527,18 @@ document.querySelectorAll("[data-close]").forEach(b => {
 });
 
 document.querySelectorAll(".tab").forEach(b => {
-  b.onclick = () => {
+  b.onclick = async () => {
+    const tabId = b.dataset.tab;
     document.querySelectorAll(".tab").forEach(x => {
       x.classList.toggle("selected", x === b);
     });
-
     ["lessons", "questions", "vocabulary", "learners"].forEach(id => {
-      $(id).hidden = b.dataset.tab !== id;
+      $(id).hidden = id !== tabId;
     });
+    try {
+      await ensureAdminTabLoaded(tabId);
+    } catch (error) {
+      console.error("Admin tab failed to load:", tabId, error);
+    }
   };
 });
