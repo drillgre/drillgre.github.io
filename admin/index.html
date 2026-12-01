@@ -531,6 +531,10 @@
               <option value="">No shared stimulus (standalone question)</option>
             </select>
           </label>
+          <div class="actions" style="justify-content:flex-start;margin-top:10px">
+            <button type="submit" id="saveAndAddQuestion" class="secondary" hidden disabled>Save &amp; add another</button>
+          </div>
+          <p class="field-note">Select a stimulus group to save this question and continue adding its next question in the same editor.</p>
           <div id="stimulusSelectedPreview" class="preview"></div>
           <p id="stimulusBatchStatus" class="field-note" hidden></p>
           <div class="actions" style="justify-content:flex-start">
@@ -679,7 +683,6 @@
           Cancel
         </button>
 
-        <button type="submit" id="saveAndAddQuestion" class="secondary" hidden>Save &amp; add another</button>
         <button type="submit" id="saveQuestionButton">Save question</button>
 
       </div>
@@ -881,7 +884,7 @@
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
   <script defer src="/assets/js/math-renderer.js?v=20261130-admin-math"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-  <script type="module" src="/assets/js/admin.js?v=20261201-stimulus-batch2"></script>
+  <script type="module" src="/assets/js/admin.js?v=20261201-stimulus-batch-visible"></script>
 
 <p style="padding:12px"><a href="/community/">Manage public access & community</a></p>
 </body>
