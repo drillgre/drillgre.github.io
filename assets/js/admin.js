@@ -292,14 +292,10 @@ async function enter(u) {
   const adminFirstName = String(adminProfile?.name || u.user_metadata?.name || u.email || "Admin").trim().split(/\s+/)[0];
   $("who").textContent = adminFirstName + " · Admin workspace";
 
-  await Promise.all([
-    loadLessons(),
-    loadQuestions(),
-    loadLessonOptions(),
-    loadStimulusGroups(),
-    loadVocabWords(),
-    loadLearners()
-  ]);
+  // Load only the default Lessons tab. Other large datasets are loaded
+  // on first visit to their tab, avoiding a costly all-dashboard startup.
+  await loadLessons();
+  loadedAdminTabs.add("lessons");
 }
 
 $("loginForm").onsubmit = async e => {
