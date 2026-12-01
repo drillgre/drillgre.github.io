@@ -1237,6 +1237,44 @@ function renderSelectedStimulusPreview() {
   `;
 }
 
+function stimulusQuestionCount(stimulusId) {
+  return (adminQuestionsCache || []).filter(row => String(row.stimulus_id || "") === String(stimulusId)).length;
+}
+
+function updateStimulusBatchControls() {
+  const groupId = $("stimulusGroup")?.value || "";
+  const isNewQuestion = !$("questionId")?.value;
+  const addButton = $("saveAndAddQuestion");
+  const status = $("stimulusBatchStatus");
+  if (!addButton) return;
+  const count = groupId ? stimulusQuestionCount(groupId) : 0;
+  const remaining = Math.max(0,3-count);
+  addButton.hidden = !groupId || !isNewQuestion || remaining === 0;
+  addButton.disabled = !groupId || !isNewQuestion || remaining === 0;
+  if (status) {
+    status.hidden = !groupId;
+    status.textContent = groupId
+      ? count + " of 3 questions added to this stimulus group. " + remaining + " remaining."
+      : "";
+  }
+}
+
+function resetQuestionFieldsForStimulusBatch() {
+  $("questionId").value = "";
+  $("qText").value = "";
+  $("explanation").value = "";
+  $("explanationVideo").value = "";
+  $("figure").value = "";
+  $("preview").innerHTML = "";
+  figureUrl = null;
+  figurePath = null;
+  $("qPublished").checked = false;
+  renderDynamicFields();
+  updateExplanationFields();
+  message("questionMsg", "");
+  $("qText").focus();
+}
+
 async function loadStimulusGroups(selectedId = "") {
   const select = $("stimulusGroup");
   if (!select) return;
@@ -1269,9 +1307,13 @@ async function loadStimulusGroups(selectedId = "") {
 
   if (selectedId) select.value = selectedId;
   renderSelectedStimulusPreview();
+  updateStimulusBatchControls();
 }
 
-$("stimulusGroup").addEventListener("change", renderSelectedStimulusPreview);
+$("stimulusGroup").addEventListener("change", () => {
+  renderSelectedStimulusPreview();
+  updateStimulusBatchControls();
+});
 
 $("topicCategory").addEventListener("change", () => {
   fillSubtopicOptions();
@@ -1365,6 +1407,7 @@ $("newQuestion").onclick = async () => {
   $("questionFormTitle").textContent = "New question";
 
   message("questionMsg", "");
+  updateStimulusBatchControls();
 
   updateExplanationFields();
   renderDynamicFields();
@@ -1788,6 +1831,7 @@ async function editQuestion(id) {
   }
 
   $("questionId").value = data.id;
+  updateStimulusBatchControls();
 
   $("topicCategory").value = data.topic_category || "arithmetic";
   fillSubtopicOptions(data.subtopic || "arithmetic_other");
@@ -2023,22 +2067,52 @@ $("questionForm").onsubmit = async e => {
 
   const id = $("questionId").value;
 
+  const id = $("questionId").value;
+  const addAnother = e.submitter?.id === "saveAndAddQuestion";
+  if (addAnother && (!stimulusId || id)) {
+    message("questionMsg", "Save & add another is available for new questions linked to a stimulus group.");
+    return;
+  }
+  if (addAnother && stimulusQuestionCount(stimulusId) >= 3) {
+    message("questionMsg", "This stimulus group already has three questions.");
+    return;
+  }
+
   const result = id
-    ? await db.from("questions").update(body).eq("id", id)
-    : await db.from("questions").insert(body);
+    ? await db.from("questions").update(body).eq("id", id).select("id,stimulus_id,published").single()
+    : await db.from("questions").insert(body).select("id,stimulus_id,published").single();
 
   if (result.error) {
     message("questionMsg", result.error.message);
     return;
   }
 
-  $("questionDialog").close();
+  if (id) {
+    adminQuestionsCache = (adminQuestionsCache || []).map(row =>
+      String(row.id) === String(id) ? {...row,...body,id} : row
+    );
+  } else {
+    adminQuestionsCache = [...(adminQuestionsCache || []), {...body,id:result.data.id}];
+  }
 
-  // The question is saved. Refresh the list and stimulus counts in the
-  // background so the admin can continue entering content immediately.
+  const savedGroupCount = stimulusId ? stimulusQuestionCount(stimulusId) : 0;
+  if (addAnother && savedGroupCount < 3) {
+    resetQuestionFieldsForStimulusBatch();
+    updateStimulusBatchControls();
+    message("questionMsg", "Question saved. Add the next question to this stimulus group.", true);
+    void loadQuestions().catch(error => console.warn("Question saved, but the question list could not be refreshed:",error));
+    return;
+  }
+
+  $("questionDialog").close();
+  // Refresh the list and stimulus counts after the editor closes.
   void loadQuestions()
     .then(() => loadStimulusGroups(stimulusId || ""))
     .catch(error => console.warn("Question saved, but the admin lists could not be refreshed:",error));
+
+  if (addAnother && savedGroupCount === 3) {
+    await showAdminNotice("All three questions have been added to this stimulus group.","Stimulus group complete");
+  }
 };
 
 
