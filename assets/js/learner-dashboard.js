@@ -263,6 +263,15 @@
     });
   }
 
+  async function loadLearnerPlatformAnnouncements() {
+    const {data,error}=await db.rpc("get_platform_announcements");
+    if(error){console.warn("Platform announcements unavailable:",error.message);return;}
+    const rows=Array.isArray(data)?data:[];
+    if(!rows.length)return;
+    $("platformAnnouncementItems").innerHTML=rows.map(item=>'<article class="mistake-card"><strong>'+String(item.title||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))+'</strong><p>'+String(item.message||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))+'</p><small>'+new Date(item.created_at).toLocaleDateString()+'</small></article>').join("");
+    $("platformAnnouncements").hidden=false;
+  }
+
   async function loadDashboard() {
     const params = new URLSearchParams(window.location.search);
     if (params.get("admin_preview") === "1") {
@@ -347,6 +356,7 @@
     renderQuizHistory(data.topic_quiz_attempts || []);
     renderAttempts(data.recent_attempts || []);
 
+    await loadLearnerPlatformAnnouncements();
     $("dashboardContent").hidden = false;
     setStatus("");
     loadVocabularyAndArchery().catch(error => {
