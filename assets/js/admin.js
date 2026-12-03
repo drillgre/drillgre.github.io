@@ -3577,6 +3577,52 @@ $("learnerResetPassword").addEventListener("click",async()=>{
 });
 
 
+
+function adminFormatBytes(bytes) {
+  const n=Number(bytes||0);if(!n)return "0 B";
+  const units=["B","KB","MB","GB","TB"];const i=Math.min(Math.floor(Math.log(n)/Math.log(1024)),units.length-1);
+  return (n/Math.pow(1024,i)).toFixed(i?1:0)+" "+units[i];
+}
+function renderAdminTrend(target,rows) {
+  $(target).innerHTML=rows?.length?rows.map(row=>`<article class="platform-row"><strong>${platformEscape(row.week_start)}</strong><small>${Number(row.attempts||0).toLocaleString()} attempts · ${Number(row.completed||0).toLocaleString()} completed</small></article>`).join(""):"<p>No activity recorded in this period.</p>";
+}
+async function loadPlatformAnalytics() {
+  const status=$("analyticsStatus");status.textContent="Loading analytics…";
+  const {data,error}=await db.rpc("admin_platform_analytics");
+  if(error){status.textContent="Analytics unavailable: "+error.message;return;}
+  const values={analyticsLearners:data.learners_total,analyticsNewLearners:data.learners_30d,analyticsMocks:data.mock_completed,analyticsAverageScore:data.mock_average_score??"—",analyticsQuizzes:data.quiz_completed,analyticsQuestionAttempts:data.question_attempts,analyticsVocab:data.vocabulary_classifications,analyticsIncompleteMocks:data.mock_incomplete};
+  Object.entries(values).forEach(([id,value])=>$(id).textContent=Number.isFinite(Number(value))&&value!=="—"?Number(value).toLocaleString():value);
+  renderAdminTrend("analyticsMockTrend",data.weekly_mocks);renderAdminTrend("analyticsQuizTrend",data.weekly_quizzes);
+  status.textContent="Analytics refreshed.";
+}
+async function loadAdminAssessments() {
+  const status=$("assessmentStatus");status.textContent="Loading assessment records…";
+  const {data,error}=await db.rpc("admin_assessment_records",{p_limit:100});
+  if(error){status.textContent="Assessment records unavailable: "+error.message;return;}
+  $("assessmentMocks").innerHTML=(data.mocks||[]).map(x=>`<article class="platform-row"><strong>Mock test · ${platformEscape(x.status)}</strong><small>${platformDate(x.created_at)} · Score: ${platformEscape(x.scaled_score??"—")} · Correct: ${platformEscape(x.total_correct??"—")}</small><small>Learner: ${platformEscape(x.learner_id||"Guest")}</small></article>`).join("")||"<p>No mock-test attempts found.</p>";
+  $("assessmentQuizzes").innerHTML=(data.quizzes||[]).map(x=>`<article class="platform-row"><strong>Topic quiz · ${platformEscape(x.status)}</strong><small>${platformDate(x.created_at)} · Correct: ${platformEscape(x.total_correct??"—")} of ${platformEscape(x.question_count)}</small><small>Mode: ${platformEscape(x.timing_mode)} · Learner: ${platformEscape(x.learner_id||"Guest")}</small></article>`).join("")||"<p>No topic-quiz attempts found.</p>";
+  status.textContent="Loaded "+(data.mocks||[]).length+" mock tests and "+(data.quizzes||[]).length+" topic quizzes.";
+}
+async function loadAdminSecurity() {
+  const status=$("securityStatus");status.textContent="Loading administrator access records…";
+  const {data,error}=await db.rpc("admin_security_overview");
+  if(error){status.textContent="Security overview unavailable: "+error.message;return;}
+  $("securityAdminRows").innerHTML=(data||[]).map(x=>`<tr><td>${platformEscape(x.name||"Not provided")}</td><td>${platformEscape(x.email)}</td><td>${platformEscape(x.role)}</td><td>${platformDate(x.created_at)}</td><td>${platformDate(x.last_sign_in_at)}</td></tr>`).join("")||'<tr><td colspan="5">No administrator accounts found.</td></tr>';
+  status.textContent="Loaded "+(data||[]).length+" administrator account(s).";
+}
+async function loadAdminSystemHealth() {
+  const status=$("systemStatus");status.textContent="Checking system health…";
+  const {data,error}=await db.rpc("admin_system_health");
+  if(error){status.textContent="System health checks unavailable: "+error.message;return;}
+  const values={systemDbSize:adminFormatBytes(data.database_size_bytes),systemStorageObjects:data.storage_objects,systemQuestionFigures:data.question_figure_objects,systemBuckets:data.storage_buckets,systemOpenReports:data.open_question_reports,systemVersions:data.content_versions,systemAuditEvents:data.audit_events};
+  Object.entries(values).forEach(([id,value])=>$(id).textContent=typeof value==="number"?value.toLocaleString():value);
+  status.textContent="System checks completed.";
+}
+$("refreshAnalytics").addEventListener("click",loadPlatformAnalytics);
+$("refreshAssessments").addEventListener("click",loadAdminAssessments);
+$("refreshSecurity").addEventListener("click",loadAdminSecurity);
+$("refreshSystem").addEventListener("click",loadAdminSystemHealth);
+
 function platformEscape(value) {
   return String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 }
@@ -3640,7 +3686,7 @@ $("platformReports").addEventListener("click",async event=>{
  const button=event.target.closest("[data-report-save]");if(!button)return;
  const id=button.dataset.reportSave,select=$("platformReports").querySelector('[data-report-status="'+id+'"]');
  button.disabled=true;
- const {error}=await db.from("question_reports").update({status:select.value,updated_at:new Date().toISOString()}).eq("id",id);
+ const {error}=await db.from("question_reports").update({status:select.value,resolved_at:["resolved","dismissed"].includes(select.value)?new Date().toISOString():null}).eq("id",id);
  button.disabled=false;
  if(error) await showAdminNotice(error.message,"Report update failed"); else await loadPlatformOperations();
 });
@@ -3680,6 +3726,10 @@ async function ensureAdminTabLoaded(tabId) {
     } else if (tabId === "vocabulary") await loadVocabWords();
     else if (tabId === "learners") await loadLearners();
     else if (tabId === "platform") await loadPlatformOperations();
+    else if (tabId === "analytics") await loadPlatformAnalytics();
+    else if (tabId === "assessments") await loadAdminAssessments();
+    else if (tabId === "security") await loadAdminSecurity();
+    else if (tabId === "system") await loadAdminSystemHealth();
     loadedAdminTabs.add(tabId);
   })();
   adminTabLoads.set(tabId, load);
@@ -3760,6 +3810,24 @@ $("downloadContentBackup").addEventListener("click", async () => {
   }
 });
 
+
+$("downloadFullBackup").addEventListener("click",async()=>{
+ const button=$("downloadFullBackup");button.disabled=true;button.textContent="Preparing backup…";
+ try{
+  const [modules,lessons,questions,stimuli,vocabulary]=await Promise.all([
+   fetchAllAdminRows("modules"),fetchAllAdminRows("lessons"),fetchAllAdminRows("questions"),
+   fetchAllAdminRows("question_stimuli"),fetchAllAdminRows("vocab_words")
+  ]);
+  const backup={application:"DrillGRE",backup_type:"full_content",schema_version:1,exported_at:new Date().toISOString(),
+   record_counts:{modules:modules.length,lessons:lessons.length,questions:questions.length,question_stimuli:stimuli.length,vocab_words:vocabulary.length},
+   modules,lessons,questions,question_stimuli:stimuli,vocab_words:vocabulary};
+  const blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json;charset=utf-8"});
+  const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="drillgre-full-content-backup-"+new Date().toISOString().slice(0,10)+".json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
+  button.textContent="Backup downloaded";
+ }catch(error){await showAdminNotice(error.message||"Full backup failed","Backup failed");button.textContent="Download full content backup";}
+ finally{button.disabled=false;}
+});
+
 // ============================================================
 // Dialog controls
 // ============================================================
@@ -3774,7 +3842,7 @@ document.querySelectorAll(".tab").forEach(b => {
     document.querySelectorAll(".tab").forEach(x => {
       x.classList.toggle("selected", x === b);
     });
-    ["lessons", "questions", "vocabulary", "learners", "platform"].forEach(id => {
+    ["lessons", "questions", "vocabulary", "learners", "platform", "analytics", "assessments", "security", "system"].forEach(id => {
       $(id).hidden = id !== tabId;
     });
     try {
