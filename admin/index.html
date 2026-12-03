@@ -108,6 +108,7 @@
           Vocab Mountain
         </button>
         <button class="tab" data-tab="learners">Learners</button>
+        <button class="tab" data-tab="platform">Platform</button>
       </nav>
 
 
@@ -274,6 +275,61 @@
           </table>
         </div>
         <div class="learner-pagination"><span id="learnerPageInfo">—</span><div><button type="button" class="secondary" id="learnerPrev">Previous</button><button type="button" class="secondary" id="learnerNext">Next</button></div></div>
+      </section>
+
+      <!-- Platform operations -->
+      <section id="platform" class="panel" hidden>
+        <div class="sectionhead">
+          <div><h2>Platform operations</h2><p>Monitor platform content, review learner reports, and manage announcements and feature flags.</p></div>
+          <button type="button" class="secondary" id="refreshPlatform">Refresh data</button>
+        </div>
+        <div class="learner-stat-grid">
+          <article class="learner-stat"><span>Learners</span><strong id="platformLearners">—</strong></article>
+          <article class="learner-stat"><span>Lessons</span><strong id="platformLessons">—</strong></article>
+          <article class="learner-stat"><span>Questions</span><strong id="platformQuestions">—</strong></article>
+          <article class="learner-stat"><span>Vocabulary words</span><strong id="platformVocab">—</strong></article>
+        </div>
+        <p id="platformStatus" class="msg" role="status" aria-live="polite"></p>
+        <div class="platform-grid">
+          <section class="platform-card">
+            <h3>Question reports</h3>
+            <p class="field-note">Review issues submitted by learners and update their status.</p>
+            <div id="platformReports" class="platform-list">Loading reports…</div>
+          </section>
+          <section class="platform-card">
+            <h3>Recent admin activity</h3>
+            <p class="field-note">A record of content changes and administrative actions.</p>
+            <div id="platformActivity" class="platform-list">Loading activity…</div>
+          </section>
+          <section class="platform-card">
+            <h3>Content version history</h3>
+            <p class="field-note">Recent snapshots created when lessons, questions, modules, or vocabulary change.</p>
+            <div id="platformVersions" class="platform-list">Loading history…</div>
+          </section>
+          <section class="platform-card">
+            <h3>Announcements</h3>
+            <form id="platformAnnouncementForm">
+              <label>Title<input id="announcementTitle" maxlength="180" required></label>
+              <label>Message<textarea id="announcementMessage" rows="3" maxlength="4000" required></textarea></label>
+              <div class="grid">
+                <label>Audience<select id="announcementAudience"><option value="all">All learners</option><option value="learners">Learners only</option></select></label>
+                <label>Publish status<select id="announcementStatus"><option value="draft">Save as draft</option><option value="published">Publish now</option></select></label>
+              </div>
+              <button type="submit">Save announcement</button>
+            </form>
+            <div id="platformAnnouncements" class="platform-list">Loading announcements…</div>
+          </section>
+          <section class="platform-card">
+            <h3>Feature flags</h3>
+            <p class="field-note">Toggle platform features. Enforce critical access restrictions on the server as well as in the interface.</p>
+            <form id="platformFlagForm">
+              <label>Flag key<input id="featureFlagKey" maxlength="100" pattern="[a-z0-9_]+" placeholder="e.g. new_mock_tests" required></label>
+              <label>Description<input id="featureFlagDescription" maxlength="500"></label>
+              <button type="submit" class="secondary">Add feature flag</button>
+            </form>
+            <div id="platformFlags" class="platform-list">Loading flags…</div>
+          </section>
+        </div>
       </section>
 
     </section>
