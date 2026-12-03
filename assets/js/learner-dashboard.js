@@ -398,9 +398,13 @@
     const phrase = $("deleteAccountPhrase").value.trim();
     if (phrase !== "DELETE") return;
 
-    const confirmed = window.confirm(
-      "This permanently deletes your DrillGRE account. This cannot be undone. Continue?"
-    );
+    const confirmed = await window.DrillGREModal.confirm({
+      title: "Delete your account?",
+      message: "This permanently deletes your DrillGRE account and saved learning history. This action cannot be undone.",
+      confirmText: "Delete account",
+      cancelText: "Keep my account",
+      tone: "danger"
+    });
     if (!confirmed) return;
 
     button.disabled = true;
