@@ -62,3 +62,19 @@ label:has(input[type="checkbox"]) input[type="checkbox"]{width:18px;height:18px;
 .admin-question-preview-video{width:100%;max-width:640px;aspect-ratio:16/9;border:0;border-radius:9px}
 .question-entry .buttons button{white-space:nowrap}
 @media(max-width:650px){.admin-question-preview-meta{gap:5px}.admin-question-preview-section,.admin-question-preview-stimulus{padding:12px}}
+
+/* Platform operations workspace */
+.platform-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:18px}
+.platform-card{min-width:0;border:1px solid #e2e8f0;border-radius:12px;padding:16px;background:#fff}
+.platform-card h3{font-size:17px;margin:0 0 5px}
+.platform-card form{margin:12px 0}
+.platform-list{display:grid;gap:9px;max-height:480px;overflow:auto}
+.platform-row{padding:11px;border:1px solid #edf0f5;border-radius:9px;min-width:0}
+.platform-row strong,.platform-row small{display:block;overflow-wrap:anywhere}
+.platform-row p{margin:5px 0;font-size:13px;overflow-wrap:anywhere}
+.platform-row small{color:#64748b;font-size:11px;letter-spacing:0;font-weight:500}
+.platform-row .actions{justify-content:flex-start;align-items:center;margin-top:8px}
+.platform-row select{max-width:150px;padding:7px}
+.platform-flag{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.platform-flag .check{white-space:nowrap}
+@media(max-width:760px){.platform-grid{grid-template-columns:1fr}.learner-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
