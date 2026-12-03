@@ -3585,19 +3585,16 @@ function platformDate(value) {
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? "—" : date.toLocaleString();
 }
-async function platformCount(table) {
-  let query=db.from(table).select("*",{count:"exact",head:true});
-  if(table==="profiles") query=query.eq("role","learner");
-  const {count,error}=await query;
-  if(error) throw new Error("Could not count "+table+": "+error.message);
-  return Number(count||0);
-}
 async function loadPlatformOperations() {
   const status=$("platformStatus");
   status.textContent="Loading platform data…";
   try {
-    const counts=await Promise.all(["profiles","lessons","questions","vocab_words"].map(platformCount));
-    ["platformLearners","platformLessons","platformQuestions","platformVocab"].forEach((id,i)=>$(id).textContent=counts[i].toLocaleString());
+    const {data:overview,error:overviewError}=await db.rpc("admin_platform_overview");
+    if(overviewError) throw new Error("Could not load platform counts: "+overviewError.message);
+    $("platformLearners").textContent=Number(overview.learners||0).toLocaleString();
+    $("platformLessons").textContent=Number(overview.lessons||0).toLocaleString();
+    $("platformQuestions").textContent=Number(overview.questions||0).toLocaleString();
+    $("platformVocab").textContent=Number(overview.vocabulary||0).toLocaleString();
     const [reports,activity,versions,announcements,flags]=await Promise.all([
       db.from("question_reports").select("id,question_id,learner_id,report_type,details,status,admin_notes,created_at").order("created_at",{ascending:false}).limit(30),
       db.from("admin_activity_log").select("id,action,entity_type,entity_id,summary,created_at").order("created_at",{ascending:false}).limit(25),
