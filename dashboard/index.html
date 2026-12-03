@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="/assets/css/site-modal.css?v=20261203-1">
   <script defer src="/assets/js/site-modal.js?v=20261203-1"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script defer src="/assets/js/learner-dashboard.js?v=20261128-admin-preview"></script>
+  <script defer src="/assets/js/learner-dashboard.js?v=20261203-announcements"></script>
   <script defer src="/assets/js/learner-peer-benchmarks.js?v=20261128-peer1"></script>
   <script defer src="/assets/js/learner-lessons.js?v=20261128-lesson1"></script>
   <script defer src="/assets/js/learner-quant-analytics.js?v=20261128-performance-reasons"></script>
@@ -341,6 +341,7 @@ html{scroll-behavior:smooth}
   <div class="crumb"><a href="/">Home</a> / Learner dashboard</div>
   <div id="dashboardStatus" class="dash-status">Loading your dashboard…</div>
   <section id="dashboardContent" hidden>
+    <section id="platformAnnouncements" class="mistake-notebook" hidden aria-live="polite"><div class="mistake-heading"><div><div class="eyebrow">DrillGRE updates</div><h2>Announcements</h2><p>Important platform notices and updates.</p></div></div><div id="platformAnnouncementItems"></div></section>
     
     <div class="dash-hero">
       <div>
