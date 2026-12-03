@@ -3576,6 +3576,101 @@ $("learnerResetPassword").addEventListener("click",async()=>{
  if(error)await showAdminNotice(error.message,"Password reset");else await showAdminNotice("A password reset email has been sent to "+selectedLearner.email+".","Password reset sent");
 });
 
+
+function platformEscape(value) {
+  return String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+}
+function platformDate(value) {
+  if (!value) return "—";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? "—" : date.toLocaleString();
+}
+async function platformCount(table) {
+  const {count,error}=await db.from(table).select("*",{count:"exact",head:true});
+  if(error) throw new Error("Could not count "+table+": "+error.message);
+  return Number(count||0);
+}
+async function loadPlatformOperations() {
+  const status=$("platformStatus");
+  status.textContent="Loading platform data…";
+  try {
+    const counts=await Promise.all(["profiles","lessons","questions","vocab_words"].map(platformCount));
+    ["platformLearners","platformLessons","platformQuestions","platformVocab"].forEach((id,i)=>$(id).textContent=counts[i].toLocaleString());
+    const [reports,activity,versions,announcements,flags]=await Promise.all([
+      db.from("question_reports").select("id,question_id,learner_id,report_type,details,status,admin_notes,created_at").order("created_at",{ascending:false}).limit(30),
+      db.from("admin_activity_log").select("id,action,entity_type,entity_id,summary,created_at").order("created_at",{ascending:false}).limit(25),
+      db.from("admin_content_versions").select("id,entity_type,entity_id,version_number,change_kind,created_at").order("created_at",{ascending:false}).limit(25),
+      db.from("platform_announcements").select("id,title,message,audience,status,publish_at,expires_at,created_at").order("created_at",{ascending:false}).limit(20),
+      db.from("platform_feature_flags").select("id,flag_key,enabled,description,updated_at").order("flag_key")
+    ]);
+    for (const result of [reports,activity,versions,announcements,flags]) if(result.error) throw result.error;
+    renderPlatformReports(reports.data||[]);
+    renderPlatformActivity(activity.data||[]);
+    renderPlatformVersions(versions.data||[]);
+    renderPlatformAnnouncements(announcements.data||[]);
+    renderPlatformFlags(flags.data||[]);
+    status.textContent="Platform data refreshed.";
+  } catch(error) {
+    console.error("Platform operations:",error);
+    status.textContent="Some platform data could not be loaded: "+(error.message||"Unknown error");
+  }
+}
+function renderPlatformReports(rows) {
+  $("platformReports").innerHTML=rows.length?rows.map(row=>`
+    <article class="platform-row">
+      <strong>Question ${platformEscape(row.question_id)} · ${platformEscape(row.report_type)}</strong>
+      <p>${platformEscape(row.details||"No details provided")}</p>
+      <small>${platformDate(row.created_at)} · ${platformEscape(row.status)}</small>
+      <div class="actions"><select data-report-status="${platformEscape(row.id)}"><option value="open" ${row.status==="open"?"selected":""}>Open</option><option value="reviewing" ${row.status==="reviewing"?"selected":""}>Reviewing</option><option value="resolved" ${row.status==="resolved"?"selected":""}>Resolved</option><option value="dismissed" ${row.status==="dismissed"?"selected":""}>Dismissed</option></select><button type="button" class="secondary" data-report-save="${platformEscape(row.id)}">Update</button></div>
+    </article>`).join(""):"<p>No learner reports have been submitted.</p>";
+}
+function renderPlatformActivity(rows) {
+  $("platformActivity").innerHTML=rows.length?rows.map(row=>`<article class="platform-row"><strong>${platformEscape(row.summary||row.action||"Admin action")}</strong><small>${platformEscape(row.entity_type||"Platform")} · ${platformDate(row.created_at)}</small></article>`).join(""):"<p>No activity has been recorded yet.</p>";
+}
+function renderPlatformVersions(rows) {
+  $("platformVersions").innerHTML=rows.length?rows.map(row=>`<article class="platform-row"><strong>${platformEscape(row.entity_type)} · ${platformEscape(row.entity_id)}</strong><small>Version ${platformEscape(row.version_number)} · ${platformEscape(row.change_kind)} · ${platformDate(row.created_at)}</small></article>`).join(""):"<p>No content versions are available yet.</p>";
+}
+function renderPlatformAnnouncements(rows) {
+  $("platformAnnouncements").innerHTML=rows.length?rows.map(row=>`<article class="platform-row"><strong>${platformEscape(row.title)}</strong><p>${platformEscape(row.message)}</p><small>${platformEscape(row.audience)} · ${platformEscape(row.status)} · ${platformDate(row.created_at)}</small><div class="actions"><button type="button" class="secondary" data-announcement-toggle="${platformEscape(row.id)}" data-next-status="${row.status==="published"?"draft":"published"}">${row.status==="published"?"Unpublish":"Publish"}</button></div></article>`).join(""):"<p>No announcements yet.</p>";
+}
+function renderPlatformFlags(rows) {
+  $("platformFlags").innerHTML=rows.length?rows.map(row=>`<article class="platform-row platform-flag"><div><strong>${platformEscape(row.flag_key)}</strong><small>${platformEscape(row.description||"No description")}</small></div><label class="check"><input type="checkbox" data-flag-toggle="${platformEscape(row.id)}" ${row.enabled?"checked":""}> Enabled</label></article>`).join(""):"<p>No feature flags configured.</p>";
+}
+$("refreshPlatform").addEventListener("click",loadPlatformOperations);
+$("platformReports").addEventListener("click",async event=>{
+ const button=event.target.closest("[data-report-save]");if(!button)return;
+ const id=button.dataset.reportSave,select=$("platformReports").querySelector('[data-report-status="'+id+'"]');
+ button.disabled=true;
+ const {error}=await db.from("question_reports").update({status:select.value,updated_at:new Date().toISOString()}).eq("id",id);
+ button.disabled=false;
+ if(error) await showAdminNotice(error.message,"Report update failed"); else await loadPlatformOperations();
+});
+$("platformAnnouncementForm").addEventListener("submit",async event=>{
+ event.preventDefault();const button=event.submitter;button.disabled=true;
+ const payload={title:$("announcementTitle").value.trim(),message:$("announcementMessage").value.trim(),audience:$("announcementAudience").value,status:$("announcementStatus").value,created_by:user.id};
+ const {error}=await db.from("platform_announcements").insert(payload);
+ button.disabled=false;
+ if(error){await showAdminNotice(error.message,"Announcement could not be saved");return;}
+ event.target.reset();await loadPlatformOperations();
+});
+$("platformAnnouncements").addEventListener("click",async event=>{
+ const button=event.target.closest("[data-announcement-toggle]");if(!button)return;
+ button.disabled=true;const {error}=await db.from("platform_announcements").update({status:button.dataset.nextStatus}).eq("id",button.dataset.announcementToggle);
+ if(error)await showAdminNotice(error.message,"Announcement update failed");await loadPlatformOperations();
+});
+$("platformFlagForm").addEventListener("submit",async event=>{
+ event.preventDefault();const button=event.submitter;button.disabled=true;
+ const {error}=await db.from("platform_feature_flags").insert({flag_key:$("featureFlagKey").value.trim(),description:$("featureFlagDescription").value.trim(),enabled:false,updated_by:user.id});
+ button.disabled=false;
+ if(error){await showAdminNotice(error.message,"Feature flag could not be created");return;}
+ event.target.reset();await loadPlatformOperations();
+});
+$("platformFlags").addEventListener("change",async event=>{
+ const input=event.target.closest("[data-flag-toggle]");if(!input)return;
+ input.disabled=true;const {error}=await db.from("platform_feature_flags").update({enabled:input.checked,updated_by:user.id,updated_at:new Date().toISOString()}).eq("id",input.dataset.flagToggle);
+ if(error){await showAdminNotice(error.message,"Feature flag update failed");input.checked=!input.checked;}input.disabled=false;
+});
+
 async function ensureAdminTabLoaded(tabId) {
   if (loadedAdminTabs.has(tabId)) return;
   if (adminTabLoads.has(tabId)) return adminTabLoads.get(tabId);
@@ -3585,6 +3680,7 @@ async function ensureAdminTabLoaded(tabId) {
       await Promise.all([loadLessonOptions(),loadStimulusGroups()]);
     } else if (tabId === "vocabulary") await loadVocabWords();
     else if (tabId === "learners") await loadLearners();
+    else if (tabId === "platform") await loadPlatformOperations();
     loadedAdminTabs.add(tabId);
   })();
   adminTabLoads.set(tabId, load);
