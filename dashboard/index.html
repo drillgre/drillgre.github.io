@@ -412,7 +412,7 @@ html{scroll-behavior:smooth}
   <div class="gre-side-scroll">
     <div class="gre-side-label">DASHBOARD SECTIONS</div>
     <nav class="gre-side-nav" aria-label="Dashboard sections">
-      <a class="active" href="#dashboardHome"><span>⌂</span> Overview</a>
+      <a href="#dashboardHome"><span>⌂</span> Overview</a>
       <a href="#platformAnnouncements"><span>⚑</span> Announcements</a>
       <a href="#dashboardSnapshot"><span>◉</span> Score and vocabulary</a>
       <a href="#dash-analytics"><span>⌁</span> Performance analytics</a>
@@ -693,6 +693,96 @@ html{scroll-behavior:smooth}
 </main>
 <footer class="gre-dashboard-footer">DrillGRE · Learner dashboard</footer>
 </div>
+
+<script>
+(() => {
+  const sidebar = document.querySelector('.gre-sidebar');
+  if (!sidebar) return;
+  const navLinks = [...sidebar.querySelectorAll('nav[aria-label="Dashboard sections"] a[href^="#"]')];
+  if (!navLinks.length) return;
+
+  const items = navLinks.map(link => ({
+    link,
+    id: decodeURIComponent(link.getAttribute('href').slice(1)),
+    target: document.getElementById(decodeURIComponent(link.getAttribute('href').slice(1)))
+  })).filter(item => item.target);
+
+  if (!items.length) return;
+  let activeId = '';
+  let scrollTicking = false;
+  let clickLockUntil = 0;
+
+  function setActive(id, reveal = false) {
+    const item = items.find(entry => entry.id === id);
+    if (!item || activeId === id) return;
+    activeId = id;
+    navLinks.forEach(link => {
+      const active = link.getAttribute('href') === '#' + id;
+      link.classList.toggle('active', active);
+      if (active) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    });
+    if (reveal && window.matchMedia('(max-width: 650px)').matches) {
+      const scroller = sidebar.querySelector('.gre-side-scroll');
+      if (scroller) {
+        const linkRect = item.link.getBoundingClientRect();
+        const scrollRect = scroller.getBoundingClientRect();
+        if (linkRect.left < scrollRect.left || linkRect.right > scrollRect.right) {
+          scroller.scrollTo({
+            left: scroller.scrollLeft + linkRect.left - scrollRect.left - (scrollRect.width - linkRect.width) / 2,
+            behavior: 'smooth'
+          });
+        }
+      }
+    }
+  }
+
+  function updateFromScroll() {
+    scrollTicking = false;
+    if (Date.now() < clickLockUntil) return;
+    const offset = window.innerWidth <= 650 ? 115 : 112;
+    let current = items[0];
+    for (const item of items) {
+      const rect = item.target.getBoundingClientRect();
+      if (rect.top <= offset) current = item;
+      else break;
+    }
+    if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 8) {
+      current = items[items.length - 1];
+    }
+    setActive(current.id, true);
+  }
+
+  function requestScrollUpdate() {
+    if (scrollTicking) return;
+    scrollTicking = true;
+    window.requestAnimationFrame(updateFromScroll);
+  }
+
+  navLinks.forEach(link => {
+    link.addEventListener('click', event => {
+      const id = decodeURIComponent(link.getAttribute('href').slice(1));
+      const item = items.find(entry => entry.id === id);
+      if (!item) return;
+      event.preventDefault();
+      clickLockUntil = Date.now() + 700;
+      setActive(id, true);
+      item.target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (history.replaceState) history.replaceState(null, '', '#' + encodeURIComponent(id));
+      window.setTimeout(() => {
+        clickLockUntil = 0;
+        requestScrollUpdate();
+      }, 750);
+    });
+  });
+
+  window.addEventListener('scroll', requestScrollUpdate, { passive: true });
+  window.addEventListener('resize', requestScrollUpdate, { passive: true });
+  window.addEventListener('hashchange', requestScrollUpdate);
+  setActive(items[0].id);
+  requestScrollUpdate();
+})();
+</script>
 
 </body>
 </html>
