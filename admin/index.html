@@ -389,7 +389,7 @@
           <article class="learner-stat"><span>Content versions</span><strong id="systemVersions">—</strong></article>
           <article class="learner-stat"><span>Audit events</span><strong id="systemAuditEvents">—</strong></article>
         </div>
-        <div class="platform-card"><h3>Content backup</h3><p>Download a JSON backup of modules, lessons, questions, shared stimuli, and vocabulary. Store it securely outside the website.</p><div class="actions" style="justify-content:flex-start"><button type="button" id="downloadFullBackup">Download full content backup</button></div><p class="field-note">Restore is not enabled yet. A validated restore workflow will be added separately to avoid accidental overwrites or partial imports.</p></div>
+        <div class="platform-card"><h3>Content backup</h3><p>Download a JSON backup of modules, lessons, questions, shared stimuli, and vocabulary. Store it securely outside the website.</p><div class="actions" style="justify-content:flex-start"><button type="button" id="downloadFullBackup">Download full content backup</button></div><div class="grid" style="margin-top:14px"><label>Choose a DrillGRE JSON backup<input type="file" id="restoreContentFile" accept=".json,application/json"></label><div style="display:flex;align-items:end"><button type="button" class="secondary" id="restoreContentBackup" disabled>Validate and restore backup</button></div></div><p id="restoreBackupStatus" class="field-note" role="status">Restore merges records by ID and does not delete records absent from the backup.</p></div>
       </section>
 
     </section>
