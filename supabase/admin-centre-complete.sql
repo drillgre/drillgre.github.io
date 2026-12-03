@@ -83,7 +83,7 @@ begin
   end if;
   select jsonb_build_object(
     'learners_total',(select count(*) from public.profiles where role='learner'),
-    'learners_30d',(select count(*) from public.profiles where role='learner' and created_at >= now()-interval '30 days'),
+    'learners_30d',(select count(*) from auth.users u join public.profiles p on p.id=u.id where p.role='learner' and u.created_at >= now()-interval '30 days'),
     'mock_total',(select count(*) from public.gre_mock_attempts),
     'mock_completed',(select count(*) from public.gre_mock_attempts where status='completed'),
     'mock_incomplete',(select count(*) from public.gre_mock_attempts where status<>'completed'),
@@ -200,6 +200,116 @@ end;
 $$;
 revoke all on function public.admin_system_health() from public, anon;
 grant execute on function public.admin_system_health() to authenticated;
+
+
+-- Question quality diagnostics: returns metadata and validation flags, never answer keys.
+create or replace function public.admin_question_quality_report()
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = pg_catalog, public, pg_temp
+as $$
+declare
+  v_user uuid := auth.uid();
+  v_result jsonb;
+begin
+  if v_user is null or not exists(select 1 from public.profiles where id=v_user and role='admin') then
+    raise exception 'Administrator access required.';
+  end if;
+  with inspected as (
+    select q.id::text as question_id,coalesce(q.topic,'') as topic,
+      coalesce(q.slug,'') as slug,q.published,
+      array_remove(array[
+        case when nullif(trim(q.question_text),'') is null then 'missing_prompt' end,
+        case when q.options is null or q.options='[]'::jsonb then 'missing_options' end,
+        case when q.correct_answer is null then 'missing_answer_key' end,
+        case when nullif(trim(q.explanation),'') is null then 'missing_explanation' end,
+        case when q.difficulty not between 1 and 5 then 'invalid_difficulty' end,
+        case when nullif(trim(q.topic),'') is null then 'missing_topic' end,
+        case when nullif(trim(q.slug),'') is null then 'missing_slug' end
+      ],null) as issues
+    from public.questions q
+  ), duplicates as (
+    select slug,count(*) as n from public.questions where nullif(trim(slug),'') is not null group by slug having count(*)>1
+  )
+  select jsonb_build_object(
+    'total',(select count(*) from inspected),
+    'published',(select count(*) from inspected where published),
+    'unpublished',(select count(*) from inspected where not published),
+    'with_issues',(select count(*) from inspected where cardinality(issues)>0),
+    'duplicate_slugs',(select count(*) from duplicates),
+    'items',(select coalesce(jsonb_agg(jsonb_build_object('question_id',i.question_id,'topic',i.topic,'published',i.published,'issues',i.issues) order by cardinality(i.issues) desc,i.topic),'[]'::jsonb) from inspected i where cardinality(i.issues)>0 limit 100)
+  ) into v_result;
+  return v_result;
+end;
+$$;
+revoke all on function public.admin_question_quality_report() from public, anon;
+grant execute on function public.admin_question_quality_report() to authenticated;
+
+-- Question-level first-attempt calibration from learner Question Bank progress.
+create or replace function public.admin_question_performance(p_limit integer default 100)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = pg_catalog, public, pg_temp
+as $$
+declare
+  v_user uuid := auth.uid();
+  v_result jsonb;
+begin
+  if v_user is null or not exists(select 1 from public.profiles where id=v_user and role='admin') then
+    raise exception 'Administrator access required.';
+  end if;
+  select coalesce(jsonb_agg(to_jsonb(x) order by x.attempts desc),'[]'::jsonb) into v_result
+  from (
+    select p.question_id,q.topic,q.difficulty,count(*)::integer as learners_attempted,
+      sum(p.attempts_count)::integer as attempts,
+      count(p.first_attempt_correct)::integer as first_attempts_recorded,
+      round(100.0*count(*) filter(where p.first_attempt_correct is true)/nullif(count(p.first_attempt_correct),0),1) as first_attempt_accuracy
+    from public.gre_question_bank_progress p
+    left join public.questions q on q.id::text=p.question_id
+    group by p.question_id,q.topic,q.difficulty
+    having count(p.first_attempt_correct)>0
+    order by sum(p.attempts_count) desc
+    limit greatest(1,least(coalesce(p_limit,100),500))
+  ) x;
+  return v_result;
+end;
+$$;
+revoke all on function public.admin_question_performance(integer) from public, anon;
+grant execute on function public.admin_question_performance(integer) to authenticated;
+
+-- Audit administrative changes to reports, announcements, and feature flags.
+create or replace function public.admin_audit_platform_change()
+returns trigger
+language plpgsql
+security definer
+set search_path = pg_catalog, public, pg_temp
+as $$
+declare
+  v_new jsonb;
+  v_old jsonb;
+  v_id text;
+  v_kind text;
+begin
+  if tg_op='DELETE' then v_old:=to_jsonb(old);v_new:=null;v_id:=v_old->>'id';v_kind:='delete';
+  elsif tg_op='INSERT' then v_new:=to_jsonb(new);v_old:=null;v_id:=coalesce(v_new->>'id',v_new->>'flag_key');v_kind:='create';
+  else v_new:=to_jsonb(new);v_old:=to_jsonb(old);v_id:=coalesce(v_new->>'id',v_new->>'flag_key');v_kind:='update'; end if;
+  insert into public.admin_activity_log(actor_id,action,entity_type,entity_id,summary,metadata)
+  values(auth.uid(),v_kind,tg_table_name,v_id,initcap(v_kind)||' '||tg_table_name||' record',
+    jsonb_build_object('before',v_old,'after',v_new));
+  if tg_op='DELETE' then return old; else return new; end if;
+end;
+$$;
+revoke all on function public.admin_audit_platform_change() from public, anon, authenticated;
+drop trigger if exists admin_audit_question_reports on public.question_reports;
+create trigger admin_audit_question_reports after insert or update or delete on public.question_reports for each row execute function public.admin_audit_platform_change();
+drop trigger if exists admin_audit_announcements on public.platform_announcements;
+create trigger admin_audit_announcements after insert or update or delete on public.platform_announcements for each row execute function public.admin_audit_platform_change();
+drop trigger if exists admin_audit_feature_flags on public.platform_feature_flags;
+create trigger admin_audit_feature_flags after insert or update or delete on public.platform_feature_flags for each row execute function public.admin_audit_platform_change();
 
 notify pgrst, 'reload schema';
 commit;
