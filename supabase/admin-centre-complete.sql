@@ -1,0 +1,205 @@
+-- DrillGRE Admin Centre: analytics, assessments, security and learner integrations.
+-- Run after admin-centre-foundation.sql, gre-mock-tests.sql,
+-- quiz-progress.sql, learner-accounts.sql and vocab-word-progress.sql.
+
+begin;
+
+-- Learners can submit a report without receiving read access to the report queue.
+create or replace function public.submit_question_report(
+  p_question_id text,
+  p_report_type text,
+  p_details text default null
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = pg_catalog, public, pg_temp
+as $$
+declare
+  v_user uuid := auth.uid();
+  v_id bigint;
+begin
+  if v_user is null then raise exception 'Sign in before reporting a question.'; end if;
+  if p_report_type not in ('incorrect_answer','ambiguous','typo','broken_figure','other') then
+    raise exception 'Choose a valid report category.';
+  end if;
+  if not exists (select 1 from public.questions q where q.id::text=p_question_id) then
+    raise exception 'Question not found.';
+  end if;
+  insert into public.question_reports(question_id,learner_id,report_type,details)
+  values(p_question_id,v_user,p_report_type,left(nullif(trim(p_details),''),2000))
+  returning id into v_id;
+  return jsonb_build_object('success',true,'report_id',v_id);
+end;
+$$;
+revoke all on function public.submit_question_report(text,text,text) from public, anon;
+grant execute on function public.submit_question_report(text,text,text) to authenticated;
+
+-- Learner-facing published announcements. Admins retain their existing all-row policy.
+drop policy if exists "Learners read active platform announcements" on public.platform_announcements;
+create policy "Learners read active platform announcements"
+on public.platform_announcements for select to authenticated
+using (
+  status='published'
+  and (publish_at is null or publish_at <= now())
+  and (expires_at is null or expires_at > now())
+  and exists (select 1 from public.profiles p where p.id=auth.uid() and p.role='learner')
+);
+
+create or replace function public.get_platform_announcements()
+returns jsonb
+language sql
+stable
+security definer
+set search_path = pg_catalog, public, pg_temp
+as $$
+  select coalesce(jsonb_agg(jsonb_build_object(
+    'id',a.id,'title',a.title,'message',a.message,'created_at',a.created_at
+  ) order by coalesce(a.publish_at,a.created_at) desc),'[]'::jsonb)
+  from public.platform_announcements a
+  join public.profiles p on p.id=auth.uid() and p.role='learner'
+  where a.status='published'
+    and (a.audience='all' or a.audience='learners')
+    and (a.publish_at is null or a.publish_at <= now())
+    and (a.expires_at is null or a.expires_at > now());
+$$;
+revoke all on function public.get_platform_announcements() from public, anon;
+grant execute on function public.get_platform_announcements() to authenticated;
+
+-- High-level platform analytics, calculated inside the database.
+create or replace function public.admin_platform_analytics()
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = pg_catalog, public, auth, pg_temp
+as $$
+declare
+  v_user uuid := auth.uid();
+  v_result jsonb;
+begin
+  if v_user is null or not exists(select 1 from public.profiles where id=v_user and role='admin') then
+    raise exception 'Administrator access required.';
+  end if;
+  select jsonb_build_object(
+    'learners_total',(select count(*) from public.profiles where role='learner'),
+    'learners_30d',(select count(*) from public.profiles where role='learner' and created_at >= now()-interval '30 days'),
+    'mock_total',(select count(*) from public.gre_mock_attempts),
+    'mock_completed',(select count(*) from public.gre_mock_attempts where status='completed'),
+    'mock_incomplete',(select count(*) from public.gre_mock_attempts where status<>'completed'),
+    'mock_average_score',(select round(avg(scaled_score),1) from public.gre_mock_attempts where status='completed' and scaled_score is not null),
+    'quiz_total',(select count(*) from public.gre_topic_quiz_attempts),
+    'quiz_completed',(select count(*) from public.gre_topic_quiz_attempts where status='completed'),
+    'question_attempts',(select coalesce(sum(attempts_count),0) from public.gre_question_bank_progress),
+    'vocabulary_classifications',(select count(*) from public.vocab_word_progress),
+    'weekly_mocks',(select coalesce(jsonb_agg(to_jsonb(x) order by x.week_start),'[]'::jsonb) from (
+      select date_trunc('week',created_at)::date as week_start,count(*)::integer as attempts,
+        count(*) filter(where status='completed')::integer as completed
+      from public.gre_mock_attempts where created_at>=now()-interval '16 weeks'
+      group by 1
+    ) x),
+    'weekly_quizzes',(select coalesce(jsonb_agg(to_jsonb(x) order by x.week_start),'[]'::jsonb) from (
+      select date_trunc('week',created_at)::date as week_start,count(*)::integer as attempts,
+        count(*) filter(where status='completed')::integer as completed
+      from public.gre_topic_quiz_attempts where created_at>=now()-interval '16 weeks'
+      group by 1
+    ) x)
+  ) into v_result;
+  return v_result;
+end;
+$$;
+revoke all on function public.admin_platform_analytics() from public, anon;
+grant execute on function public.admin_platform_analytics() to authenticated;
+
+-- Recent assessment records contain no answer keys or response payloads.
+create or replace function public.admin_assessment_records(p_limit integer default 100)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = pg_catalog, public, auth, pg_temp
+as $$
+declare
+  v_user uuid := auth.uid();
+  v_result jsonb;
+begin
+  if v_user is null or not exists(select 1 from public.profiles where id=v_user and role='admin') then
+    raise exception 'Administrator access required.';
+  end if;
+  select jsonb_build_object(
+    'mocks',(select coalesce(jsonb_agg(to_jsonb(x) order by x.created_at desc),'[]'::jsonb) from (
+      select id,learner_id,status,created_at,completed_at,scaled_score,total_correct,route
+      from public.gre_mock_attempts order by created_at desc limit greatest(1,least(coalesce(p_limit,100),500))
+    ) x),
+    'quizzes',(select coalesce(jsonb_agg(to_jsonb(x) order by x.created_at desc),'[]'::jsonb) from (
+      select id,learner_id,status,created_at,completed_at,total_correct,question_count,timing_mode
+      from public.gre_topic_quiz_attempts order by created_at desc limit greatest(1,least(coalesce(p_limit,100),500))
+    ) x)
+  ) into v_result;
+  return v_result;
+end;
+$$;
+revoke all on function public.admin_assessment_records(integer) from public, anon;
+grant execute on function public.admin_assessment_records(integer) to authenticated;
+
+-- Security overview intentionally lists administrator identities and last sign-in only.
+-- Role changes remain owner-managed to avoid privilege escalation through the browser.
+create or replace function public.admin_security_overview()
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = pg_catalog, public, auth, pg_temp
+as $$
+declare
+  v_user uuid := auth.uid();
+  v_result jsonb;
+begin
+  if v_user is null or not exists(select 1 from public.profiles where id=v_user and role='admin') then
+    raise exception 'Administrator access required.';
+  end if;
+  select coalesce(jsonb_agg(jsonb_build_object(
+    'user_id',u.id,'email',u.email,'name',coalesce(p.name,''),
+    'role',p.role,'created_at',u.created_at,'last_sign_in_at',u.last_sign_in_at
+  ) order by u.created_at),'[]'::jsonb)
+  into v_result
+  from auth.users u join public.profiles p on p.id=u.id
+  where p.role='admin';
+  return v_result;
+end;
+$$;
+revoke all on function public.admin_security_overview() from public, anon;
+grant execute on function public.admin_security_overview() to authenticated;
+
+-- Operational indicators. Database size is exact; storage is measured from object metadata.
+create or replace function public.admin_system_health()
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = pg_catalog, public, auth, storage, pg_temp
+as $$
+declare
+  v_user uuid := auth.uid();
+  v_result jsonb;
+begin
+  if v_user is null or not exists(select 1 from public.profiles where id=v_user and role='admin') then
+    raise exception 'Administrator access required.';
+  end if;
+  select jsonb_build_object(
+    'database_size_bytes',pg_database_size(current_database()),
+    'storage_objects',(select count(*) from storage.objects),
+    'storage_buckets',(select count(*) from storage.buckets),
+    'question_figure_objects',(select count(*) from storage.objects where bucket_id='question-figures'),
+    'open_question_reports',(select count(*) from public.question_reports where status in ('open','reviewing')),
+    'content_versions',(select count(*) from public.admin_content_versions),
+    'audit_events',(select count(*) from public.admin_activity_log)
+  ) into v_result;
+  return v_result;
+end;
+$$;
+revoke all on function public.admin_system_health() from public, anon;
+grant execute on function public.admin_system_health() to authenticated;
+
+notify pgrst, 'reload schema';
+commit;
