@@ -3777,7 +3777,7 @@ document.querySelectorAll(".tab").forEach(b => {
     document.querySelectorAll(".tab").forEach(x => {
       x.classList.toggle("selected", x === b);
     });
-    ["lessons", "questions", "vocabulary", "learners"].forEach(id => {
+    ["lessons", "questions", "vocabulary", "learners", "platform"].forEach(id => {
       $(id).hidden = id !== tabId;
     });
     try {
