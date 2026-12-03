@@ -3716,6 +3716,23 @@ $("platformFlags").addEventListener("change",async event=>{
  if(error){await showAdminNotice(error.message,"Feature flag update failed");input.checked=!input.checked;}input.disabled=false;
 });
 
+
+$("runQuestionQuality").addEventListener("click",async()=>{
+ const button=$("runQuestionQuality"),status=$("questionQualityStatus");button.disabled=true;status.textContent="Checking question quality…";
+ try{
+  const [quality,performance]=await Promise.all([
+   db.rpc("admin_question_quality_report"),
+   db.rpc("admin_question_performance",{p_limit:100})
+  ]);
+  if(quality.error)throw quality.error;if(performance.error)throw performance.error;
+  const q=quality.data;
+  status.textContent="Checked "+Number(q.total||0).toLocaleString()+" questions. "+Number(q.with_issues||0).toLocaleString()+" have one or more quality issues; "+Number(q.duplicate_slugs||0).toLocaleString()+" duplicate slugs.";
+  $("questionQualityResults").innerHTML=(q.items||[]).map(x=>`<article class="platform-row"><strong>Question ${platformEscape(x.question_id)} · ${platformEscape(x.topic||"Uncategorised")}</strong><small>${x.published?"Published":"Draft"} · ${(x.issues||[]).map(platformEscape).join(", ")}</small></article>`).join("")||"<p>No question completeness issues found.</p>";
+  $("questionCalibrationResults").innerHTML='<h4>First-attempt performance calibration</h4>'+((performance.data||[]).map(x=>`<article class="platform-row"><strong>${platformEscape(x.topic||"Uncategorised")} · Difficulty ${platformEscape(x.difficulty??"—")}</strong><small>${Number(x.learners_attempted||0)} learners · ${Number(x.attempts||0)} attempts · ${x.first_attempt_accuracy===null?"No accuracy":Number(x.first_attempt_accuracy).toFixed(1)+"% first-attempt accuracy"}</small></article>`).join("")||"<p>No learner attempt data is available yet.</p>");
+ }catch(error){status.textContent="Quality check failed: "+(error.message||"Unknown error");}
+ finally{button.disabled=false;}
+});
+
 async function ensureAdminTabLoaded(tabId) {
   if (loadedAdminTabs.has(tabId)) return;
   if (adminTabLoads.has(tabId)) return adminTabLoads.get(tabId);
