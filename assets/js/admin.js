@@ -3616,6 +3616,7 @@ async function loadAdminSystemHealth() {
   if(error){status.textContent="System health checks unavailable: "+error.message;return;}
   const values={systemDbSize:adminFormatBytes(data.database_size_bytes),systemStorageObjects:data.storage_objects,systemQuestionFigures:data.question_figure_objects,systemBuckets:data.storage_buckets,systemOpenReports:data.open_question_reports,systemVersions:data.content_versions,systemAuditEvents:data.audit_events};
   Object.entries(values).forEach(([id,value])=>$(id).textContent=typeof value==="number"?value.toLocaleString():value);
+  $("systemApplicationErrors").textContent=Number(data.application_errors||0).toLocaleString();
   status.textContent="System checks completed.";
 }
 $("refreshAnalytics").addEventListener("click",loadPlatformAnalytics);
