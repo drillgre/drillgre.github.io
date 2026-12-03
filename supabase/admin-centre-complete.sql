@@ -311,5 +311,88 @@ create trigger admin_audit_announcements after insert or update or delete on pub
 drop trigger if exists admin_audit_feature_flags on public.platform_feature_flags;
 create trigger admin_audit_feature_flags after insert or update or delete on public.platform_feature_flags for each row execute function public.admin_audit_platform_change();
 
+
+-- Keep the overview RPC in this consolidated migration as well, so the Admin Centre
+-- does not depend on a separately applied count-only script.
+create or replace function public.admin_platform_overview()
+returns jsonb
+language plpgsql
+security definer
+set search_path = pg_catalog, public, pg_temp
+as $$
+declare v_user uuid:=auth.uid(); v_result jsonb;
+begin
+  if v_user is null or not exists(select 1 from public.profiles where id=v_user and role='admin') then
+    raise exception 'Administrator access required.';
+  end if;
+  select jsonb_build_object(
+    'learners',(select count(*) from public.profiles where role='learner'),
+    'lessons',(select count(*) from public.lessons),
+    'questions',(select count(*) from public.questions),
+    'vocabulary',(select count(*) from public.vocab_words)
+  ) into v_result;
+  return v_result;
+end;
+$$;
+revoke all on function public.admin_platform_overview() from public, anon;
+grant execute on function public.admin_platform_overview() to authenticated;
+
+-- Restore is a non-destructive merge. Existing records are updated by primary key;
+-- records absent from the backup are never deleted.
+create or replace function public.admin_restore_content(p_backup jsonb)
+returns jsonb
+language plpgsql
+security definer
+set search_path = pg_catalog, public, pg_temp
+as $$
+declare
+  v_user uuid:=auth.uid();
+  v_table text;
+  v_arr jsonb;
+  v_cols text;
+  v_select text;
+  v_updates text;
+  v_count integer;
+  v_result jsonb:='{}'::jsonb;
+begin
+  if v_user is null or not exists(select 1 from public.profiles where id=v_user and role='admin') then
+    raise exception 'Administrator access required.';
+  end if;
+  if p_backup is null or p_backup->>'application'<>'DrillGRE'
+     or p_backup->>'backup_type' not in ('full_content','lessons_and_questions') then
+    raise exception 'This is not a supported DrillGRE content backup.';
+  end if;
+  foreach v_table in array array['modules','question_stimuli','lessons','questions','vocab_words'] loop
+    v_arr:=p_backup->v_table;
+    if v_arr is null then continue; end if;
+    if jsonb_typeof(v_arr)<>'array' then raise exception 'Backup section % must be an array.',v_table; end if;
+    if jsonb_array_length(v_arr)=0 then v_result:=v_result||jsonb_build_object(v_table,0);continue;end if;
+    if not (v_arr->0 ? 'id') then raise exception 'Backup section % is missing record identifiers.',v_table;end if;
+    select
+      string_agg(format('%I',a.attname),',' order by a.attnum),
+      string_agg(format('src.%I',a.attname),',' order by a.attnum),
+      string_agg(format('%I=excluded.%I',a.attname,a.attname),',' order by a.attnum) filter(where a.attname<>'id')
+    into v_cols,v_select,v_updates
+    from pg_attribute a
+    where a.attrelid=format('public.%I',v_table)::regclass
+      and a.attnum>0 and not a.attisdropped and a.attgenerated=''
+      and a.attname in (select jsonb_object_keys(v_arr->0));
+    if v_cols is null then raise exception 'No compatible columns found in backup section %.',v_table;end if;
+    if v_updates is null then
+      execute format('insert into public.%I (%s) select %s from jsonb_populate_recordset(null::public.%I,$1) src on conflict (id) do nothing',v_table,v_cols,v_select,v_table) using v_arr;
+    else
+      execute format('insert into public.%I (%s) select %s from jsonb_populate_recordset(null::public.%I,$1) src on conflict (id) do update set %s',v_table,v_cols,v_select,v_table,v_updates) using v_arr;
+    end if;
+    get diagnostics v_count=row_count;
+    v_result:=v_result||jsonb_build_object(v_table,v_count);
+  end loop;
+  insert into public.admin_activity_log(actor_id,action,entity_type,summary,metadata)
+  values(v_user,'restore_merge','content_backup','Merged a DrillGRE content backup',v_result);
+  return jsonb_build_object('success',true,'upserted',v_result,'mode','non_destructive_merge');
+end;
+$$;
+revoke all on function public.admin_restore_content(jsonb) from public, anon;
+grant execute on function public.admin_restore_content(jsonb) to authenticated;
+
 notify pgrst, 'reload schema';
 commit;
