@@ -3586,7 +3586,9 @@ function platformDate(value) {
   return Number.isNaN(date.getTime()) ? "—" : date.toLocaleString();
 }
 async function platformCount(table) {
-  const {count,error}=await db.from(table).select("*",{count:"exact",head:true});
+  let query=db.from(table).select("*",{count:"exact",head:true});
+  if(table==="profiles") query=query.eq("role","learner");
+  const {count,error}=await query;
   if(error) throw new Error("Could not count "+table+": "+error.message);
   return Number(count||0);
 }
@@ -3601,7 +3603,7 @@ async function loadPlatformOperations() {
       db.from("admin_activity_log").select("id,action,entity_type,entity_id,summary,created_at").order("created_at",{ascending:false}).limit(25),
       db.from("admin_content_versions").select("id,entity_type,entity_id,version_number,change_kind,created_at").order("created_at",{ascending:false}).limit(25),
       db.from("platform_announcements").select("id,title,message,audience,status,publish_at,expires_at,created_at").order("created_at",{ascending:false}).limit(20),
-      db.from("platform_feature_flags").select("id,flag_key,enabled,description,updated_at").order("flag_key")
+      db.from("platform_feature_flags").select("flag_key,enabled,description,updated_at").order("flag_key")
     ]);
     for (const result of [reports,activity,versions,announcements,flags]) if(result.error) throw result.error;
     renderPlatformReports(reports.data||[]);
@@ -3634,7 +3636,7 @@ function renderPlatformAnnouncements(rows) {
   $("platformAnnouncements").innerHTML=rows.length?rows.map(row=>`<article class="platform-row"><strong>${platformEscape(row.title)}</strong><p>${platformEscape(row.message)}</p><small>${platformEscape(row.audience)} · ${platformEscape(row.status)} · ${platformDate(row.created_at)}</small><div class="actions"><button type="button" class="secondary" data-announcement-toggle="${platformEscape(row.id)}" data-next-status="${row.status==="published"?"draft":"published"}">${row.status==="published"?"Unpublish":"Publish"}</button></div></article>`).join(""):"<p>No announcements yet.</p>";
 }
 function renderPlatformFlags(rows) {
-  $("platformFlags").innerHTML=rows.length?rows.map(row=>`<article class="platform-row platform-flag"><div><strong>${platformEscape(row.flag_key)}</strong><small>${platformEscape(row.description||"No description")}</small></div><label class="check"><input type="checkbox" data-flag-toggle="${platformEscape(row.id)}" ${row.enabled?"checked":""}> Enabled</label></article>`).join(""):"<p>No feature flags configured.</p>";
+  $("platformFlags").innerHTML=rows.length?rows.map(row=>`<article class="platform-row platform-flag"><div><strong>${platformEscape(row.flag_key)}</strong><small>${platformEscape(row.description||"No description")}</small></div><label class="check"><input type="checkbox" data-flag-toggle="${platformEscape(row.flag_key)}" ${row.enabled?"checked":""}> Enabled</label></article>`).join(""):"<p>No feature flags configured.</p>";
 }
 $("refreshPlatform").addEventListener("click",loadPlatformOperations);
 $("platformReports").addEventListener("click",async event=>{
@@ -3667,7 +3669,7 @@ $("platformFlagForm").addEventListener("submit",async event=>{
 });
 $("platformFlags").addEventListener("change",async event=>{
  const input=event.target.closest("[data-flag-toggle]");if(!input)return;
- input.disabled=true;const {error}=await db.from("platform_feature_flags").update({enabled:input.checked,updated_by:user.id,updated_at:new Date().toISOString()}).eq("id",input.dataset.flagToggle);
+ input.disabled=true;const {error}=await db.from("platform_feature_flags").update({enabled:input.checked,updated_by:user.id,updated_at:new Date().toISOString()}).eq("flag_key",input.dataset.flagToggle);
  if(error){await showAdminNotice(error.message,"Feature flag update failed");input.checked=!input.checked;}input.disabled=false;
 });
 
