@@ -78,3 +78,10 @@ label:has(input[type="checkbox"]) input[type="checkbox"]{width:18px;height:18px;
 .platform-flag{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .platform-flag .check{white-space:nowrap}
 @media(max-width:760px){.platform-grid{grid-template-columns:1fr}.learner-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Admin Centre extended workspaces */
+.platform-grid{align-items:start}
+.platform-card{overflow:hidden}
+#analytics .learner-stat-grid,#system .learner-stat-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+#security .learner-table{min-width:700px}
+@media(max-width:760px){#analytics .learner-stat-grid,#system .learner-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
