@@ -305,54 +305,66 @@ html{scroll-behavior:smooth}
     @media(max-width:650px){.all-learner-lessons{grid-template-columns:1fr}.lesson-resume{align-items:flex-start;flex-direction:column}.lesson-learning-stats strong{font-size:18px}}
 
 
-    /* Coligo-inspired learner workspace */
-    body{background:#eef2f6}
+    /* Unified DrillGRE learner workspace palette and navigation */
+    :root{--gre-primary:#16849a;--gre-primary-dark:#155c7b;--gre-primary-soft:#e8f3f5;--gre-ink:#294653;--gre-muted:#788b95;--gre-border:#e2eaed;--gre-page:#f0f4f6}
+    body{background:var(--gre-page);color:var(--gre-ink)}
     .drillgre-site-header{display:none!important}
-    .gre-sidebar{position:fixed;inset:0 auto 0 0;width:224px;z-index:50;display:flex;flex-direction:column;background:linear-gradient(180deg,#155c7b 0%,#17617d 48%,#164d6c 100%);color:#fff;padding:0 0 18px;box-shadow:4px 0 18px rgba(20,48,67,.08)}
-    .gre-side-brand{height:76px;display:flex;align-items:center;gap:11px;padding:0 24px;color:#fff;font-size:21px;font-weight:850;letter-spacing:-.5px;border-bottom:1px solid rgba(255,255,255,.12)}
+    .gre-sidebar{position:fixed;inset:0 auto 0 0;width:238px;z-index:50;display:flex;flex-direction:column;background:linear-gradient(180deg,#155c7b 0%,#17617d 55%,#164d6c 100%);color:#fff;padding:0 0 15px;box-shadow:4px 0 18px rgba(20,48,67,.08)}
+    .gre-side-brand{height:76px;flex:0 0 76px;display:flex;align-items:center;gap:11px;padding:0 24px;color:#fff;font-size:21px;font-weight:850;letter-spacing:-.5px;border-bottom:1px solid rgba(255,255,255,.12)}
     .gre-side-brand>span:last-child>span{color:#b8e5ef}
     .gre-brand-mark{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#fff;color:#17617d;font-size:19px;font-weight:900}
-    .gre-side-label{padding:25px 22px 9px;color:rgba(255,255,255,.58);font-size:9px;font-weight:850;letter-spacing:1.3px}
-    .gre-side-nav{display:grid;gap:3px;padding:0 10px}
-    .gre-side-nav a{display:flex;align-items:center;gap:13px;min-height:42px;padding:0 13px;border-radius:7px;color:rgba(255,255,255,.84);font-size:12px;font-weight:600;transition:background .15s}
-    .gre-side-nav a>span{width:17px;text-align:center;font-size:15px;color:#d4edf4}
+    .gre-side-scroll{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:12px}
+    .gre-side-label{padding:19px 22px 8px;color:rgba(255,255,255,.58);font-size:9px;font-weight:850;letter-spacing:1.3px}
+    .gre-side-nav{display:grid;gap:2px;padding:0 10px}
+    .gre-side-nav a{display:flex;align-items:center;gap:12px;min-height:36px;padding:0 12px;border-radius:6px;color:rgba(255,255,255,.86);font-size:11px;font-weight:600;transition:background .15s,color .15s}
+    .gre-side-nav a>span{width:17px;flex:0 0 17px;text-align:center;font-size:14px;color:#d4edf4}
     .gre-side-nav a:hover,.gre-side-nav a.active{background:#fff;color:#174f6b}
     .gre-side-nav a:hover>span,.gre-side-nav a.active>span{color:#17617d}
-    .gre-side-bottom{margin-top:auto;padding:18px 22px 0;border-top:1px solid rgba(255,255,255,.14);display:grid;gap:7px}
-    .gre-side-bottom a{font-size:11px;color:#fff;font-weight:750}
+    .gre-resources-label{margin:13px 16px 8px;padding:14px 6px 7px;border-top:1px solid rgba(255,255,255,.17)}
+    .gre-resource-nav a{min-height:37px}
+    .gre-side-bottom{margin-top:auto;padding:13px 22px 0;border-top:1px solid rgba(255,255,255,.14)}
     .gre-side-bottom small{font-size:10px;color:rgba(255,255,255,.62)}
-    .gre-dashboard-main{margin-left:224px;min-height:100vh}
-    .gre-dashboard-topbar{height:76px;position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:0 clamp(22px,4vw,52px);background:rgba(255,255,255,.96);border-bottom:1px solid #e4e9ef;backdrop-filter:blur(12px)}
-    .gre-top-eyebrow{font-size:9px;font-weight:850;letter-spacing:1.4px;color:#82909c}
-    .gre-dashboard-topbar h1{font-size:20px;line-height:1.2;margin:4px 0 0;color:#344b59;font-weight:750;letter-spacing:-.4px}
+    .gre-dashboard-main{margin-left:238px;min-height:100vh}
+    .gre-dashboard-topbar{height:76px;position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:0 clamp(22px,4vw,52px);background:rgba(255,255,255,.97);border-bottom:1px solid var(--gre-border);backdrop-filter:blur(12px)}
+    .gre-top-eyebrow{font-size:9px;font-weight:850;letter-spacing:1.4px;color:var(--gre-muted)}
+    .gre-dashboard-topbar h1{font-size:20px;line-height:1.2;margin:4px 0 0;color:#315366;font-weight:750;letter-spacing:-.4px}
     .gre-top-actions{display:flex;align-items:center;gap:16px}
-    .gre-top-primary{display:inline-flex;align-items:center;gap:10px;background:#16849a;color:#fff;border-radius:7px;padding:11px 15px;font-size:11px;font-weight:800}
-    .gre-avatar{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#e5f1f4;color:#17617d;font-size:11px;font-weight:900;border:2px solid #fff;box-shadow:0 0 0 1px #d9e3e8}
+    .gre-top-primary{display:inline-flex;align-items:center;gap:10px;background:var(--gre-primary);color:#fff;border-radius:7px;padding:11px 15px;font-size:11px;font-weight:800}
+    .gre-avatar{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--gre-primary-soft);color:var(--gre-primary-dark);font-size:11px;font-weight:900;border:2px solid #fff;box-shadow:0 0 0 1px #d9e3e8}
     .gre-dashboard-main .dash-shell{max-width:1500px;padding:25px clamp(18px,3vw,42px) 50px}
-    .gre-dashboard-main .crumb{font-size:10px;margin-bottom:15px;color:#82909c}
-    .gre-dashboard-main .dash-hero{background:#fff;border:1px solid #e5ebef;border-radius:10px;padding:24px 26px;box-shadow:0 3px 12px rgba(31,65,83,.06)}
+    .gre-dashboard-main .crumb{font-size:10px;margin-bottom:15px;color:var(--gre-muted)}
+    .gre-dashboard-main .crumb a,.gre-dashboard-main a:not(.gre-side-brand){scroll-margin-top:92px}
+    .gre-dashboard-main .dash-hero{background:#fff;border:1px solid var(--gre-border);border-radius:10px;padding:24px 26px;box-shadow:0 3px 12px rgba(31,65,83,.05)}
     .gre-dashboard-main .dash-hero h1{font-size:23px;color:#315366}
-    .gre-dashboard-main .dash-hero .eyebrow{color:#16849a}
+    .gre-dashboard-main .dash-hero .eyebrow{color:var(--gre-primary)}
     .gre-dashboard-main .dash-hero p{font-size:12px}
-    .gre-dashboard-main .dash-button{background:#16849a;border-radius:6px;font-size:11px}
+    .gre-dashboard-main .dash-button,.gre-dashboard-main .gre-top-primary{background:var(--gre-primary);border-color:var(--gre-primary);border-radius:6px;color:#fff}
     .gre-dashboard-overview{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(220px,.8fr);gap:14px;margin:16px 0}
-    .gre-announcements{margin:0!important;min-width:0;padding:19px 21px!important;border:1px solid #e5ebef!important;border-radius:10px!important;box-shadow:0 3px 12px rgba(31,65,83,.05)}
+    .gre-announcements{margin:0!important;min-width:0;padding:19px 21px!important;border:1px solid var(--gre-border)!important;border-radius:10px!important;box-shadow:0 3px 12px rgba(31,65,83,.05)}
     .gre-announcements .mistake-heading{align-items:center}
     .gre-announcements h2,.gre-due-panel h2{font-size:17px!important;color:#315366;margin:3px 0 4px!important}
-    .gre-announcements .mistake-heading p,.gre-due-panel p{font-size:10px;color:#7b8994;line-height:1.5}
-    .gre-view-all{font-size:10px;color:#16849a;font-weight:850}
-    .gre-due-panel{align-self:start;background:#fff;border:1px solid #e5ebef;border-radius:10px;padding:19px 20px;box-shadow:0 3px 12px rgba(31,65,83,.05)}
+    .gre-announcements .mistake-heading p,.gre-due-panel p{font-size:10px;color:var(--gre-muted);line-height:1.5}
+    .gre-view-all{font-size:10px;color:var(--gre-primary);font-weight:850}
+    .gre-due-panel{align-self:start;background:#fff;border:1px solid var(--gre-border);border-radius:10px;padding:19px 20px;box-shadow:0 3px 12px rgba(31,65,83,.05)}
     .gre-due-head{display:flex;justify-content:space-between;align-items:center}
-    .gre-due-icon{display:grid;place-items:center;width:29px;height:29px;border-radius:50%;background:#e8f5f1;color:#218568;font-weight:900}
+    .gre-due-icon{display:grid;place-items:center;width:29px;height:29px;border-radius:50%;background:var(--gre-primary-soft);color:var(--gre-primary);font-weight:900}
     .gre-due-panel p{margin:9px 0 14px}
-    .gre-due-panel>a{display:block;color:#16849a;font-size:10px;font-weight:850}
+    .gre-due-panel>a{display:block;color:var(--gre-primary);font-size:10px;font-weight:850}
     .gre-due-panel .gre-due-secondary{margin-top:10px;padding-top:10px;border-top:1px solid #edf0f3;color:#647784}
     .gre-dashboard-main .dashboard-focus-grid{margin-top:16px}
     .gre-dashboard-main .dash-panel,.gre-dashboard-main .focus-card,.gre-dashboard-main .quant-insights,.gre-dashboard-main .mistake-notebook,.gre-dashboard-main .peer-benchmark-panel{border-radius:10px}
+    .gre-dashboard-main .eyebrow{color:var(--gre-primary)}
+    .gre-dashboard-main .focus-link,.gre-dashboard-main .dash-panel a,.gre-dashboard-main .mistake-details summary{color:var(--gre-primary)}
+    .gre-dashboard-main .progress-track span,.gre-dashboard-main .target-progress span,.gre-dashboard-main .topic-meter span,.gre-dashboard-main .trend-meter span{background:var(--gre-primary)}
+    .gre-dashboard-main .mistake-save,.gre-dashboard-main .mistake-filter.active{background:var(--gre-primary);border-color:var(--gre-primary);color:#fff}
+    .gre-dashboard-main .mistake-meter span{background:var(--gre-primary)}
+    .gre-dashboard-main .completed-lesson-list a:hover{border-color:var(--gre-primary);color:var(--gre-primary)}
+    .gre-dashboard-main .dash-stat strong,.gre-dashboard-main .insight-kpi strong,.gre-dashboard-main .archery-stat strong{color:#315366}
+    .gre-dashboard-main section[id],.gre-dashboard-main div[id]{scroll-margin-top:92px}
     .gre-dashboard-footer{max-width:1500px;margin:0 auto;padding:0 clamp(18px,3vw,42px) 24px;color:#87939d;font-size:10px}
-    @media(max-width:900px){.gre-sidebar{width:68px}.gre-side-brand{justify-content:center;padding:0}.gre-side-brand>span:last-child,.gre-side-label,.gre-side-nav a:not(.active){display:none}.gre-side-nav{padding:8px}.gre-side-nav a{justify-content:center;padding:0;font-size:0}.gre-side-nav a>span{font-size:17px}.gre-side-bottom{padding:12px 0;justify-items:center}.gre-side-bottom a{font-size:0}.gre-side-bottom a:after{content:"⚙";font-size:16px}.gre-side-bottom small{display:none}.gre-dashboard-main{margin-left:68px}}
-    @media(max-width:650px){.gre-sidebar{position:fixed;inset:auto 0 0;width:100%;height:58px;flex-direction:row;align-items:center;padding:0 7px;box-shadow:0 -3px 14px rgba(20,48,67,.1)}.gre-side-brand,.gre-side-label,.gre-side-bottom{display:none}.gre-side-nav{width:100%;display:flex;justify-content:space-around;gap:2px;padding:4px}.gre-side-nav a,.gre-side-nav a:not(.active){display:flex;flex:1;min-height:44px;flex-direction:column;justify-content:center;gap:1px;padding:3px 1px;font-size:8px;color:#eaf5f8}.gre-side-nav a>span{font-size:14px}.gre-side-nav a.active{background:rgba(255,255,255,.18);color:#fff}.gre-side-nav a.active>span{color:#fff}.gre-dashboard-main{margin-left:0;padding-bottom:58px}.gre-dashboard-topbar{height:65px;padding:0 14px}.gre-dashboard-topbar h1{font-size:16px}.gre-top-eyebrow{font-size:8px}.gre-top-primary{padding:9px 10px;font-size:9px}.gre-avatar{width:31px;height:31px}.gre-top-actions{gap:8px}.gre-dashboard-main .dash-shell{padding:16px 12px 30px}.gre-dashboard-overview{grid-template-columns:1fr}.gre-dashboard-main .dash-hero{padding:18px;align-items:flex-start}.gre-dashboard-main .dash-hero h1{font-size:20px}.gre-dashboard-main .dash-hero .dash-actions{justify-content:flex-start;flex-wrap:wrap}.gre-dashboard-footer{padding:0 14px 14px}}
-
+    @media(max-width:1050px){.gre-sidebar{width:220px}.gre-dashboard-main{margin-left:220px}.gre-side-nav a{font-size:10px;min-height:34px}}
+    @media(max-width:820px){.gre-sidebar{width:64px}.gre-side-brand{justify-content:center;padding:0}.gre-side-brand>span:last-child,.gre-side-label,.gre-side-bottom{display:none}.gre-side-scroll{width:100%;overflow-y:auto}.gre-side-nav{padding:8px 5px}.gre-side-nav a{justify-content:center;padding:0;font-size:0;min-height:40px}.gre-side-nav a>span{font-size:16px}.gre-resources-label{display:none}.gre-dashboard-main{margin-left:64px}}
+    @media(max-width:650px){.gre-sidebar{position:fixed;inset:auto 0 0;width:100%;height:64px;flex-direction:row;align-items:center;padding:0;box-shadow:0 -3px 14px rgba(20,48,67,.1)}.gre-side-brand,.gre-side-bottom{display:none}.gre-side-scroll{height:64px;overflow-x:auto;overflow-y:hidden;display:flex;align-items:center;padding:0 5px}.gre-side-nav{display:flex;flex:0 0 auto;gap:3px;padding:4px}.gre-side-nav a,.gre-side-nav a:not(.active){display:flex;flex:0 0 58px;min-height:52px;flex-direction:column;justify-content:center;gap:2px;padding:3px 1px;font-size:8px;color:#eaf5f8}.gre-side-nav a>span{font-size:14px}.gre-side-nav a.active{background:rgba(255,255,255,.18);color:#fff}.gre-side-nav a.active>span{color:#fff}.gre-resources-label{display:flex;flex:0 0 auto;align-items:center;margin:0 4px;padding:0 9px;border:0;border-left:1px solid rgba(255,255,255,.25);font-size:8px;writing-mode:vertical-rl;letter-spacing:.8px}.gre-resource-nav{display:flex}.gre-resource-nav a{flex:0 0 62px}.gre-dashboard-main{margin-left:0;padding-bottom:64px}.gre-dashboard-topbar{height:65px;padding:0 14px}.gre-dashboard-topbar h1{font-size:16px}.gre-top-eyebrow{font-size:8px}.gre-top-primary{padding:9px 10px;font-size:9px}.gre-avatar{width:31px;height:31px}.gre-top-actions{gap:8px}.gre-dashboard-main .dash-shell{padding:16px 12px 30px}.gre-dashboard-overview{grid-template-columns:1fr}.gre-dashboard-main .dash-hero{padding:18px;align-items:flex-start}.gre-dashboard-main .dash-hero h1{font-size:20px}.gre-dashboard-main .dash-hero .dash-actions{justify-content:flex-start;flex-wrap:wrap}.gre-dashboard-footer{padding:0 14px 14px}}
   </style>
   <link rel="stylesheet" href="/assets/css/site-nav.css?v=20261127-option2">
   <script defer src="/assets/js/site-nav.js?v=20261127-final"></script>
@@ -361,23 +373,34 @@ html{scroll-behavior:smooth}
 <body>
 <aside class="gre-sidebar" aria-label="Learner navigation">
   <a class="gre-side-brand" href="/dashboard/"><span class="gre-brand-mark">D</span><span>Drill<span>GRE</span></span></a>
-  <div class="gre-side-label">LEARNING</div>
-  <nav class="gre-side-nav">
-    <a class="active" href="#dashboardHome"><span>⌂</span> Dashboard</a>
-    <a href="/quant/"><span>▤</span> Lessons</a>
-    <a href="/quant/question-bank/"><span>▣</span> Question Bank</a>
-    <a href="/quant/quiz/"><span>◷</span> Topic Quizzes</a>
-    <a href="/quant/mock/"><span>▦</span> Mock Tests</a>
-    <a href="/vocab/"><span>Aa</span> Vocabulary</a>
-  </nav>
-  <div class="gre-side-label">YOUR PROGRESS</div>
-  <nav class="gre-side-nav">
-    <a href="#dash-analytics"><span>⌁</span> Performance</a>
-    <a href="#myStudyPlan"><span>▣</span> Study Plan</a>
-    <a href="#mistakeNotebookTitle"><span>✎</span> Mistake Notebook</a>
-    <a href="#platformAnnouncements"><span>⚑</span> Announcements</a>
-  </nav>
-  <div class="gre-side-bottom"><a href="/account/">Account settings</a><small>GRE preparation, made focused.</small></div>
+  <div class="gre-side-scroll">
+    <div class="gre-side-label">DASHBOARD SECTIONS</div>
+    <nav class="gre-side-nav" aria-label="Dashboard sections">
+      <a class="active" href="#dashboardHome"><span>⌂</span> Overview</a>
+      <a href="#platformAnnouncements"><span>⚑</span> Announcements</a>
+      <a href="#dashboardSnapshot"><span>◉</span> Score and vocabulary</a>
+      <a href="#dash-analytics"><span>⌁</span> Performance analytics</a>
+      <a href="#peerBenchmarkPanel"><span>◎</span> Peer comparison</a>
+      <a href="#myStudyPlan"><span>▣</span> Study plan</a>
+      <a href="#mistakeNotebookTitle"><span>✎</span> Mistake Notebook</a>
+      <a href="#dash-history"><span>▤</span> Learning progress</a>
+      <a href="#learnerLessonsSection"><span>▧</span> Lesson progress</a>
+      <a href="#wordArcherySection"><span>➶</span> Word Archery</a>
+      <a href="#quizHistorySection"><span>◷</span> Quiz history</a>
+      <a href="#mockHistorySection"><span>▦</span> Mock history</a>
+      <a href="#profileSection"><span>◌</span> Profile</a>
+      <a href="#deleteAccountTitle"><span>⚙</span> Account settings</a>
+    </nav>
+    <div class="gre-side-label gre-resources-label">LEARNING TOOLS</div>
+    <nav class="gre-side-nav gre-resource-nav" aria-label="Learning tools">
+      <a href="/quant/"><span>▤</span> Lessons</a>
+      <a href="/quant/question-bank/"><span>▣</span> Question Bank</a>
+      <a href="/quant/quiz/"><span>◷</span> Topic quizzes</a>
+      <a href="/quant/mock/"><span>▦</span> Mock tests</a>
+      <a href="/vocab/"><span>Aa</span> Vocabulary</a>
+    </nav>
+  </div>
+  <div class="gre-side-bottom"><small>Focused GRE preparation</small></div>
 </aside>
 <header class="drillgre-site-header">
   <div class="drillgre-nav-shell">
@@ -432,7 +455,7 @@ html{scroll-behavior:smooth}
       </div>
     </div>
 
-    <section class="dashboard-focus-grid" aria-label="Your learning snapshot">
+    <section class="dashboard-focus-grid" id="dashboardSnapshot" aria-label="Your learning snapshot">
       <article class="focus-card score-focus-card">
         <div class="focus-card-heading"><div><span class="eyebrow">Quant score compass</span><h2>Your current level</h2><p>Based on your latest completed DrillGRE mock</p></div><span class="focus-icon">↗</span></div>
         <div id="quantScoreCompass" class="score-compass-wrap">
@@ -560,7 +583,7 @@ html{scroll-behavior:smooth}
         <div id="completedLessonList" class="completed-lesson-list"></div>
       </div>
     </section>
-    <section class="dash-panel learner-lessons-panel">
+    <section class="dash-panel learner-lessons-panel" id="learnerLessonsSection">
       <div class="archery-heading">
         <div><h2>My learning journey</h2><p class="account-muted" style="margin:0">Published lessons are added automatically. Your activity is saved as you study.</p></div>
         <span id="lessonCatalogueCount" class="account-muted">Loading published lessons…</span>
@@ -577,7 +600,7 @@ html{scroll-behavior:smooth}
       <div id="allLearnerLessons" class="all-learner-lessons"><p class="account-muted">Loading the published lesson catalogue…</p></div>
       <p class="analytics-footnote">Study time counts visible lesson reading while the page is recently active. The activity timer pauses when the page is hidden or idle. Mark a lesson complete when you finish it.</p>
     </section>
-    <section class="dash-panel">
+    <section class="dash-panel" id="wordArcherySection">
       <div class="archery-heading">
         <div>
           <h2>Word Archery progress</h2>
@@ -597,17 +620,17 @@ html{scroll-behavior:smooth}
       <p id="archeryProgressNote" class="archery-progress-note">Your saved Word Archery statistics will appear here.</p>
     </section>
     <div class="dash-columns">
-      <section class="dash-panel">
+      <section class="dash-panel" id="profileSection">
         <h2>Profile</h2>
         <div id="profileDetails" class="profile-list"></div>
       </section>
-      <section class="dash-panel">
+      <section class="dash-panel" id="quizHistorySection">
         <h2>Quiz history</h2>
         <p class="account-muted" style="margin-top:-6px">Resume unfinished quizzes or view your recent results.</p>
         <div id="quizHistory"></div>
         <div style="margin-top:14px"><a class="dash-button" href="/quant/quiz/">Create a topic quiz</a></div>
       </section>
-      <section class="dash-panel">
+      <section class="dash-panel" id="mockHistorySection">
         <h2>Mock test history</h2>
         <p class="account-muted" style="margin-top:-6px">Your 20 most recent adaptive mock attempts are shown below.</p>
         <div id="mockHistory"></div>
