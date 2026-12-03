@@ -193,7 +193,8 @@ begin
     'question_figure_objects',(select count(*) from storage.objects where bucket_id='question-figures'),
     'open_question_reports',(select count(*) from public.question_reports where status in ('open','reviewing')),
     'content_versions',(select count(*) from public.admin_content_versions),
-    'audit_events',(select count(*) from public.admin_activity_log)
+    'audit_events',(select count(*) from public.admin_activity_log),
+    'application_errors',(select count(*) from public.platform_error_events where created_at>=now()-interval '7 days')
   ) into v_result;
   return v_result;
 end;
@@ -393,6 +394,49 @@ end;
 $$;
 revoke all on function public.admin_restore_content(jsonb) from public, anon;
 grant execute on function public.admin_restore_content(jsonb) to authenticated;
+
+
+-- Privacy-conscious application error monitoring. No request bodies, tokens, or user-entered content are stored.
+create table if not exists public.platform_error_events (
+  id bigint generated always as identity primary key,
+  user_id uuid references auth.users(id) on delete set null,
+  error_type text not null,
+  message text not null,
+  page_path text,
+  created_at timestamptz not null default now()
+);
+create index if not exists platform_error_events_created_idx on public.platform_error_events(created_at desc);
+alter table public.platform_error_events enable row level security;
+revoke all on public.platform_error_events from public, anon, authenticated;
+grant select on public.platform_error_events to authenticated;
+drop policy if exists "Admins read platform error events" on public.platform_error_events;
+create policy "Admins read platform error events" on public.platform_error_events
+for select to authenticated
+using (exists(select 1 from public.profiles p where p.id=auth.uid() and p.role='admin'));
+
+create or replace function public.report_platform_error(
+  p_error_type text,
+  p_message text,
+  p_page_path text default null
+)
+returns void
+language plpgsql
+security definer
+set search_path = pg_catalog, public, pg_temp
+as $$
+declare v_user uuid:=auth.uid();
+begin
+  if v_user is null then return; end if;
+  if (select count(*) from public.platform_error_events
+      where user_id=v_user and created_at>now()-interval '1 hour')>=20 then return; end if;
+  insert into public.platform_error_events(user_id,error_type,message,page_path)
+  values(v_user,left(coalesce(nullif(trim(p_error_type),''),'runtime_error'),80),
+    left(coalesce(nullif(trim(p_message),''),'Unknown application error'),1200),
+    left(coalesce(p_page_path,''),300));
+end;
+$$;
+revoke all on function public.report_platform_error(text,text,text) from public, anon;
+grant execute on function public.report_platform_error(text,text,text) to authenticated;
 
 notify pgrst, 'reload schema';
 commit;
