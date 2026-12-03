@@ -3828,6 +3828,32 @@ $("downloadContentBackup").addEventListener("click", async () => {
 });
 
 
+
+$("restoreContentFile").addEventListener("change",()=>{$("restoreContentBackup").disabled=!$("restoreContentFile").files?.length;});
+$("restoreContentBackup").addEventListener("click",async()=>{
+ const file=$("restoreContentFile").files?.[0],button=$("restoreContentBackup"),status=$("restoreBackupStatus");
+ if(!file)return;
+ if(file.size>25*1024*1024){status.textContent="Backup exceeds the 25 MB browser restore limit.";return;}
+ button.disabled=true;status.textContent="Validating backup file…";
+ try{
+  const backup=JSON.parse(await file.text());
+  if(backup.application!=="DrillGRE"||!["full_content","lessons_and_questions"].includes(backup.backup_type))throw Error("Unsupported backup. Choose a DrillGRE content backup JSON file.");
+  const tables=["modules","question_stimuli","lessons","questions","vocab_words"];
+  const counts={};for(const key of tables){if(backup[key]!==undefined&&!Array.isArray(backup[key]))throw Error("Invalid backup section: "+key);counts[key]=backup[key]?.length||0;}
+  const summary=tables.filter(k=>counts[k]>0).map(k=>k+": "+counts[k]).join("\n");
+  if(!summary)throw Error("The backup contains no restorable content records.");
+  const confirmed=await showAdminConfirm({title:"Merge content backup?",message:"This will insert missing records and update matching records by ID. It will not delete records. Existing content may be overwritten by the backup.\n\n"+summary,confirmText:"Merge backup"});
+  if(!confirmed){status.textContent="Restore cancelled.";return;}
+  status.textContent="Restoring content…";
+  const {data,error}=await db.rpc("admin_restore_content",{p_backup:backup});
+  if(error)throw error;
+  if(!data?.success)throw Error("The database did not confirm the restore.");
+  status.textContent="Restore completed. Upserted records: "+Object.entries(data.upserted||{}).map(([k,v])=>k+" "+v).join(", ")+".";
+  $("restoreContentFile").value="";
+ }catch(error){status.textContent="Restore failed: "+(error.message||"Invalid backup file.");}
+ finally{button.disabled=!$("restoreContentFile").files?.length;}
+});
+
 $("downloadFullBackup").addEventListener("click",async()=>{
  const button=$("downloadFullBackup");button.disabled=true;button.textContent="Preparing backup…";
  try{
