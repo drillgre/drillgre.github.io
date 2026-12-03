@@ -109,6 +109,10 @@
         </button>
         <button class="tab" data-tab="learners">Learners</button>
         <button class="tab" data-tab="platform">Platform</button>
+        <button class="tab" data-tab="analytics">Analytics</button>
+        <button class="tab" data-tab="assessments">Assessments</button>
+        <button class="tab" data-tab="security">Security</button>
+        <button class="tab" data-tab="system">System</button>
       </nav>
 
 
@@ -330,6 +334,56 @@
             <div id="platformFlags" class="platform-list">Loading flags…</div>
           </section>
         </div>
+      </section>
+
+      <section id="analytics" class="panel" hidden>
+        <div class="sectionhead"><div><h2>Platform analytics</h2><p>Aggregate engagement and assessment performance across DrillGRE.</p></div><button type="button" class="secondary" id="refreshAnalytics">Refresh</button></div>
+        <p id="analyticsStatus" class="msg" role="status"></p>
+        <div class="learner-stat-grid">
+          <article class="learner-stat"><span>Total learners</span><strong id="analyticsLearners">—</strong></article>
+          <article class="learner-stat"><span>New learners, 30 days</span><strong id="analyticsNewLearners">—</strong></article>
+          <article class="learner-stat"><span>Mock tests completed</span><strong id="analyticsMocks">—</strong></article>
+          <article class="learner-stat"><span>Average mock score</span><strong id="analyticsAverageScore">—</strong></article>
+          <article class="learner-stat"><span>Topic quizzes completed</span><strong id="analyticsQuizzes">—</strong></article>
+          <article class="learner-stat"><span>Question attempts</span><strong id="analyticsQuestionAttempts">—</strong></article>
+          <article class="learner-stat"><span>Vocabulary classifications</span><strong id="analyticsVocab">—</strong></article>
+          <article class="learner-stat"><span>Incomplete mock tests</span><strong id="analyticsIncompleteMocks">—</strong></article>
+        </div>
+        <div class="platform-grid">
+          <section class="platform-card"><h3>Mock-test activity</h3><div id="analyticsMockTrend" class="platform-list"></div></section>
+          <section class="platform-card"><h3>Topic-quiz activity</h3><div id="analyticsQuizTrend" class="platform-list"></div></section>
+        </div>
+      </section>
+
+      <section id="assessments" class="panel" hidden>
+        <div class="sectionhead"><div><h2>Assessment management</h2><p>Inspect mock-test and topic-quiz attempts, completion status, and scores.</p></div><button type="button" class="secondary" id="refreshAssessments">Refresh</button></div>
+        <p id="assessmentStatus" class="msg" role="status"></p>
+        <div class="platform-grid">
+          <section class="platform-card"><h3>Mock tests</h3><div id="assessmentMocks" class="platform-list"></div></section>
+          <section class="platform-card"><h3>Topic quizzes</h3><div id="assessmentQuizzes" class="platform-list"></div></section>
+        </div>
+      </section>
+
+      <section id="security" class="panel" hidden>
+        <div class="sectionhead"><div><h2>Security and access</h2><p>Review administrator accounts and recent sign-in activity.</p></div><button type="button" class="secondary" id="refreshSecurity">Refresh</button></div>
+        <p class="field-note">Administrator role changes are intentionally not available in the browser. Manage privileged roles through a trusted project-owner process.</p>
+        <p id="securityStatus" class="msg" role="status"></p>
+        <div class="learner-table-wrap"><table class="learner-table"><thead><tr><th>Administrator</th><th>Email</th><th>Role</th><th>Created</th><th>Last sign-in</th></tr></thead><tbody id="securityAdminRows"><tr><td colspan="5">Loading…</td></tr></tbody></table></div>
+      </section>
+
+      <section id="system" class="panel" hidden>
+        <div class="sectionhead"><div><h2>System health and settings</h2><p>Database, storage, content integrity, and backup operations.</p></div><button type="button" class="secondary" id="refreshSystem">Run checks</button></div>
+        <p id="systemStatus" class="msg" role="status"></p>
+        <div class="learner-stat-grid">
+          <article class="learner-stat"><span>Database size</span><strong id="systemDbSize">—</strong></article>
+          <article class="learner-stat"><span>Storage objects</span><strong id="systemStorageObjects">—</strong></article>
+          <article class="learner-stat"><span>Question figures</span><strong id="systemQuestionFigures">—</strong></article>
+          <article class="learner-stat"><span>Storage buckets</span><strong id="systemBuckets">—</strong></article>
+          <article class="learner-stat"><span>Open reports</span><strong id="systemOpenReports">—</strong></article>
+          <article class="learner-stat"><span>Content versions</span><strong id="systemVersions">—</strong></article>
+          <article class="learner-stat"><span>Audit events</span><strong id="systemAuditEvents">—</strong></article>
+        </div>
+        <div class="platform-card"><h3>Content backup</h3><p>Download a JSON backup of modules, lessons, questions, shared stimuli, and vocabulary. Store it securely outside the website.</p><div class="actions" style="justify-content:flex-start"><button type="button" id="downloadFullBackup">Download full content backup</button></div><p class="field-note">Restore is not enabled yet. A validated restore workflow will be added separately to avoid accidental overwrites or partial imports.</p></div>
       </section>
 
     </section>
