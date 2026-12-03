@@ -225,7 +225,7 @@ begin
         case when q.options is null or q.options='[]'::jsonb then 'missing_options' end,
         case when q.correct_answer is null then 'missing_answer_key' end,
         case when nullif(trim(q.explanation),'') is null then 'missing_explanation' end,
-        case when q.difficulty not between 1 and 5 then 'invalid_difficulty' end,
+        case when q.difficulty is null or q.difficulty not between 1 and 5 then 'invalid_difficulty' end,
         case when nullif(trim(q.topic),'') is null then 'missing_topic' end,
         case when nullif(trim(q.slug),'') is null then 'missing_slug' end
       ],null) as issues
