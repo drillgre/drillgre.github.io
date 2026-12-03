@@ -3597,6 +3597,14 @@ async function ensureAdminTabLoaded(tabId) {
 // ============================================================
 
 async function fetchAllAdminRows(table) {
+  // Question answer and explanation columns are intentionally not granted
+  // for direct SELECT. Export them through an admin-checked SECURITY DEFINER RPC.
+  if (table === "questions") {
+    const {data,error} = await db.rpc("admin_export_questions");
+    if (error) throw new Error("Could not export questions: " + error.message);
+    return data || [];
+  }
+
   const pageSize = 1000;
   const rows = [];
   for (let offset = 0; ; offset += pageSize) {
