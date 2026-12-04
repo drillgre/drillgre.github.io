@@ -557,7 +557,7 @@ html{scroll-behavior:smooth}
     
     <section id="peerBenchmarkPanel" class="peer-benchmark-panel" aria-labelledby="peerBenchmarkTitle">
       <div class="insights-heading"><div><div class="eyebrow">Anonymous peer comparison</div><h2 id="peerBenchmarkTitle">How you compare with other learners</h2><p class="account-muted">Compare your accuracy, speed, mock score and recorded study time with active DrillGRE learners.</p></div></div>
-      <div class="peer-kpi-grid"><article class="peer-kpi"><span>Total registered learners</span><strong id="peerRegistered">—</strong><small>All learner accounts</small></article><article class="peer-kpi"><span>Active comparison group</span><strong id="peerActive">—</strong><small>Learners meeting the activity threshold</small></article></div>
+      <div class="peer-kpi-grid" id="peerCohortCard" hidden><article class="peer-kpi"><span>Active comparison group</span><strong id="peerActive">—</strong><small>Learners meeting the activity threshold</small></article></div>
       <div id="peerBenchmarkStatus" class="analytics-status" role="status">Loading anonymous peer benchmarks…</div>
       <div id="peerBenchmarkContent" hidden><p class="account-muted">Your scored answers in the comparison data: <strong id="peerActivityCount">0</strong></p><div id="peerBenchmarkRows" class="peer-rows"></div></div>
       <p class="analytics-footnote">The 50th percentile is the median. The 75th percentile is the value at or above 75% of the comparison group. Your percentile indicates the share of learners at or below your result. Speed is measured as timed mock questions per minute. Recorded study time includes only time stored by timed activities, not all time spent on the website. Individual learner records are not disclosed.</p>
