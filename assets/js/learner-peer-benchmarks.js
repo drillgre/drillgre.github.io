@@ -16,7 +16,8 @@
     const {data,error}=await db.rpc("get_learner_peer_benchmarks");
     if(error){status.textContent="Peer benchmarks are not available yet. Run supabase/learner-peer-benchmarks.sql in Supabase, then refresh. "+error.message;status.classList.add("error");return;}
     const m=data.my_metrics||{},p=data.percentiles||{},b=data.benchmarks||{};
-    $("peerRegistered").textContent=Number(data.registered_learners||0).toLocaleString();
+    const cohortCard=$("peerCohortCard");
+    if(cohortCard){cohortCard.hidden=!data.cohort_sufficient;}
     $("peerActive").textContent=Number(data.active_learners||0).toLocaleString();
     const rows=[
       ["Accuracy",m.accuracy==null?"—":fmt(m.accuracy)+"%",pct(p.accuracy),fmt(b.accuracy_p50)+"%",fmt(b.accuracy_p75)+"%","Higher is better"],
@@ -27,7 +28,7 @@
     $("peerBenchmarkRows").innerHTML=rows.map(r=>'<div class="peer-row"><strong>'+r[0]+'</strong><span>'+r[1]+'</span><span>'+r[2]+'</span><small>Median: '+r[3]+' · 75th percentile: '+r[4]+' · '+r[5]+'</small></div>').join("");
     $("peerActivityCount").textContent=Number(m.scored_answers||0).toLocaleString();
     if(!data.cohort_sufficient){
-      status.textContent="Peer percentiles will appear when at least 10 learners meet the activity threshold. Your own statistics and registered learner count are shown where available.";
+      status.textContent="Peer percentiles will appear when at least 10 learners meet the activity threshold. Your personal statistics are shown below; platform-wide registration totals are not displayed.";
     }else{
       status.textContent="Compared with "+Number(data.active_learners).toLocaleString()+" active learners. Eligibility: "+data.eligibility_rule+". Percentiles are anonymous and calculated from learner-level results.";
     }
