@@ -33,10 +33,28 @@
   }
 
   function setStatus(message, error = false) {
-    const el = $("dashboardStatus");
-    el.hidden = !message;
-    el.textContent = message;
-    el.classList.toggle("error", error);
+    const host = $("dashboardStatus");
+    if (!host) return;
+    host.hidden = !message;
+    host.replaceChildren();
+    host.classList.toggle("error", error);
+    host.setAttribute("role", error ? "alert" : "status");
+    if (!message) return;
+    const copy = document.createElement("span");
+    copy.textContent = message;
+    host.appendChild(copy);
+    if (error) {
+      const retry = document.createElement("button");
+      retry.type = "button";
+      retry.className = "dashboard-status-retry";
+      retry.textContent = "Try again";
+      retry.addEventListener("click", () => {
+        retry.disabled = true;
+        retry.textContent = "Retrying…";
+        loadDashboard();
+      }, { once: true });
+      host.appendChild(retry);
+    }
   }
 
   function pretty(value) {
