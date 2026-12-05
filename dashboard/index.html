@@ -705,6 +705,27 @@ html{scroll-behavior:smooth}
     }
     @media(prefers-reduced-motion:reduce){.dashboard-loading-dot{animation:none}.gre-dashboard-main *{scroll-behavior:auto!important;transition:none!important}}
 
+
+    .study-plan-edit-dialog{width:min(470px,calc(100% - 28px));padding:0;border:1px solid #e2e8f2;border-radius:16px;box-shadow:0 24px 70px #10234a33;color:#24324d}
+    .study-plan-edit-dialog::backdrop{background:#101a35a6;backdrop-filter:blur(3px)}
+    .study-plan-edit-dialog form{padding:22px;display:grid;gap:12px}
+    .study-plan-edit-head{display:flex;justify-content:space-between;gap:14px;align-items:flex-start;margin-bottom:5px}
+    .study-plan-edit-head h3{font-size:20px;margin:4px 0}
+    .study-plan-edit-head p{font-size:11px;color:#71809a;margin:0}
+    .study-plan-edit-close{width:32px;height:32px;border:0;border-radius:50%;background:#f2f5fb;color:#62718a;font-size:20px;cursor:pointer}
+    .study-plan-edit-dialog label{display:grid;gap:5px;font-size:11px;font-weight:800;color:#5b6982}
+    .study-plan-edit-dialog input,.study-plan-edit-dialog select{width:100%;min-height:40px;border:1px solid #dfe6f1;border-radius:8px;padding:9px 11px;background:#fff;color:#24324d;font:inherit;font-size:13px}
+    .study-plan-edit-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:5px}
+    .study-plan-edit-cancel,.study-plan-edit-save{border-radius:8px;padding:10px 14px;font-size:11px;font-weight:800;cursor:pointer}
+    .study-plan-edit-cancel{border:1px solid #dfe6f1;background:#fff;color:#586781}
+    .study-plan-edit-save{border:1px solid #4169ff;background:#4169ff;color:#fff}
+    #studyPlanEditStatus{min-height:14px;margin:0;font-size:10px;color:#9a352b}
+    .study-plan-item-actions button[data-action="toggle"]{background:#edf4ff;border-color:#d8e4ff;color:#3154c5}
+    .study-plan-item-actions button[data-action="delete"]{color:#a33d36}
+    .study-plan-item-actions button:hover{border-color:#9db5ff;background:#f5f7ff}
+    .study-plan-empty{padding:10px 0;color:#9aa5b6}
+    @media(max-width:650px){.study-plan-edit-dialog form{padding:17px}}
+
   </style>
   <link rel="stylesheet" href="/assets/css/site-nav.css?v=20261204-main-menu">
   <script defer src="/assets/js/site-nav.js?v=20261204-main-menu"></script>
@@ -916,6 +937,16 @@ html{scroll-behavior:smooth}
   </form>
   <div id="studyPlanStatus" class="analytics-status" role="status">Loading your weekly plan…</div><div id="studyPlanWeek" class="study-plan-week"></div>
   <p class="analytics-footnote">Quant progress uses recorded answers. Vocabulary progress is entered by you. Scheduled activities are marked complete when confirmed.</p>
+  <dialog class="study-plan-edit-dialog" id="studyPlanEditDialog" aria-labelledby="studyPlanEditTitle">
+    <form id="studyPlanEditForm">
+      <div class="study-plan-edit-head"><div><span class="eyebrow">UPDATE YOUR PLAN</span><h3 id="studyPlanEditTitle">Edit activity</h3><p>Change the activity details or move it to another day this week.</p></div><button type="button" class="study-plan-edit-close" data-close-study-edit aria-label="Close">×</button></div>
+      <label>Activity type<select id="studyPlanEditType"><option value="lesson">Lesson</option><option value="quiz">Topic quiz</option><option value="mock">Mock test</option><option value="vocabulary">Vocabulary practice</option></select></label>
+      <label>Activity title<input id="studyPlanEditName" type="text" maxlength="120" required></label>
+      <label>Scheduled day<input id="studyPlanEditDate" type="date" required></label>
+      <div class="study-plan-edit-actions"><button type="button" class="study-plan-edit-cancel" data-close-study-edit>Cancel</button><button type="submit" class="study-plan-edit-save">Save changes</button></div>
+      <p id="studyPlanEditStatus" role="status" aria-live="polite"></p>
+    </form>
+  </dialog>
 </section>
     <section class="mistake-notebook" aria-labelledby="mistakeNotebookTitle">
       <div class="mistake-heading">
