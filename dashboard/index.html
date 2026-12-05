@@ -1104,11 +1104,14 @@ html{scroll-behavior:smooth}
     render();
     const legacySave=el('saveTargetQuantScore');if(legacySave)legacySave.click();
     document.dispatchEvent(new CustomEvent('drillgre:targets-updated',{detail:{quant,verbal,date}}));
-    el('greTargetSaveStatus').textContent='Your targets have been saved.';
-    setTimeout(()=>dialog.close(),450);
+    el('greTargetSaveStatus').textContent='Saving your targets to your learner account…';
+    const {error}=await client.auth.updateUser({data:{gre_target_quant_score:quant,gre_target_verbal_score:verbal,gre_target_test_date:date}});
+    el('greTargetSaveStatus').textContent=error?'Saved on this device. Account sync was unavailable.':'Your targets have been saved to your learner account.';
+    if(!error)setTimeout(()=>dialog.close(),650);
   });
-  client.auth.getSession().then(({data})=>{userId=data?.session?.user?.id||'guest';render();});
-  document.addEventListener('DOMContentLoaded',()=>{if(!userId){client.auth.getSession().then(({data})=>{userId=data?.session?.user?.id||'guest';render();});}});
+  const hydrate=async()=>{const {data}=await client.auth.getSession();const user=data?.session?.user;userId=user?.id||'guest';if(user){const m=user.user_metadata||{},k=keys();if(m.gre_target_quant_score!=null)localStorage.setItem(k.quant,String(m.gre_target_quant_score));if(m.gre_target_verbal_score!=null)localStorage.setItem(k.verbal,String(m.gre_target_verbal_score));if(m.gre_target_test_date)localStorage.setItem(k.date,String(m.gre_target_test_date));}render();};
+  hydrate();
+  document.addEventListener('DOMContentLoaded',()=>{if(!userId)hydrate();});
 })();
 </script>
 
