@@ -206,11 +206,18 @@
   function renderNextAction(topics, difficultyRows) {
     const host = $("nextBestAction");
     if (!host) return;
+    const mirror = $("dashboardNextAction");
+    const syncMirror = () => { if (mirror) mirror.innerHTML = host.innerHTML; };
     const eligible = (topics || []).filter(t=>Number(t.answered)>=5).sort((a,b)=>Number(a.accuracy)-Number(b.accuracy));
     const weak = eligible[0], hardWeak = (difficultyRows || []).filter(x=>Number(x.answered)>=3).sort((a,b)=>Number(a.accuracy)-Number(b.accuracy))[0];
-    if (!weak) { host.innerHTML = '<div class="next-action"><strong>Build your baseline</strong><p>Complete a short Quant quiz or Question Bank set. Recommendations become more reliable after at least five answers in a topic.</p><a href="/quant/quiz/">Create a topic quiz →</a></div>'; return; }
+    if (!weak) {
+      host.innerHTML = '<div class="next-action"><strong>Build your baseline</strong><p>Complete a short Quant quiz or Question Bank set. Recommendations become more reliable after at least five answers in a topic.</p><a href="/quant/quiz/">Create a topic quiz →</a></div>';
+      syncMirror();
+      return;
+    }
     const difficultyText = hardWeak ? ' Your weakest difficulty band is Level ' + hardWeak.difficulty + ' (' + percent(hardWeak.accuracy) + ' accuracy).' : '';
     host.innerHTML = '<div class="next-action"><strong>Focus on ' + safe(label(weak.topic)) + '</strong><p>Current accuracy is ' + percent(weak.accuracy) + ' across ' + number(weak.answered) + ' answers.' + safe(difficultyText) + ' Review one lesson, then complete a focused practice set.</p><a href="/quant/quiz/">Practise this topic →</a></div>';
+    syncMirror();
   }
   function renderTrend(rows) {
     const host = $("weeklyTrend");
