@@ -1093,7 +1093,7 @@ html{scroll-behavior:smooth}
   const open=()=>{const v=read();el('editTargetQuant').value=v.quant;el('editTargetVerbal').value=v.verbal;el('editTargetDate').value=v.date;el('greTargetSaveStatus').textContent='';dialog.showModal();};
   document.querySelectorAll('[data-open-targets]').forEach(b=>b.addEventListener('click',open));
   document.querySelectorAll('[data-close-targets]').forEach(b=>b.addEventListener('click',()=>dialog.close()));
-  form.addEventListener('submit',e=>{
+  form.addEventListener('submit',async e=>{
     e.preventDefault();
     const quant=Number(el('editTargetQuant').value),verbal=Number(el('editTargetVerbal').value),date=el('editTargetDate').value;
     if(!Number.isInteger(quant)||quant<130||quant>170){el('editTargetQuant').setCustomValidity('Enter a score from 130 to 170.');el('editTargetQuant').reportValidity();return;}
