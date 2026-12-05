@@ -595,6 +595,116 @@ html{scroll-behavior:smooth}
     .reference-week-day.all-done span{color:#247448}
     @media(max-width:650px){.gre-target-edit{width:29px;height:29px;flex-basis:29px}.gauge-target-summary{gap:5px}.gauge-target-metric{padding:8px 5px}.gauge-target-metric strong{font-size:13px}.reference-week-days{gap:3px}}
 
+
+    /* Usability pass: calmer hierarchy, clear actions, accessible navigation */
+    .gre-side-label{padding-top:19px!important}
+    .gre-side-nav a{min-height:42px!important;font-size:12px!important}
+    .gre-side-nav a>span{font-size:15px!important}
+    .gre-resource-nav a{min-height:37px!important;font-size:11px!important}
+    .gre-dashboard-main .dash-shell{max-width:1600px!important;padding-top:22px!important}
+    .gre-dashboard-main .crumb{font-size:11px;margin-bottom:12px}
+    .gre-dashboard-overview{grid-template-columns:minmax(0,1.45fr) minmax(280px,.75fr)!important;gap:16px!important;margin:0 0 16px!important}
+    .gre-due-panel{padding:19px 21px!important;border-radius:14px!important}
+    .gre-due-panel h2{font-size:17px!important}
+    .dashboard-next-action{margin:12px 0 10px}
+    .dashboard-next-action .next-action{margin:0;padding:12px 14px;border-left-color:#4169ff}
+    .dashboard-next-action .next-action strong{font-size:13px}
+    .dashboard-next-action .next-action p{font-size:11px}
+    .dashboard-next-action .next-action a{display:inline-flex;align-items:center;margin-top:7px;padding:8px 11px;border-radius:7px;background:#4169ff;color:#fff!important;text-decoration:none}
+    .gre-due-panel>a.gre-due-secondary{font-size:11px!important}
+    .gre-quick-actions{margin:0 0 16px!important;padding:19px 21px!important;border-radius:14px!important}
+    .gre-quick-heading{margin-bottom:14px!important}
+    .gre-quick-heading h2{font-size:18px!important}
+    .gre-quick-heading p{margin:4px 0 0;font-size:11px;color:#687792}
+    .gre-quick-grid>a{min-height:78px!important;padding:13px!important}
+    .gre-quick-grid small{display:block!important}
+    .gre-quick-grid strong{font-size:12px!important}
+    .gre-quick-grid small{font-size:10px!important}
+    .gre-quick-grid b{font-size:16px}
+    .gre-dashboard-main .dash-hero{padding:14px 18px!important;margin:0 0 12px!important;background:transparent!important;border:0!important;box-shadow:none!important;border-bottom:1px solid #e5eaf2!important;border-radius:0!important}
+    .gre-dashboard-main .dash-hero h1{font-size:17px!important;margin:0!important;color:#203454!important}
+    .gre-dashboard-main .dash-hero .eyebrow{font-size:9px}
+    .gre-dashboard-main .dash-hero p{font-size:10px!important}
+    .gre-dashboard-main .dash-hero .dash-actions{display:none!important}
+    .gre-dashboard-main .dashboard-focus-grid{margin:0 0 16px!important}
+    .gre-dashboard-main .vocab-focus-card{margin-top:0!important}
+    .gre-dashboard-main .study-plan{margin:16px 0!important;padding:21px!important;border-radius:14px!important}
+    .gre-dashboard-main .study-plan-heading h2{font-size:20px!important}
+    .gre-dashboard-main .study-plan-heading p{max-width:720px}
+    .gre-dashboard-main .study-plan-rate{min-width:104px;background:#f2f5ff;border-color:#dfe7ff}
+    .gre-dashboard-main .study-plan-rate strong{color:#315efb}
+    .gre-dashboard-main .study-plan-targets{padding:13px;background:#f7f9fd;border:1px solid #e9edf5;border-radius:11px}
+    .gre-dashboard-main .study-plan-targets label,.gre-dashboard-main .study-plan-form label{font-size:11px;color:#586781}
+    .gre-dashboard-main .study-plan-targets input,.gre-dashboard-main .study-plan-form input,.gre-dashboard-main .study-plan-form select{min-height:40px;font-size:13px}
+    .gre-dashboard-main .study-plan-progress{margin:12px 0;background:#f6f8fc}
+    .gre-dashboard-main .study-plan-form{padding:14px;background:#f7f9fd;border:1px solid #e9edf5;border-radius:11px}
+    .gre-dashboard-main .study-plan-form .dash-button,.gre-dashboard-main .study-plan-targets .dash-button{min-height:40px}
+    .gre-dashboard-main .study-plan-week{gap:8px}
+    .gre-dashboard-main .study-plan-day{padding:11px;background:#fff}
+    .gre-dashboard-main .study-plan-day.today{background:#f4f7ff;border-color:#a9bcff}
+    .gre-dashboard-main .study-plan-day-head{font-size:11px}
+    .gre-dashboard-main .study-plan-item{font-size:11px}
+    .gre-dashboard-main .study-plan-item-actions button{font-size:10px;padding:6px 8px;min-height:30px}
+    .gre-dashboard-main .quant-insights,.gre-dashboard-main .peer-benchmark-panel,.gre-dashboard-main .mistake-notebook,.gre-dashboard-main .dash-panel{margin:16px 0!important;padding:20px!important;border-radius:14px!important}
+    .dashboard-details{margin-top:14px;border:1px solid #e5eaf2;border-radius:11px;background:#fbfcff;overflow:hidden}
+    .dashboard-details>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;cursor:pointer;list-style:none;color:#263b5e}
+    .dashboard-details>summary::-webkit-details-marker{display:none}
+    .dashboard-details>summary>span:first-child{display:grid;gap:3px}
+    .dashboard-details>summary strong{font-size:12px}
+    .dashboard-details>summary small{font-size:10px;color:#74829a}
+    .details-chevron{font-size:18px;color:#4169ff;transition:transform .2s}
+    .dashboard-details[open] .details-chevron{transform:rotate(180deg)}
+    .dashboard-details>#quantAnalytics{padding:0 14px 14px}
+    .dashboard-details.peer-details{margin:14px 0 0}
+    .dashboard-details.peer-details>#peerBenchmarkContent{padding:0 14px 14px}
+    .insights-heading h2{font-size:20px!important}
+    .insight-card{background:#fff}
+    .analytics-feature-card{box-shadow:none}
+    .dash-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+    .dash-stat{padding:15px!important}
+    .dash-stat strong{font-size:24px!important}
+    .dash-stat span{font-size:11px!important}
+    .gre-dashboard-main a:focus-visible,.gre-dashboard-main button:focus-visible,.gre-sidebar a:focus-visible{outline:3px solid #9db5ff!important;outline-offset:2px!important}
+    .gre-dashboard-main button:disabled{opacity:.55;cursor:wait}
+    .gre-dashboard-main .dash-button,.gre-dashboard-main .gre-quick-grid>a{transition:transform .16s,box-shadow .16s,border-color .16s}
+    .gre-dashboard-main .dash-button:hover{transform:translateY(-1px);box-shadow:0 5px 14px #315efb25}
+    .dash-status{padding:13px 15px;border-radius:10px;background:#eef3ff;color:#35528f;font-size:12px;margin:0 0 14px}
+    .dash-status.error{background:#fff1ef;color:#9a352b}
+    .dashboard-loading-dot{display:inline-block;width:7px;height:7px;margin-right:8px;border-radius:50%;background:#4169ff;vertical-align:middle;animation:dashboardPulse 1.1s infinite alternate}
+    @keyframes dashboardPulse{to{opacity:.25;transform:scale(.75)}}
+    .gre-dashboard-footer{padding-top:12px;border-top:1px solid #e5eaf2}
+    @media(max-width:1250px){
+      .gre-dashboard-overview{grid-template-columns:1fr!important}
+      .reference-dashboard-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+      .reference-dashboard-grid .gre-quick-actions{grid-column:1/-1}
+    }
+    @media(max-width:900px){
+      .gre-sidebar{width:220px!important}
+      .gre-dashboard-main{margin-left:220px!important}
+      .gre-dashboard-topbar{width:calc(100% - 220px)!important;margin-left:220px!important}
+      .gre-dashboard-main .dash-shell{width:100%!important;padding:18px 18px 42px!important}
+      .reference-dashboard-grid{grid-template-columns:1fr!important}
+      .reference-dashboard-grid .gre-quick-actions{grid-column:auto}
+      .gre-dashboard-main .study-plan-week{grid-template-columns:repeat(4,minmax(0,1fr))}
+    }
+    @media(max-width:650px){
+      .gre-sidebar{width:100%!important}
+      .gre-dashboard-main{margin-left:0!important}
+      .gre-dashboard-topbar{width:100%!important;margin-left:0!important}
+      .gre-dashboard-main .dash-shell{padding:14px 12px 30px!important}
+      .gre-dashboard-overview{gap:10px!important}
+      .gre-quick-grid{grid-template-columns:1fr 1fr!important}
+      .gre-quick-grid>a{min-height:72px!important}
+      .gre-quick-grid small{display:block!important}
+      .gre-dashboard-main .study-plan{padding:15px!important}
+      .gre-dashboard-main .study-plan-week{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .gre-dashboard-main .study-plan-progress{grid-template-columns:1fr}
+      .gre-dashboard-main .quant-insights,.gre-dashboard-main .peer-benchmark-panel,.gre-dashboard-main .mistake-notebook,.gre-dashboard-main .dash-panel{padding:15px!important}
+      .dash-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+      .gre-side-nav a{min-height:46px!important}
+    }
+    @media(prefers-reduced-motion:reduce){.dashboard-loading-dot{animation:none}.gre-dashboard-main *{scroll-behavior:auto!important;transition:none!important}}
+
   </style>
   <link rel="stylesheet" href="/assets/css/site-nav.css?v=20261204-main-menu">
   <script defer src="/assets/js/site-nav.js?v=20261204-main-menu"></script>
@@ -604,20 +714,31 @@ html{scroll-behavior:smooth}
 <aside class="gre-sidebar" aria-label="Learner navigation">
   
   <div class="gre-side-scroll">
-    <div class="gre-side-label">LEARNER DASHBOARD</div>
+    <div class="gre-side-label">YOUR WORKSPACE</div>
     <nav class="gre-side-nav" aria-label="Dashboard sections">
       <a href="#dashboardHome"><span>⌂</span> Overview</a>
-      <a href="/quant/question-bank/"><span>▤</span> Practice &amp; Questions</a>
-      <a href="/quant/"><span>▣</span> Lessons</a>
-      <a href="/quant/mock/"><span>▦</span> Mock Tests</a>
-      <a href="#mistakeNotebookTitle"><span>⚠</span> Mistake Notebook</a>
-      <a href="#dash-analytics"><span>▥</span> Analytics</a>
-      <a href="#myStudyPlan"><span>▣</span> Study Planner</a>
-      <a href="/vocab/"><span>Aa</span> Vocab Builder</a>
-      <a href="/community/"><span>▢</span> Discussion Forum</a>
+      <a href="#dashboardSnapshot"><span>◉</span> Learning snapshot</a>
+      <a href="#myStudyPlan"><span>▣</span> Study planner</a>
+      <a href="#dash-analytics"><span>▥</span> Performance analytics</a>
+      <a href="#peerBenchmarkPanel"><span>◎</span> Peer comparison</a>
+      <a href="#mistakeNotebookTitle"><span>⚠</span> Mistake notebook</a>
+      <a href="#learnerLessonsSection"><span>▤</span> Learning journey</a>
+      <a href="#wordArcherySection"><span>➶</span> Word Archery</a>
+      <a href="#quizHistorySection"><span>◷</span> Quiz history</a>
+      <a href="#mockHistorySection"><span>▦</span> Mock history</a>
+      <a href="#profileSection"><span>◌</span> Profile</a>
+    </nav>
+    <div class="gre-side-label gre-resources-label">PRACTICE TOOLS</div>
+    <nav class="gre-side-nav gre-resource-nav" aria-label="Practice tools">
+      <a href="/quant/question-bank/"><span>▤</span> Question Bank</a>
+      <a href="/quant/"><span>▣</span> Quant lessons</a>
+      <a href="/quant/mock/"><span>▦</span> Mock tests</a>
+      <a href="/quant/quiz/"><span>◷</span> Topic quizzes</a>
+      <a href="/vocab/"><span>Aa</span> Vocabulary</a>
+      <a href="/community/"><span>▢</span> Community</a>
     </nav>
   </div>
-  <div class="gre-side-bottom"><small>Focused GRE preparation</small></div>
+  <div class="gre-side-bottom"><small>Small steps. Stronger scores.</small></div>
 </aside>
 <header class="drillgre-site-header">
   <div class="drillgre-nav-shell">
@@ -684,11 +805,11 @@ html{scroll-behavior:smooth}
 <div class="gre-dashboard-main">
 <main class="dash-shell">
   <div class="crumb" id="dashboardHome"><a href="/">Home</a> / Learner dashboard</div>
-  <div id="dashboardStatus" class="dash-status">Loading your dashboard…</div>
+  <div id="dashboardStatus" class="dash-status" role="status" aria-live="polite"><span class="dashboard-loading-dot"></span> Preparing your learning dashboard…</div>
   <section id="dashboardContent" hidden>
-    <div class="gre-dashboard-overview"><section id="platformAnnouncements" class="mistake-notebook gre-announcements" hidden aria-live="polite"><div class="mistake-heading"><div><div class="eyebrow">DRILLGRE UPDATES</div><h2>Announcements</h2><p>Important platform notices and updates.</p></div><a href="#platformAnnouncements" class="gre-view-all">View all</a></div><div id="platformAnnouncementItems"></div></section><section class="gre-due-panel"><div class="gre-due-head"><div><div class="eyebrow">STAY ON TRACK</div><h2>What’s next</h2></div><span class="gre-due-icon">✓</span></div><p>Your next practice session is one step closer to your target score.</p><a href="#myStudyPlan">View your study plan <span aria-hidden="true">→</span></a><a href="/quant/mock/" class="gre-due-secondary">Take a mock test</a></section></div>
+    <div class="gre-dashboard-overview"><section id="platformAnnouncements" class="mistake-notebook gre-announcements" hidden aria-live="polite"><div class="mistake-heading"><div><div class="eyebrow">DRILLGRE UPDATES</div><h2>Announcements</h2><p>Important platform notices and updates.</p></div><a href="#platformAnnouncements" class="gre-view-all">View all</a></div><div id="platformAnnouncementItems"></div></section><section class="gre-due-panel"><div class="gre-due-head"><div><div class="eyebrow">YOUR NEXT BEST STEP</div><h2>Recommended for you</h2></div><span class="gre-due-icon">✓</span></div><div id="dashboardNextAction" class="dashboard-next-action"><p>Complete a short practice set to establish your baseline and unlock a personalised recommendation.</p><a href="/quant/question-bank/">Start practising <span aria-hidden="true">→</span></a></div><a href="#myStudyPlan" class="gre-due-secondary">Open your study plan</a></section></div>
     <section class="gre-quick-actions" aria-label="Quick actions">
-      <div class="gre-quick-heading"><div><span class="eyebrow">MAKE EVERY SESSION COUNT</span><h2>Quick actions</h2></div><span class="gre-quick-spark" aria-hidden="true">✦</span></div>
+      <div class="gre-quick-heading"><div><span class="eyebrow">PICK UP WHERE YOU LEFT OFF</span><h2>Start learning</h2><p>Jump straight into a focused study session.</p></div><span class="gre-quick-spark" aria-hidden="true">✦</span></div>
       <div class="gre-quick-grid">
         <a href="/quant/question-bank/"><span class="gre-quick-icon">◎</span><span><strong>Practice questions</strong><small>Build accuracy topic by topic</small></span><b aria-hidden="true">→</b></a>
         <a href="/quant/mock/"><span class="gre-quick-icon">▤</span><span><strong>Take a mock test</strong><small>Measure your current readiness</small></span><b aria-hidden="true">→</b></a>
@@ -700,7 +821,7 @@ html{scroll-behavior:smooth}
     <div class="dash-hero">
       <div>
         <div class="eyebrow">YOUR STUDY OVERVIEW</div>
-        <h1>Your GRE preparation</h1>
+        <h1>Your learning snapshot</h1>
         <p id="learnerEmail"></p>
       </div>
       <div class="dash-actions">
@@ -743,7 +864,7 @@ html{scroll-behavior:smooth}
     <section class="dash-panel quant-insights" id="dash-analytics" aria-labelledby="quantInsightsTitle">
       <div class="insights-heading"><div><div class="eyebrow">Your Quant performance</div><h2 id="quantInsightsTitle">Your progress, at a glance</h2><p class="account-muted">A combined view of your Question Bank, quizzes, Superquizzes and completed mocks.</p></div><span id="analyticsUpdated" class="analytics-note">Personal learning analytics</span></div>
       <div id="analyticsStatus" class="analytics-status" role="status">Loading your Quant insights…</div>
-      <div id="quantAnalytics" hidden>
+      <details class="dashboard-details" id="quantAnalyticsDetails"><summary><span><strong>Explore detailed analytics</strong><small>Topic mastery, study activity, speed, accuracy and mock trends</small></span><span class="details-chevron" aria-hidden="true">⌄</span></summary><div id="quantAnalytics" hidden>
         <div class="insight-kpis">
           <article class="insight-kpi"><span>Recorded answers</span><strong id="qaAnswered">0</strong><small>Across completed practice</small></article>
           <article class="insight-kpi"><span>Overall accuracy</span><strong id="qaAccuracy">—</strong><small>Correct recorded answers</small></article>
@@ -768,15 +889,15 @@ html{scroll-behavior:smooth}
 <section class="analytics-feature-card" id="dash-next"><h3>Next best action</h3><p>A practical recommendation based on your current performance.</p><div id="nextBestAction"><p class="account-muted">Your recommendation will appear when analytics load.</p></div></section>
 </div>
         <p class="analytics-footnote">Accuracy combines the latest saved Question Bank result for each question with submitted answers from completed quizzes, Superquizzes and mocks. Question Bank first-attempt accuracy is reported separately. Topic guidance is withheld until at least five answers are recorded. DrillGRE mock scores are practice estimates, not official ETS scores.</p>
-      </div>
+      </div></details>
     </section>
     
     <section id="peerBenchmarkPanel" class="peer-benchmark-panel" aria-labelledby="peerBenchmarkTitle">
       <div class="insights-heading"><div><div class="eyebrow">Anonymous peer comparison</div><h2 id="peerBenchmarkTitle">How you compare with other learners</h2><p class="account-muted">Compare your accuracy, speed, mock score and recorded study time with active DrillGRE learners.</p></div></div>
       <div class="peer-kpi-grid" id="peerCohortCard" hidden><article class="peer-kpi"><span>Active comparison group</span><strong id="peerActive">—</strong><small>Learners meeting the activity threshold</small></article></div>
       <div id="peerBenchmarkStatus" class="analytics-status" role="status">Loading anonymous peer benchmarks…</div>
-      <div id="peerBenchmarkContent" hidden><p class="account-muted">Your scored answers in the comparison data: <strong id="peerActivityCount">0</strong></p><div id="peerBenchmarkRows" class="peer-rows"></div></div>
-      <p class="analytics-footnote">The 50th percentile is the median. The 75th percentile is the value at or above 75% of the comparison group. Your percentile indicates the share of learners at or below your result. Speed is measured as timed mock questions per minute. Recorded study time includes only time stored by timed activities, not all time spent on the website. Individual learner records are not disclosed.</p>
+      <details class="dashboard-details peer-details"><summary><span><strong>View peer comparison details</strong><small>See how your performance compares with active learners</small></span><span class="details-chevron" aria-hidden="true">⌄</span></summary><div id="peerBenchmarkContent" hidden><p class="account-muted">Your scored answers in the comparison data: <strong id="peerActivityCount">0</strong></p><div id="peerBenchmarkRows" class="peer-rows"></div></div>
+      <p class="analytics-footnote">The 50th percentile is the median. The 75th percentile is the value at or above 75% of the comparison group. Your percentile indicates the share of learners at or below your result. Speed is measured as timed mock questions per minute. Recorded study time includes only time stored by timed activities, not all time spent on the website. Individual learner records are not disclosed.</p></details>
     </section>
     <section class="dash-panel study-plan" id="myStudyPlan">
   <div class="study-plan-heading"><div><div class="eyebrow">Plan your week</div><h2>My Study Plan</h2><p class="account-muted">Schedule lessons, quizzes, mock tests and vocabulary practice. Set daily question goals and track progress.</p></div><div class="study-plan-rate"><strong id="studyPlanCompletion">0%</strong><span>Weekly completion</span></div></div>
@@ -1075,6 +1196,9 @@ html{scroll-behavior:smooth}
   const analytics = document.getElementById('dash-analytics');
   const practice = document.querySelector('.gre-side-nav a[href="/quant/question-bank/"]');
   if (practice) practice.setAttribute('aria-label','Practice and questions');
+  const planner = document.getElementById('myStudyPlan');
+  const analyticsPanel = document.getElementById('dash-analytics');
+  if (planner && analyticsPanel) analyticsPanel.parentNode.insertBefore(planner, analyticsPanel);
   const activeLinks = [...document.querySelectorAll('.gre-side-nav a[href^="#"]')];
   if (activeLinks.length) activeLinks[0].classList.add('active');
 })();
