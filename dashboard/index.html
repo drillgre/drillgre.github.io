@@ -546,6 +546,51 @@ html{scroll-behavior:smooth}
       .gre-dashboard-main .dash-hero{padding:16px!important}
     }
 
+
+    /* Editable score goals and learner-linked weekly summary */
+    .gre-targets{align-items:center}
+    .gre-target-chip{font:inherit;text-align:left;border:1px solid transparent;cursor:pointer;transition:border-color .15s,background .15s}
+    .gre-target-chip:hover,.gre-target-chip:focus-visible{border-color:#b8c8ff;background:#eef3ff;outline:none}
+    .gre-target-chip strong{white-space:nowrap}
+    .gre-target-edit{display:grid;place-items:center;width:35px;height:35px;flex:0 0 35px;border:1px solid #e3e9f4;border-radius:50%;background:#fff;color:#315efb;font-size:16px;cursor:pointer}
+    .gre-target-edit:hover{background:#edf3ff;border-color:#b8c8ff}
+    .gre-target-dialog{width:min(480px,calc(100% - 28px));padding:0;border:1px solid #e3e9f4;border-radius:18px;box-shadow:0 24px 80px #10234a33;color:#172b4d}
+    .gre-target-dialog::backdrop{background:#101a35a6;backdrop-filter:blur(3px)}
+    .gre-target-dialog form{padding:23px}
+    .gre-target-dialog-head{display:flex;justify-content:space-between;gap:15px;align-items:flex-start}
+    .gre-target-dialog-head h2{font-size:22px;margin:5px 0;color:#172b4d}
+    .gre-target-dialog-head p{font-size:12px;color:#71809a;margin:0}
+    .gre-target-close{border:0;background:#f2f5fb;color:#66738c;width:32px;height:32px;border-radius:50%;font-size:21px;cursor:pointer}
+    .gre-target-fields{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin:22px 0 12px}
+    .gre-target-fields label{display:grid;gap:6px;font-size:11px;font-weight:800;color:#53627f}
+    .gre-target-fields input{width:100%;min-width:0;border:1px solid #dfe6f1;border-radius:9px;padding:11px 12px;font:inherit;font-size:14px;color:#172b4d;background:#fff}
+    .gre-target-fields input:focus{outline:2px solid #b8c8ff;border-color:#315efb}
+    .gre-target-date-field{grid-column:1/-1}
+    .gre-target-dialog-note{font-size:10px;line-height:1.5;color:#8290a5;background:#f7f9fd;border-radius:8px;padding:10px 12px}
+    .gre-target-dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:17px}
+    .gre-target-cancel,.gre-target-save{border-radius:8px;padding:10px 15px;font-size:12px;font-weight:800;cursor:pointer}
+    .gre-target-cancel{border:1px solid #dfe6f1;background:#fff;color:#53627f}
+    .gre-target-save{border:1px solid #315efb;background:#315efb;color:#fff}
+    .gre-target-save-status{font-size:11px;color:#247448;margin:8px 0 0;min-height:14px}
+    .gauge-target-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:13px 0 2px;text-align:left}
+    .gauge-target-metric{padding:9px 8px;background:#f5f7fc;border:1px solid #e8edf5;border-radius:9px;min-width:0}
+    .gauge-target-metric span{display:block;font-size:9px;color:#71809a;margin-bottom:4px}
+    .gauge-target-metric strong{display:block;font-size:15px;color:#172b4d;white-space:nowrap}
+    .gauge-target-progress{height:6px;background:#e7ecf5;border-radius:10px;overflow:hidden;margin:9px 0 4px}
+    .gauge-target-progress span{display:block;height:100%;width:0;background:#315efb;border-radius:10px;transition:width .3s}
+    .reference-week-card{padding:20px!important}
+    .reference-week-card .reference-week-count{font-size:13px}
+    .reference-week-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin:4px 0 0}
+    .reference-week-day{min-width:0;text-align:center;padding:8px 2px 7px;border:1px solid #e7ebf3;border-radius:8px;background:#fafbfe}
+    .reference-week-day.today{border-color:#9db5ff;background:#f0f4ff}
+    .reference-week-day strong{display:block;font-size:9px;color:#697891}
+    .reference-week-day span{display:block;font-size:12px;font-weight:850;color:#172b4d;margin-top:4px}
+    .reference-week-day small{display:block;font-size:8px;color:#7b879a;margin-top:3px}
+    .reference-week-day.has-tasks span{color:#315efb}
+    .reference-week-day.all-done{background:#eff8f2;border-color:#cde9d5}
+    .reference-week-day.all-done span{color:#247448}
+    @media(max-width:650px){.gre-target-edit{width:29px;height:29px;flex-basis:29px}.gauge-target-summary{gap:5px}.gauge-target-metric{padding:8px 5px}.gauge-target-metric strong{font-size:13px}.reference-week-days{gap:3px}}
+
   </style>
   <link rel="stylesheet" href="/assets/css/site-nav.css?v=20261204-main-menu">
   <script defer src="/assets/js/site-nav.js?v=20261204-main-menu"></script>
@@ -601,9 +646,10 @@ html{scroll-behavior:smooth}
 <header class="gre-dashboard-topbar">
   <div class="gre-welcome"><div class="gre-top-eyebrow">LEARNER DASHBOARD</div><h1>Welcome back, <span id="learnerName">Learner</span> <span aria-hidden="true">👋</span></h1><p>Your GRE preparation hub. Practice, learn, analyze, and improve.</p></div>
   <div class="gre-targets" aria-label="Your GRE targets">
-    <div class="gre-target-chip"><span>◎</span><small>Target (Quant)</small><strong>170</strong></div>
-    <div class="gre-target-chip"><span>◉</span><small>Target (Verbal)</small><strong>160</strong></div>
-    <div class="gre-target-chip"><span>▣</span><small>Target Test</small><strong>Mar 27, 2027</strong></div>
+    <button class="gre-target-chip" type="button" data-open-targets><span>◎</span><small>Target (Quant)</small><strong id="headerQuantTarget">170</strong></button>
+    <button class="gre-target-chip" type="button" data-open-targets><span>◉</span><small>Target (Verbal)</small><strong id="headerVerbalTarget">160</strong></button>
+    <button class="gre-target-chip gre-target-date" type="button" data-open-targets><span>▣</span><small>Target Test</small><strong id="headerTestDate">Mar 27, 2027</strong></button>
+    <button class="gre-target-edit" type="button" data-open-targets aria-label="Edit your GRE targets" title="Edit targets">✎</button>
   </div>
   <div class="gre-top-actions">
     <a href="/quant/mock/" class="gre-top-primary">Start a mock test <span aria-hidden="true">→</span></a>
@@ -618,6 +664,19 @@ html{scroll-behavior:smooth}
     </details>
   </div>
 </header>
+<dialog class="gre-target-dialog" id="greTargetDialog" aria-labelledby="greTargetDialogTitle">
+  <form id="greTargetForm" method="dialog">
+    <div class="gre-target-dialog-head"><div><span class="eyebrow">PERSONAL STUDY GOALS</span><h2 id="greTargetDialogTitle">Your GRE targets</h2><p>Update your goals whenever your preparation timeline changes.</p></div><button type="button" class="gre-target-close" data-close-targets aria-label="Close">×</button></div>
+    <div class="gre-target-fields">
+      <label>Quant target score<input id="editTargetQuant" type="number" min="130" max="170" step="1" required></label>
+      <label>Verbal target score<input id="editTargetVerbal" type="number" min="130" max="170" step="1" required></label>
+      <label class="gre-target-date-field">Target test date<input id="editTargetDate" type="date" required></label>
+    </div>
+    <p class="gre-target-dialog-note">Your targets are saved to this learner account on this device and used to calculate your progress.</p>
+    <div class="gre-target-dialog-actions"><button type="button" data-close-targets class="gre-target-cancel">Cancel</button><button type="submit" class="gre-target-save">Save targets</button></div>
+    <p id="greTargetSaveStatus" class="gre-target-save-status" role="status"></p>
+  </form>
+</dialog>
 <div class="gre-dashboard-main">
 <main class="dash-shell">
   <div class="crumb" id="dashboardHome"><a href="/">Home</a> / Learner dashboard</div>
@@ -973,10 +1032,11 @@ html{scroll-behavior:smooth}
   const week = document.createElement('section');
   week.className = 'reference-week-card';
   week.setAttribute('aria-label', "This week's plan");
-  week.innerHTML = '<div class="reference-week-head"><h2>THIS WEEK’S PLAN</h2><a href="#myStudyPlan">View plan →</a></div><div class="reference-week-count" id="referenceWeekCount">Your weekly study plan</div><div class="reference-week-bar"><span id="referenceWeekBar"></span></div><div class="reference-week-meta"><span id="referenceWeekMeta">Track your scheduled activities</span><strong id="referenceWeekPercent">0%</strong></div><div class="reference-week-note">Keep your momentum going. Complete planned lessons, practice questions, and mock tests to move closer to your target score.</div>';
+  week.innerHTML = '<div class="reference-week-head"><h2>THIS WEEK’S PLAN</h2><a href="#myStudyPlan">View plan →</a></div><div class="reference-week-count" id="referenceWeekCount">0 of 0 activities completed</div><div class="reference-week-bar"><span id="referenceWeekBar"></span></div><div class="reference-week-meta"><span id="referenceWeekMeta">Your weekly activity</span><strong id="referenceWeekPercent">0%</strong></div><div class="reference-week-days" id="referenceWeekDays" aria-label="Daily weekly plan"></div><div class="reference-week-note" id="referenceWeekNote">Your scheduled lessons, quizzes, mock tests, and vocabulary sessions will appear here.</div>';
   quickActions.parentNode.insertBefore(grid, quickActions);
   grid.append(scoreCard, week, quickActions);
   const weekPercent = document.getElementById('studyPlanCompletion');
+  const weekSource = document.getElementById('studyPlanWeek');
   const syncWeek = () => {
     const raw = Number.parseInt(weekPercent?.textContent || '0', 10);
     const pct = Number.isFinite(raw) ? Math.max(0, Math.min(100, raw)) : 0;
@@ -984,19 +1044,71 @@ html{scroll-behavior:smooth}
     const bar = document.getElementById('referenceWeekBar');
     const count = document.getElementById('referenceWeekCount');
     const meta = document.getElementById('referenceWeekMeta');
-    if (label) label.textContent = pct + '%';
-    if (bar) bar.style.width = pct + '%';
-    if (count) count.textContent = pct ? 'Weekly plan progress' : 'Your weekly plan is ready';
-    if (meta) meta.textContent = pct ? 'Weekly completion' : 'Start with your first task';
+    const days = document.getElementById('referenceWeekDays');
+    const note = document.getElementById('referenceWeekNote');
+    const dayCards = [...(weekSource?.querySelectorAll('.study-plan-day') || [])];
+    let total=0,done=0;
+    if(days) days.innerHTML=dayCards.map(card=>{
+      const items=[...card.querySelectorAll('.study-plan-item')];
+      const completed=items.filter(item=>item.classList.contains('done')).length;
+      total+=items.length;done+=completed;
+      const head=card.querySelector('.study-plan-day-head');
+      const day=(head?.childNodes?.[0]?.textContent||'').trim().slice(0,3)||'Day';
+      const date=head?.querySelector('span')?.textContent||'';
+      const allDone=items.length>0&&completed===items.length;
+      return '<div class="reference-week-day '+(card.classList.contains('today')?'today ':'')+(items.length?'has-tasks ':'')+(allDone?'all-done':'')+'"><strong>'+day+'</strong><span>'+items.length+'</span><small>'+(allDone?'Done':items.length?completed+'/'+items.length:'Rest')+'</small></div>';
+    }).join('');
+    if(label) label.textContent=pct+'%';
+    if(bar) bar.style.width=pct+'%';
+    if(count) count.textContent=done+' of '+total+' activities completed';
+    if(meta) meta.textContent=total?Math.max(0,total-done)+' activities remaining':'No activities scheduled yet';
+    if(note) note.textContent=total?(done===total?'Excellent work. You have completed every activity scheduled for this week.':'Your weekly plan is updated from your saved study activities. Mark tasks complete in My Study Plan to update this summary.'):'Add lessons, practice sessions, or mock tests to your weekly plan below.';
   };
   syncWeek();
   if (weekPercent) new MutationObserver(syncWeek).observe(weekPercent,{childList:true,characterData:true,subtree:true});
+  if (weekSource) new MutationObserver(syncWeek).observe(weekSource,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
   const plan = document.getElementById('myStudyPlan');
   const analytics = document.getElementById('dash-analytics');
   const practice = document.querySelector('.gre-side-nav a[href="/quant/question-bank/"]');
   if (practice) practice.setAttribute('aria-label','Practice and questions');
   const activeLinks = [...document.querySelectorAll('.gre-side-nav a[href^="#"]')];
   if (activeLinks.length) activeLinks[0].classList.add('active');
+})();
+</script>
+
+
+<script>
+(() => {
+  const dialog=document.getElementById('greTargetDialog');
+  const form=document.getElementById('greTargetForm');
+  if(!dialog||!form||!window.supabase)return;
+  const client=window.supabase.createClient('https://aayzpcfryixauwsytphd.supabase.co','sb_publishable_hdrTlMQ0yEIzHYzJMOBDIQ_u0rWfRNz');
+  let userId=null;
+  const el=id=>document.getElementById(id);
+  const keys=()=>({quant:'drillgre_target_quant_score_'+userId,verbal:'drillgre_target_verbal_score_'+userId,date:'drillgre_target_test_date_'+userId});
+  const defaults={quant:170,verbal:160,date:'2027-03-27'};
+  const read=()=>{const k=keys();return {quant:Number(localStorage.getItem(k.quant)||defaults.quant),verbal:Number(localStorage.getItem(k.verbal)||defaults.verbal),date:localStorage.getItem(k.date)||defaults.date};};
+  const prettyDate=value=>{if(!value)return 'Set test date';const d=new Date(value+'T12:00:00');return Number.isNaN(d.getTime())?value:d.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});};
+  const render=()=>{const v=read();el('headerQuantTarget').textContent=v.quant;el('headerVerbalTarget').textContent=v.verbal;el('headerTestDate').textContent=prettyDate(v.date);const legacy=el('targetQuantScore');if(legacy)legacy.value=v.quant;};
+  const open=()=>{const v=read();el('editTargetQuant').value=v.quant;el('editTargetVerbal').value=v.verbal;el('editTargetDate').value=v.date;el('greTargetSaveStatus').textContent='';dialog.showModal();};
+  document.querySelectorAll('[data-open-targets]').forEach(b=>b.addEventListener('click',open));
+  document.querySelectorAll('[data-close-targets]').forEach(b=>b.addEventListener('click',()=>dialog.close()));
+  form.addEventListener('submit',e=>{
+    e.preventDefault();
+    const quant=Number(el('editTargetQuant').value),verbal=Number(el('editTargetVerbal').value),date=el('editTargetDate').value;
+    if(!Number.isInteger(quant)||quant<130||quant>170){el('editTargetQuant').setCustomValidity('Enter a score from 130 to 170.');el('editTargetQuant').reportValidity();return;}
+    if(!Number.isInteger(verbal)||verbal<130||verbal>170){el('editTargetVerbal').setCustomValidity('Enter a score from 130 to 170.');el('editTargetVerbal').reportValidity();return;}
+    if(!date){el('editTargetDate').reportValidity();return;}
+    el('editTargetQuant').setCustomValidity('');el('editTargetVerbal').setCustomValidity('');
+    const k=keys();localStorage.setItem(k.quant,String(quant));localStorage.setItem(k.verbal,String(verbal));localStorage.setItem(k.date,date);
+    render();
+    const legacySave=el('saveTargetQuantScore');if(legacySave)legacySave.click();
+    document.dispatchEvent(new CustomEvent('drillgre:targets-updated',{detail:{quant,verbal,date}}));
+    el('greTargetSaveStatus').textContent='Your targets have been saved.';
+    setTimeout(()=>dialog.close(),450);
+  });
+  client.auth.getSession().then(({data})=>{userId=data?.session?.user?.id||'guest';render();});
+  document.addEventListener('DOMContentLoaded',()=>{if(!userId){client.auth.getSession().then(({data})=>{userId=data?.session?.user?.id||'guest';render();});}});
 })();
 </script>
 
