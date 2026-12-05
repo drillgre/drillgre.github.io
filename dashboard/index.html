@@ -14,14 +14,14 @@
   <script defer src="/assets/js/learner-dashboard.js?v=20261203-announcements"></script>
   <script defer src="/assets/js/learner-peer-benchmarks.js?v=20261128-peer1"></script>
   <script defer src="/assets/js/learner-lessons.js?v=20261128-lesson1"></script>
-  <script defer src="/assets/js/learner-quant-analytics.js?v=20261128-performance-reasons"></script>
+  <script defer src="/assets/js/learner-quant-analytics.js?v=20261205-dashboard-usability"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
   <script defer src="/assets/js/math-renderer.js?v=20261127-math"></script>
   <script defer src="/assets/js/learner-mistake-notebook.js?v=20261128-math-fix-3"></script>
   <script defer src="/assets/js/learner-vocabulary-progress.js?v=20261126-1"></script>
-  <script defer src="/assets/js/learner-study-plan.js?v=20261126-1"></script>
+  <script defer src="/assets/js/learner-study-plan.js?v=20261205-study-planner"></script>
   <style>
 .dashboard-jump-nav{display:none!important}
 .dashboard-jump-nav strong{display:none!important}
@@ -754,7 +754,6 @@ html{scroll-behavior:smooth}
       <a href="#mistakeNotebookTitle"><span>⚠</span> Mistake notebook</a>
       <a href="#learnerLessonsSection"><span>▤</span> Learning journey</a>
       <a href="#wordArcherySection"><span>➶</span> Word Archery</a>
-      <a href="#quizHistorySection"><span>◷</span> Quiz history</a>
       <a href="#profileSection"><span>◌</span> Profile</a>
       <a href="#quizHistorySection"><span>◷</span> Quiz history</a>
       <a href="#mockHistorySection"><span>▦</span> Mock history</a>
@@ -828,7 +827,7 @@ html{scroll-behavior:smooth}
       <label>Verbal target score<input id="editTargetVerbal" type="number" min="130" max="170" step="1" required></label>
       <label class="gre-target-date-field">Target test date<input id="editTargetDate" type="date" required></label>
     </div>
-    <p class="gre-target-dialog-note">Your targets are saved to this learner account on this device and used to calculate your progress.</p>
+    <p class="gre-target-dialog-note">Your targets are saved to your DrillGRE account and used to calculate your progress.</p>
     <div class="gre-target-dialog-actions"><button type="button" data-close-targets class="gre-target-cancel">Cancel</button><button type="submit" class="gre-target-save">Save targets</button></div>
     <p id="greTargetSaveStatus" class="gre-target-save-status" role="status"></p>
   </form>
@@ -915,7 +914,7 @@ html{scroll-behavior:smooth}
 <div class="analytics-feature-grid">
 <section class="analytics-feature-card" id="dash-difficulty"><h3>Accuracy by difficulty</h3><p>See whether missed marks are concentrated in easier or harder questions.</p><div id="difficultyAccuracy"><p class="account-muted">Waiting for recorded difficulty data…</p></div></section>
 <section class="analytics-feature-card" id="dash-mastery"><h3>Topic mastery map</h3><p>A compact view of topic-level accuracy and practice volume.</p><div id="topicMasteryMap" class="mastery-grid"></div></section>
-<section class="analytics-feature-card" id="dash-target"><h3>Target score tracker</h3><p>Set a GRE Quant target and monitor the gap from your latest completed mock.</p><div class="target-score-form"><label for="targetQuantScore">Target Quant score<input id="targetQuantScore" type="number" min="130" max="170" step="1" value="165"></label><button id="saveTargetQuantScore" type="button">Save target</button></div><div id="targetScoreProgress"></div></section>
+
 <section class="analytics-feature-card" id="dash-speed"><h3>Speed and accuracy analysis</h3><p>Uses per-question timing saved in completed adaptive mocks. Untimed practice is excluded.</p><div id="speedAccuracy"><p class="account-muted">Waiting for timed mock data…</p></div></section>
 <section class="analytics-feature-card" id="dash-next"><h3>Next best action</h3><p>A practical recommendation based on your current performance.</p><div id="nextBestAction"><p class="account-muted">Your recommendation will appear when analytics load.</p></div></section>
 </div>
