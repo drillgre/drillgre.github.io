@@ -848,7 +848,7 @@ html{scroll-behavior:smooth}
   const accountNameEl=document.getElementById("greAccountName"), accountEmailEl=document.getElementById("greAccountEmail");
   const menu=document.getElementById("greAccountMenu");
   if(!nameEl||!avatarEl||!menu)return;
-  const initials=value=>{const parts=String(value||"").trim().split(/\\s+/).filter(Boolean);return !parts.length?"DG":parts.length===1?parts[0].slice(0,2).toUpperCase():(parts[0][0]+parts[parts.length-1][0]).toUpperCase();};
+  const initials=value=>{const parts=String(value||"").trim().split(/\s+/).filter(Boolean);return !parts.length?"DG":parts.length===1?parts[0].slice(0,2).toUpperCase():(parts[0][0]+parts[parts.length-1][0]).toUpperCase();};
   const syncIdentity=()=>{const name=nameEl.textContent.trim()||"Learner";avatarEl.textContent=initials(name);accountNameEl.textContent=name;const email=document.getElementById("learnerEmail")?.textContent.trim();accountEmailEl.textContent=email||"Your DrillGRE account";};
   syncIdentity();
   new MutationObserver(syncIdentity).observe(nameEl,{childList:true,characterData:true,subtree:true});
