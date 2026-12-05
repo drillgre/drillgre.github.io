@@ -673,6 +673,10 @@ html{scroll-behavior:smooth}
     .gre-dashboard-main .dash-button:hover{transform:translateY(-1px);box-shadow:0 5px 14px #315efb25}
     .dash-status{padding:13px 15px;border-radius:10px;background:#eef3ff;color:#35528f;font-size:12px;margin:0 0 14px}
     .dash-status.error{background:#fff1ef;color:#9a352b}
+    .dashboard-status-retry{margin-left:12px;padding:6px 10px;border:1px solid #bdcfff;border-radius:7px;background:#fff;color:#3154c5;font-size:10px;font-weight:800;cursor:pointer}
+    .dash-status.error .dashboard-status-retry{border-color:#e7b5ae;color:#9a352b}
+    .dashboard-status-retry:hover{background:#f5f7ff}
+
     .dashboard-loading-dot{display:inline-block;width:7px;height:7px;margin-right:8px;border-radius:50%;background:#4169ff;vertical-align:middle;animation:dashboardPulse 1.1s infinite alternate}
     @keyframes dashboardPulse{to{opacity:.25;transform:scale(.75)}}
     .gre-dashboard-footer{padding-top:12px;border-top:1px solid #e5eaf2}
@@ -840,7 +844,7 @@ html{scroll-behavior:smooth}
   <div class="crumb" id="dashboardHome"><a href="/">Home</a> / Learner dashboard</div>
   <div id="dashboardStatus" class="dash-status" role="status" aria-live="polite"><span class="dashboard-loading-dot"></span> Preparing your learning dashboard…</div>
   <section id="dashboardContent" hidden>
-    <div class="gre-dashboard-overview"><section id="platformAnnouncements" class="mistake-notebook gre-announcements" hidden aria-live="polite"><div class="mistake-heading"><div><div class="eyebrow">DRILLGRE UPDATES</div><h2>Announcements</h2><p>Important platform notices and updates.</p></div><a href="#platformAnnouncements" class="gre-view-all">View all</a></div><div id="platformAnnouncementItems"></div></section><section class="gre-due-panel"><div class="gre-due-head"><div><div class="eyebrow">YOUR NEXT BEST STEP</div><h2>Recommended for you</h2></div><span class="gre-due-icon">✓</span></div><div id="dashboardNextAction" class="dashboard-next-action"><p>Complete a short practice set to establish your baseline and unlock a personalised recommendation.</p><a href="/quant/question-bank/">Start practising <span aria-hidden="true">→</span></a></div><a href="#myStudyPlan" class="gre-due-secondary">Open your study plan</a></section></div>
+    <div class="gre-dashboard-overview"><section id="platformAnnouncements" class="mistake-notebook gre-announcements" hidden aria-live="polite"><div class="mistake-heading"><div><div class="eyebrow">DRILLGRE UPDATES</div><h2>Announcements</h2><p>Important platform notices and updates.</p></div><a href="#platformAnnouncements" class="gre-view-all">View all</a></div><div id="platformAnnouncementItems"></div></section><section class="gre-due-panel"><div class="gre-due-head"><div><div class="eyebrow">YOUR NEXT BEST STEP</div><h2>Recommended for you</h2></div><span class="gre-due-icon">✓</span></div><div id="dashboardNextAction" class="dashboard-next-action" aria-live="polite"><p>Complete a short practice set to establish your baseline and unlock a personalised recommendation.</p><a href="/quant/question-bank/">Start practising <span aria-hidden="true">→</span></a></div><a href="#myStudyPlan" class="gre-due-secondary">Open your study plan</a></section></div>
     <section class="gre-quick-actions" aria-label="Quick actions">
       <div class="gre-quick-heading"><div><span class="eyebrow">PICK UP WHERE YOU LEFT OFF</span><h2>Start learning</h2><p>Jump straight into a focused study session.</p></div><span class="gre-quick-spark" aria-hidden="true">✦</span></div>
       <div class="gre-quick-grid">
@@ -1256,7 +1260,7 @@ html{scroll-behavior:smooth}
   const client=window.supabase.createClient('https://aayzpcfryixauwsytphd.supabase.co','sb_publishable_hdrTlMQ0yEIzHYzJMOBDIQ_u0rWfRNz');
   let userId=null;
   const el=id=>document.getElementById(id);
-  const keys=()=>({quant:'drillgre_target_quant_score_'+userId,verbal:'drillgre_target_verbal_score_'+userId,date:'drillgre_target_test_date_'+userId});
+  const keys=()=>({quant:'drillgre_target_quant_score_'+userId,verbal:'drillgre_target_verbal_score_'+userId,date:'drillgre_target_test_date_'+userId,updated:'drillgre_targets_updated_at_'+userId});
   const defaults={quant:170,verbal:160,date:'2027-03-27'};
   const read=()=>{const k=keys();return {quant:Number(localStorage.getItem(k.quant)||defaults.quant),verbal:Number(localStorage.getItem(k.verbal)||defaults.verbal),date:localStorage.getItem(k.date)||defaults.date};};
   const prettyDate=value=>{if(!value)return 'Set test date';const d=new Date(value+'T12:00:00');return Number.isNaN(d.getTime())?value:d.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});};
@@ -1271,7 +1275,7 @@ html{scroll-behavior:smooth}
     if(!Number.isInteger(verbal)||verbal<130||verbal>170){el('editTargetVerbal').setCustomValidity('Enter a score from 130 to 170.');el('editTargetVerbal').reportValidity();return;}
     if(!date){el('editTargetDate').reportValidity();return;}
     el('editTargetQuant').setCustomValidity('');el('editTargetVerbal').setCustomValidity('');
-    const k=keys();localStorage.setItem(k.quant,String(quant));localStorage.setItem(k.verbal,String(verbal));localStorage.setItem(k.date,date);
+    const k=keys(),savedAt=new Date().toISOString();localStorage.setItem(k.quant,String(quant));localStorage.setItem(k.verbal,String(verbal));localStorage.setItem(k.date,date);localStorage.setItem(k.updated,savedAt);
     render();
     const legacySave=el('saveTargetQuantScore');if(legacySave)legacySave.click();
     document.dispatchEvent(new CustomEvent('drillgre:targets-updated',{detail:{quant,verbal,date}}));
@@ -1288,11 +1292,11 @@ html{scroll-behavior:smooth}
       if(el('gaugeTargetBar'))el('gaugeTargetBar').style.width='0%';
     }
     el('greTargetSaveStatus').textContent='Saving your targets to your learner account…';
-    const {error}=await client.auth.updateUser({data:{gre_target_quant_score:quant,gre_target_verbal_score:verbal,gre_target_test_date:date}});
+    const {error}=await client.auth.updateUser({data:{gre_target_quant_score:quant,gre_target_verbal_score:verbal,gre_target_test_date:date,gre_targets_updated_at:savedAt}});
     el('greTargetSaveStatus').textContent=error?'Saved on this device. Account sync was unavailable.':'Your targets have been saved to your learner account.';
     if(!error)setTimeout(()=>dialog.close(),650);
   });
-  const hydrate=async()=>{const {data}=await client.auth.getSession();const user=data?.session?.user;userId=user?.id||'guest';if(user){const m=user.user_metadata||{},k=keys();if(m.gre_target_quant_score!=null)localStorage.setItem(k.quant,String(m.gre_target_quant_score));if(m.gre_target_verbal_score!=null)localStorage.setItem(k.verbal,String(m.gre_target_verbal_score));if(m.gre_target_test_date)localStorage.setItem(k.date,String(m.gre_target_test_date));}render();};
+  const hydrate=async()=>{const {data}=await client.auth.getSession();const user=data?.session?.user;userId=user?.id||'guest';if(user){const m=user.user_metadata||{},k=keys(),localUpdated=localStorage.getItem(k.updated),remoteUpdated=m.gre_targets_updated_at||'';const remoteWins=!localUpdated||(remoteUpdated&&Date.parse(remoteUpdated)>=Date.parse(localUpdated));if(remoteWins){if(m.gre_target_quant_score!=null)localStorage.setItem(k.quant,String(m.gre_target_quant_score));if(m.gre_target_verbal_score!=null)localStorage.setItem(k.verbal,String(m.gre_target_verbal_score));if(m.gre_target_test_date)localStorage.setItem(k.date,String(m.gre_target_test_date));if(remoteUpdated)localStorage.setItem(k.updated,remoteUpdated);}}render();};
   hydrate();
   document.addEventListener('DOMContentLoaded',()=>{if(!userId)hydrate();});
 })();
