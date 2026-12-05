@@ -360,6 +360,10 @@ html{scroll-behavior:smooth}
     .gre-dashboard-main .dash-panel,.gre-dashboard-main .focus-card,.gre-dashboard-main .quant-insights,.gre-dashboard-main .mistake-notebook,.gre-dashboard-main .peer-benchmark-panel{border-radius:10px}
     .gre-dashboard-main .eyebrow{color:var(--gre-primary)}
     .gre-dashboard-main .focus-link,.gre-dashboard-main .dash-panel a,.gre-dashboard-main .mistake-details summary{color:var(--gre-primary)}
+    /* Preserve readable white labels on filled action links inside dashboard panels. */
+    .gre-dashboard-main .dash-panel a.dash-button,
+    .gre-dashboard-main .dash-panel a.dash-button:hover,
+    .gre-dashboard-main .dash-panel a.dash-button:focus-visible{color:#fff!important;text-decoration:none}
     .gre-dashboard-main .progress-track span,.gre-dashboard-main .target-progress span,.gre-dashboard-main .topic-meter span,.gre-dashboard-main .trend-meter span{background:var(--gre-primary)}
     .gre-dashboard-main .mistake-save,.gre-dashboard-main .mistake-filter.active{background:var(--gre-primary);border-color:var(--gre-primary);color:#fff}
     .gre-dashboard-main .mistake-meter span{background:var(--gre-primary)}
