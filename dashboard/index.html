@@ -405,6 +405,39 @@ html{scroll-behavior:smooth}
       .gre-sidebar .gre-side-nav a.active>span{color:#3154df}
     }
 
+  
+    /* 2026 learner dashboard refinement */
+    .gre-side-brand{display:none!important}
+    .gre-side-scroll{padding-top:10px}
+    .gre-dashboard-topbar{align-items:center}
+    .gre-top-actions{display:flex;align-items:center;gap:14px}
+    .gre-account-menu{position:relative}
+    .gre-account-menu>summary{list-style:none;cursor:pointer}
+    .gre-account-menu>summary::-webkit-details-marker{display:none}
+    .gre-avatar{width:48px;height:48px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;gap:4px;background:#315efb;color:#fff;border:3px solid #eef2ff;box-shadow:0 0 0 1px #dbe4fb;font-size:15px;font-weight:850;letter-spacing:.2px}
+    .gre-avatar-caret{font-size:15px;line-height:1;opacity:.9}
+    .gre-account-dropdown{position:absolute;right:0;top:calc(100% + 12px);width:232px;padding:9px;background:#fff;border:1px solid #e5eaf3;border-radius:13px;box-shadow:0 18px 45px rgba(16,26,53,.16);z-index:120;display:grid;gap:3px}
+    .gre-account-identity{padding:10px 11px 12px;border-bottom:1px solid #edf0f5;margin-bottom:4px;display:grid;gap:3px}
+    .gre-account-identity strong{font-size:13px;color:#172b4d}.gre-account-identity small{font-size:10px;color:#78869c;overflow-wrap:anywhere}
+    .gre-account-dropdown a,.gre-account-dropdown button{display:flex;align-items:center;gap:10px;width:100%;padding:10px 11px;border:0;border-radius:8px;background:transparent;color:#263550;text-decoration:none;text-align:left;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+    .gre-account-dropdown a:hover,.gre-account-dropdown button:hover{background:#f1f4ff;color:#3154df}
+    .gre-account-dropdown button:disabled{opacity:.6;cursor:wait}
+    .gre-account-dropdown button span,.gre-account-dropdown a span{width:17px;color:#64748b;font-size:15px}
+    .gre-account-divider{height:1px;background:#edf0f5;margin:2px 4px}
+    .gre-quick-actions{margin:14px 0 18px;padding:18px 20px;background:linear-gradient(120deg,#f0f5ff,#e5edff);border:1px solid #d8e3ff;border-radius:16px}
+    .gre-quick-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+    .gre-quick-heading h2{font-size:17px;margin:4px 0 0;color:#172b4d}
+    .gre-quick-spark{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:#fff;color:#315efb;font-size:20px}
+    .gre-quick-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+    .gre-quick-grid>a{display:flex;align-items:center;gap:10px;min-width:0;padding:13px 12px;background:#fff;border:1px solid #dce5f8;border-radius:11px;text-decoration:none;box-shadow:0 3px 10px rgba(30,57,110,.035);transition:transform .16s,border-color .16s,box-shadow .16s}
+    .gre-quick-grid>a:hover{transform:translateY(-2px);border-color:#aebfff;box-shadow:0 8px 18px rgba(30,57,110,.08)}
+    .gre-quick-icon{display:grid;place-items:center;flex:0 0 34px;height:34px;border-radius:10px;background:#eef3ff;color:#315efb;font-size:19px;font-weight:800}
+    .gre-quick-grid>a>span:nth-child(2){display:grid;gap:3px;min-width:0}
+    .gre-quick-grid strong{font-size:11px;color:#172b4d}.gre-quick-grid small{font-size:9px;line-height:1.35;color:#7a879b}
+    .gre-quick-grid b{margin-left:auto;color:#315efb;font-size:14px}
+    @media(max-width:900px){.gre-dashboard-topbar{gap:12px}.gre-top-actions{gap:9px}.gre-quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:560px){.gre-dashboard-topbar{align-items:flex-start}.gre-top-actions{gap:7px}.gre-top-primary{font-size:10px!important;padding:9px 10px!important}.gre-avatar{width:42px;height:42px;font-size:13px}.gre-account-dropdown{right:0;width:210px}.gre-quick-actions{padding:15px}.gre-quick-grid{grid-template-columns:1fr 1fr;gap:8px}.gre-quick-grid>a{padding:10px 8px;gap:7px}.gre-quick-grid small{display:none}.gre-quick-icon{flex-basis:30px;height:30px}}
+
   </style>
   <link rel="stylesheet" href="/assets/css/site-nav.css?v=20261204-main-menu">
   <script defer src="/assets/js/site-nav.js?v=20261204-main-menu"></script>
@@ -412,7 +445,7 @@ html{scroll-behavior:smooth}
 </head>
 <body>
 <aside class="gre-sidebar" aria-label="Learner navigation">
-  <a class="gre-side-brand" href="/dashboard/" aria-label="DrillGRE home"><img class="gre-logo-full" src="/assets/images/drillgre-logo.svg?v=20261127-brand-refine" alt="DrillGRE" width="560" height="132"><img class="gre-logo-icon" src="/assets/images/drillgre-icon.svg?v=20261127-brand-refine" alt="" width="64" height="64"></a>
+  
   <div class="gre-side-scroll">
     <div class="gre-side-label">DASHBOARD SECTIONS</div>
     <nav class="gre-side-nav" aria-label="Dashboard sections">
@@ -472,7 +505,18 @@ html{scroll-behavior:smooth}
 </header>
 <header class="gre-dashboard-topbar">
   <div><div class="gre-top-eyebrow">LEARNER WORKSPACE</div><h1>Welcome, <span id="learnerName">Learner</span></h1></div>
-  <div class="gre-top-actions"><a href="/quant/mock/" class="gre-top-primary">Start a mock test <span aria-hidden="true">→</span></a><a class="gre-avatar" href="/account/" aria-label="Account settings">DG</a></div>
+  <div class="gre-top-actions">
+    <a href="/quant/mock/" class="gre-top-primary">Start a mock test <span aria-hidden="true">→</span></a>
+    <details class="gre-account-menu" id="greAccountMenu">
+      <summary class="gre-avatar" id="greAccountTrigger" aria-label="Open account menu" aria-haspopup="menu" title="Account menu"><span id="greAvatarInitials">DG</span><span class="gre-avatar-caret" aria-hidden="true">⌄</span></summary>
+      <div class="gre-account-dropdown" role="menu" aria-labelledby="greAccountTrigger">
+        <div class="gre-account-identity"><strong id="greAccountName">Learner</strong><small id="greAccountEmail">Your DrillGRE account</small></div>
+        <a href="/account/" role="menuitem"><span aria-hidden="true">⚙</span> Accounts</a>
+        <div class="gre-account-divider"></div>
+        <button id="signOut" type="button" role="menuitem"><span aria-hidden="true">↪</span> Sign out</button>
+      </div>
+    </details>
+  </div>
 </header>
 <div class="gre-dashboard-main">
 <main class="dash-shell">
@@ -480,6 +524,15 @@ html{scroll-behavior:smooth}
   <div id="dashboardStatus" class="dash-status">Loading your dashboard…</div>
   <section id="dashboardContent" hidden>
     <div class="gre-dashboard-overview"><section id="platformAnnouncements" class="mistake-notebook gre-announcements" hidden aria-live="polite"><div class="mistake-heading"><div><div class="eyebrow">DRILLGRE UPDATES</div><h2>Announcements</h2><p>Important platform notices and updates.</p></div><a href="#platformAnnouncements" class="gre-view-all">View all</a></div><div id="platformAnnouncementItems"></div></section><section class="gre-due-panel"><div class="gre-due-head"><div><div class="eyebrow">STAY ON TRACK</div><h2>What’s next</h2></div><span class="gre-due-icon">✓</span></div><p>Your next practice session is one step closer to your target score.</p><a href="#myStudyPlan">View your study plan <span aria-hidden="true">→</span></a><a href="/quant/mock/" class="gre-due-secondary">Take a mock test</a></section></div>
+    <section class="gre-quick-actions" aria-label="Quick actions">
+      <div class="gre-quick-heading"><div><span class="eyebrow">MAKE EVERY SESSION COUNT</span><h2>Quick actions</h2></div><span class="gre-quick-spark" aria-hidden="true">✦</span></div>
+      <div class="gre-quick-grid">
+        <a href="/quant/question-bank/"><span class="gre-quick-icon">◎</span><span><strong>Practice questions</strong><small>Build accuracy topic by topic</small></span><b aria-hidden="true">→</b></a>
+        <a href="/quant/mock/"><span class="gre-quick-icon">▤</span><span><strong>Take a mock test</strong><small>Measure your current readiness</small></span><b aria-hidden="true">→</b></a>
+        <a href="/quant/"><span class="gre-quick-icon">▣</span><span><strong>Continue learning</strong><small>Pick up where you left off</small></span><b aria-hidden="true">→</b></a>
+        <a href="#mistakeNotebookTitle"><span class="gre-quick-icon">✎</span><span><strong>Review mistakes</strong><small>Turn errors into progress</small></span><b aria-hidden="true">→</b></a>
+      </div>
+    </section>
     
     <div class="dash-hero">
       <div>
@@ -491,7 +544,7 @@ html{scroll-behavior:smooth}
         <a class="dash-button" href="quant/mock.html">Create a new mock</a>
         <a class="btn" href="/quant/">Continue learning</a>
         <a class="btn" href="/quant/question-bank/">Question Bank</a>
-        <button id="signOut" class="btn" type="button">Sign out</button>
+        
       </div>
     </div>
 
@@ -785,6 +838,24 @@ html{scroll-behavior:smooth}
   window.addEventListener('hashchange', requestScrollUpdate);
   setActive(items[0].id);
   requestScrollUpdate();
+})();
+</script>
+
+
+<script>
+(() => {
+  const nameEl=document.getElementById("learnerName"), avatarEl=document.getElementById("greAvatarInitials");
+  const accountNameEl=document.getElementById("greAccountName"), accountEmailEl=document.getElementById("greAccountEmail");
+  const menu=document.getElementById("greAccountMenu");
+  if(!nameEl||!avatarEl||!menu)return;
+  const initials=value=>{const parts=String(value||"").trim().split(/\\s+/).filter(Boolean);return !parts.length?"DG":parts.length===1?parts[0].slice(0,2).toUpperCase():(parts[0][0]+parts[parts.length-1][0]).toUpperCase();};
+  const syncIdentity=()=>{const name=nameEl.textContent.trim()||"Learner";avatarEl.textContent=initials(name);accountNameEl.textContent=name;const email=document.getElementById("learnerEmail")?.textContent.trim();accountEmailEl.textContent=email||"Your DrillGRE account";};
+  syncIdentity();
+  new MutationObserver(syncIdentity).observe(nameEl,{childList:true,characterData:true,subtree:true});
+  const emailEl=document.getElementById("learnerEmail");if(emailEl)new MutationObserver(syncIdentity).observe(emailEl,{childList:true,characterData:true,subtree:true});
+  document.addEventListener("click",event=>{if(!menu.contains(event.target))menu.open=false;});
+  document.addEventListener("keydown",event=>{if(event.key==="Escape"){menu.open=false;menu.querySelector("summary")?.focus();}});
+  menu.querySelectorAll('[role="menuitem"]').forEach(item=>item.addEventListener("click",()=>{if(item.id!=="signOut")menu.open=false;}));
 })();
 </script>
 
