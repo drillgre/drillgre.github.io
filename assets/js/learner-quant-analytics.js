@@ -165,7 +165,7 @@
     const input = $("targetQuantScore"), host = $("targetScoreProgress");
     if (!input || !host) return;
     const key = "drillgre_target_quant_score_" + userId;
-    input.value = Math.max(130, Math.min(170, Number(localStorage.getItem(key) || 165)));
+    input.value = Math.max(130, Math.min(170, Number(localStorage.getItem(key) || 170)));
     const latest = [...(scores || [])].filter(x => x?.score != null).sort((a,b) => new Date(b.date || 0)-new Date(a.date || 0))[0];
     const render = () => {
       const target = Math.max(130,Math.min(170,Number(input.value || 165)));
@@ -263,15 +263,16 @@
     }).join("");
   }
 
-  function renderCompass(scores) {
+  function renderCompass(scores, userId) {
     const host = $("quantScoreCompass");
     if (!host) return;
     host.id = "scoreGauge";
     host.className = "score-gauge";
-    host.innerHTML = '<svg viewBox="0 0 320 190" role="img" aria-label="GRE Quant score from 130 to 170"><path class="gauge-track" d="M35 155 A125 125 0 0 1 285 155"/><path class="gauge-progress" id="gaugeProgress" pathLength="1000" d="M35 155 A125 125 0 0 1 285 155"/><text x="31" y="178">130</text><text x="289" y="178" text-anchor="end">170</text></svg><div class="gauge-score"><strong id="quantCompassScore">No mock yet</strong><span id="quantCompassMaximum"></span></div><div class="gauge-percentile" id="quantCompassPercentile">ETS percentile rank</div><div class="gauge-caption"><strong id="quantCompassLabel">Your score will appear here</strong><span id="quantCompassDetail">Complete a DrillGRE Quant mock to establish your baseline.</span></div><p class="gauge-source">Percentile ranks: ETS 2026–27 reference group, July 2022 to June 2025.</p>';
+    host.innerHTML = '<svg viewBox="0 0 320 190" role="img" aria-label="GRE Quant score from 130 to 170"><path class="gauge-track" d="M35 155 A125 125 0 0 1 285 155"/><path class="gauge-progress" id="gaugeProgress" pathLength="1000" d="M35 155 A125 125 0 0 1 285 155"/><text x="31" y="178">130</text><text x="289" y="178" text-anchor="end">170</text></svg><div class="gauge-score"><strong id="quantCompassScore">No mock yet</strong><span id="quantCompassMaximum"></span></div><div class="gauge-percentile" id="quantCompassPercentile">ETS percentile rank</div><div class="gauge-caption"><strong id="quantCompassLabel">Your score will appear here</strong><span id="quantCompassDetail">Complete a DrillGRE Quant mock to establish your baseline.</span></div><div class="gauge-target-summary"><div class="gauge-target-metric"><span>Target score</span><strong id="gaugeTargetScore">170</strong></div><div class="gauge-target-metric"><span>Gap to target</span><strong id="gaugeTargetGap">—</strong></div><div class="gauge-target-metric"><span>Progress</span><strong id="gaugeTargetPct">—</strong></div></div><div class="gauge-target-progress"><span id="gaugeTargetBar"></span></div><p class="gauge-source">Percentile ranks: ETS 2026–27 reference group, July 2022 to June 2025.</p>';
     const css = document.createElement("style");
     css.textContent = '.score-gauge{position:relative;width:100%;max-width:410px;margin:8px auto 0}.score-gauge svg{width:100%;height:auto;display:block;overflow:visible}.gauge-track{fill:none;stroke:#edf0f5;stroke-width:22}.gauge-progress{fill:none;stroke:#4169ff;stroke-width:22;stroke-linecap:butt;pathLength:1000;stroke-dasharray:0 1000;transition:stroke-dasharray .5s ease}.gauge-score{position:static;transform:none;display:flex;align-items:baseline;justify-content:center;gap:4px;min-width:0;white-space:nowrap;margin:4px auto 0;text-align:center}.gauge-score strong{font-size:30px;line-height:1;color:#172b61}.gauge-score span{font-size:12px;color:#69758b}.score-gauge.no-score .gauge-score strong{font-size:16px;color:#69758b}.gauge-percentile{text-align:center;color:#244fc1;font-size:17px;font-weight:850;margin-top:6px}.score-gauge.no-score .gauge-percentile{font-size:12px;color:#69758b;font-weight:600;margin-top:5px}.gauge-caption{text-align:center;display:grid;gap:4px;margin-top:8px}.gauge-caption strong{font-size:14px}.gauge-caption span{font-size:11px;color:#69758b}.gauge-source{text-align:center;font-size:10px;color:#8a94a6;margin:10px 0 0}.source-row{display:grid;grid-template-columns:1fr auto;gap:8px;padding:12px 0;border-bottom:1px solid #edf0f5}.source-row .source-name{font-size:12px;font-weight:750}.source-row .source-count{font-size:11px;color:#315efb}.source-row .source-meter,.source-row .source-accuracy{grid-column:1/-1}.source-row .source-meter{height:6px;background:#edf0f6;border-radius:8px;overflow:hidden}.source-row .source-meter span{display:block;height:100%;background:#5276d8}.source-row .source-accuracy{font-size:10px;color:#69758b}@media(max-width:900px){.dashboard-focus-grid{grid-template-columns:1fr}}';
-    document.head.appendChild(css);
+    css.textContent += ".gauge-target-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:13px 0 2px;text-align:left}.gauge-target-metric{padding:9px 8px;background:#f5f7fc;border:1px solid #e8edf5;border-radius:9px;min-width:0}.gauge-target-metric span{display:block;font-size:9px;color:#71809a;margin-bottom:4px}.gauge-target-metric strong{display:block;font-size:15px;color:#172b4d;white-space:nowrap}.gauge-target-progress{height:6px;background:#e7ecf5;border-radius:10px;overflow:hidden;margin:9px 0 4px}.gauge-target-progress span{display:block;height:100%;width:0;background:#315efb;border-radius:10px;transition:width .3s}.";
+     document.head.appendChild(css);
 
     const latest = (scores || [])
       .filter(item => item && item.score != null && Number.isFinite(Number(item.score)))
@@ -289,8 +290,17 @@
     };
 
     const progress = $("gaugeProgress");
+    const targetKey = "drillgre_target_quant_score_" + userId;
+    const target = Math.max(130,Math.min(170,Number(localStorage.getItem(targetKey)||170)));
+    const targetEl=$("gaugeTargetScore"),gapEl=$("gaugeTargetGap"),pctEl=$("gaugeTargetPct"),barEl=$("gaugeTargetBar");
+    if(targetEl)targetEl.textContent=target;
     if (latest) {
       const score = Math.max(130, Math.min(170, Math.round(Number(latest.score))));
+      const gap = Math.max(0,target-score);
+      const targetProgress = target<=130?100:Math.max(0,Math.min(100,(score-130)/(target-130)*100));
+      if(gapEl)gapEl.textContent=gap===0?"Achieved":gap+" pts";
+      if(pctEl)pctEl.textContent=Math.round(targetProgress)+"%";
+      if(barEl)barEl.style.width=targetProgress+"%";
       const ratio = (score - 130) / 40;
       progress.style.strokeDasharray = (ratio * 1000) + " 1000";
       $("quantCompassScore").textContent = score;
@@ -305,6 +315,9 @@
       $("quantCompassDetail").textContent = "Latest completed DrillGRE mock · " + (latest.date ? new Date(latest.date).toLocaleDateString() : "Date unavailable");
     } else {
       host.classList.add("no-score");
+      if(gapEl)gapEl.textContent="—";
+      if(pctEl)pctEl.textContent="—";
+      if(barEl)barEl.style.width="0%";
       $("quantCompassPercentile").textContent = "ETS percentile rank will appear here";
       $("quantCompassLabel").textContent = "No completed mock yet";
       $("quantCompassDetail").textContent = "Complete a DrillGRE Quant mock to see your estimated score and ETS percentile reference.";
@@ -342,7 +355,7 @@
     renderSources(data.sources || []);
     renderMockScores(data.mock_scores || []);
     renderStudyHeatmap(data.daily_activity || []);
-    renderCompass(data.mock_scores || []);
+    renderCompass(data.mock_scores || [], sessionData.session.user.id);
     $("quantAnalytics").hidden = false;
     status.hidden = true;
   }
