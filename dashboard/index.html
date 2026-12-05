@@ -11,7 +11,7 @@
   <script defer src="/assets/js/site-modal.js?v=20261203-1"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script defer src="/assets/js/platform-error-monitor.js?v=20261203-1"></script>
-  <script defer src="/assets/js/learner-dashboard.js?v=20261203-announcements"></script>
+  <script defer src="/assets/js/learner-dashboard.js?v=20261205-usability"></script>
   <script defer src="/assets/js/learner-peer-benchmarks.js?v=20261128-peer1"></script>
   <script defer src="/assets/js/learner-lessons.js?v=20261128-lesson1"></script>
   <script defer src="/assets/js/learner-quant-analytics.js?v=20261205-dashboard-usability"></script>
@@ -400,6 +400,9 @@ html{scroll-behavior:smooth}
       .gre-sidebar .gre-resource-nav a.active{background:#3154df!important;color:#fff!important}
       .gre-sidebar .gre-side-scroll{scrollbar-width:none}
       .gre-sidebar .gre-side-scroll::-webkit-scrollbar{display:none}
+      .gre-sidebar .gre-side-nav[aria-label="Dashboard sections"] a:nth-child(n+7){display:none!important}
+      .gre-sidebar .gre-resource-nav,.gre-sidebar .gre-resources-label{display:none!important}
+      .gre-sidebar .gre-side-nav[aria-label="Dashboard sections"] a{flex-basis:62px!important}
     }
     @media(min-width:651px){
       .gre-sidebar .gre-side-nav a:hover{background:rgba(255,255,255,.09);color:#fff}
@@ -1199,7 +1202,7 @@ html{scroll-behavior:smooth}
   week.setAttribute('aria-label', "This week's plan");
   week.innerHTML = '<div class="reference-week-head"><h2>THIS WEEK’S PLAN</h2><a href="#myStudyPlan">View plan →</a></div><div class="reference-week-count" id="referenceWeekCount">0 of 0 activities completed</div><div class="reference-week-bar"><span id="referenceWeekBar"></span></div><div class="reference-week-meta"><span id="referenceWeekMeta">Your weekly activity</span><strong id="referenceWeekPercent">0%</strong></div><div class="reference-week-days" id="referenceWeekDays" aria-label="Daily weekly plan"></div><div class="reference-week-note" id="referenceWeekNote">Your scheduled lessons, quizzes, mock tests, and vocabulary sessions will appear here.</div>';
   quickActions.parentNode.insertBefore(grid, quickActions);
-  grid.append(scoreCard, week, quickActions);
+  grid.append(scoreCard, quickActions, week);
   const weekPercent = document.getElementById('studyPlanCompletion');
   const weekSource = document.getElementById('studyPlanWeek');
   const syncWeek = () => {
