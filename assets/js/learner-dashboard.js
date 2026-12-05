@@ -295,6 +295,7 @@
     if (params.get("admin_preview") === "1") {
       $("dashboardContent").hidden = false;
       $("quantAnalytics").hidden = false;
+      $("quantAnalyticsDetails")?.setAttribute("open", "");
       $("analyticsStatus").hidden = true;
       $("dashboardLayoutAdmin").hidden = true;
       applyDashboardLayout(await fetchDashboardLayout());
@@ -318,6 +319,7 @@
     if (accessProfile?.role === "admin") {
       $("dashboardContent").hidden = false;
       $("quantAnalytics").hidden = false;
+      $("quantAnalyticsDetails")?.setAttribute("open", "");
       $("analyticsStatus").hidden = true;
       applyDashboardLayout(await fetchDashboardLayout());
       enableDashboardLayoutEditor();
