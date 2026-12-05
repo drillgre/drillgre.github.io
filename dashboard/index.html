@@ -438,6 +438,114 @@ html{scroll-behavior:smooth}
     @media(max-width:900px){.gre-dashboard-topbar{gap:12px}.gre-top-actions{gap:9px}.gre-quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
     @media(max-width:560px){.gre-dashboard-topbar{align-items:flex-start}.gre-top-actions{gap:7px}.gre-top-primary{font-size:10px!important;padding:9px 10px!important}.gre-avatar{width:42px;height:42px;font-size:13px}.gre-account-dropdown{right:0;width:210px}.gre-quick-actions{padding:15px}.gre-quick-grid{grid-template-columns:1fr 1fr;gap:8px}.gre-quick-grid>a{padding:10px 8px;gap:7px}.gre-quick-grid small{display:none}.gre-quick-icon{flex-basis:30px;height:30px}}
 
+
+    /* Reference-matched DrillGRE learner dashboard */
+    .drillgre-site-header .drillgre-nav-shell{min-height:76px;padding:0 28px;gap:34px}
+    .drillgre-brand-name{font-size:27px!important;font-weight:900!important;letter-spacing:-1.6px!important;color:#142b50!important}
+    .drillgre-brand-name span{color:#142b50!important}
+    .drillgre-nav-links{gap:clamp(14px,2.1vw,36px)!important;align-items:center}
+    .drillgre-nav-links>a,.drillgre-nav-links summary{font-size:13px!important;font-weight:700!important;color:#14213d!important;white-space:nowrap}
+    .drillgre-nav-links .gre-home-nav{display:flex;align-items:center;gap:7px;padding:12px 17px;border-radius:24px;background:#edf3ff;color:#315efb!important}
+    .gre-sidebar{width:298px!important;inset:76px auto 0 0!important;height:calc(100vh - 76px)!important;background:#101d3a!important}
+    .gre-side-brand{display:none!important}
+    .gre-side-scroll{padding-top:20px!important}
+    .gre-side-label{padding:17px 32px 13px!important;color:#e2e9fa!important;font-size:11px!important;letter-spacing:1.35px!important}
+    .gre-side-nav{gap:3px!important;padding:0 18px!important}
+    .gre-side-nav a{min-height:47px!important;padding:0 14px!important;gap:14px!important;border-radius:9px!important;font-size:14px!important;font-weight:600!important;color:#f3f6ff!important}
+    .gre-side-nav a>span{width:20px!important;flex-basis:20px!important;font-size:17px!important;color:#e0e8ff!important}
+    .gre-side-nav a:hover,.gre-side-nav a.active{background:#eaf0ff!important;color:#183b8b!important}
+    .gre-side-nav a:hover>span,.gre-side-nav a.active>span{color:#315efb!important}
+    .gre-dashboard-main{margin-left:298px!important}
+    .gre-dashboard-topbar{height:auto!important;min-height:126px!important;width:calc(100% - 298px)!important;margin:76px 0 0 298px!important;padding:18px clamp(24px,2.5vw,44px)!important;gap:18px!important;align-items:center!important;position:relative!important;top:auto!important;flex-wrap:wrap!important}
+    .gre-welcome{min-width:260px;flex:1 1 340px}
+    .gre-dashboard-topbar h1{font-size:27px!important;font-weight:850!important;letter-spacing:-.8px!important;color:#12264b!important}
+    .gre-welcome p{font-size:13px;color:#73819b;margin:6px 0 0}
+    .gre-top-eyebrow{font-size:10px!important;letter-spacing:1.3px!important;color:#53627f!important}
+    .gre-targets{display:flex;gap:10px;align-items:stretch;flex:0 1 auto}
+    .gre-target-chip{display:grid;grid-template-columns:27px auto;grid-template-rows:auto auto;align-items:center;column-gap:8px;min-width:138px;padding:11px 13px;background:#f5f7fc;border-radius:13px}
+    .gre-target-chip>span{grid-row:1/3;color:#315efb;font-size:22px}
+    .gre-target-chip small{font-size:10px;color:#66738d}
+    .gre-target-chip strong{font-size:17px;color:#15284d;line-height:1.25}
+    .gre-top-actions{gap:12px!important}
+    .gre-top-primary{display:none!important}
+    .gre-avatar{width:42px!important;height:42px!important}
+    .gre-dashboard-main .dash-shell{width:100%!important;max-width:none!important;margin:0!important;padding:24px clamp(22px,2.5vw,42px) 48px!important}
+    .reference-dashboard-grid{display:grid;grid-template-columns:minmax(300px,1.05fr) minmax(320px,1.05fr) minmax(300px,1fr);gap:18px;margin:4px 0 22px;align-items:stretch}
+    .reference-dashboard-grid>.focus-card,.reference-dashboard-grid>.gre-quick-actions,.reference-week-card{min-width:0;min-height:250px;margin:0!important;border:1px solid #e1e7f1!important;border-radius:15px!important;background:#fff!important;padding:19px 21px!important;box-shadow:0 5px 18px rgba(24,42,82,.035)!important}
+    .reference-dashboard-grid .focus-card-heading{margin-bottom:7px}
+    .reference-dashboard-grid .focus-card-heading h2{font-size:16px!important;color:#14284c!important}
+    .reference-dashboard-grid .focus-card-heading p{font-size:10px!important}
+    .reference-dashboard-grid .score-compass-wrap{justify-content:flex-start;gap:14px;margin-top:0}
+    .reference-dashboard-grid .score-compass{width:205px;height:116px;flex:0 0 205px;overflow:hidden}
+    .reference-dashboard-grid .score-compass svg{width:205px;height:205px;overflow:visible}
+    .reference-dashboard-grid .compass-needle,.reference-dashboard-grid .compass-inner,.reference-dashboard-grid .compass-pivot,.reference-dashboard-grid .compass-point{display:none}
+    .reference-dashboard-grid .compass-score{top:61px;bottom:auto;height:44px;align-items:center}
+    .reference-dashboard-grid .compass-score strong{font-size:31px!important}
+    .reference-dashboard-grid .compass-score span{margin-top:15px;font-size:10px}
+    .reference-dashboard-grid .score-compass-caption{display:grid;gap:6px;align-content:center}
+    .reference-dashboard-grid .score-compass-caption strong{font-size:15px}
+    .reference-dashboard-grid .score-compass-caption span{font-size:11px}
+    .reference-dashboard-grid .focus-footnote{font-size:9px;margin-top:6px}
+    .reference-dashboard-grid .gre-quick-actions{background:linear-gradient(130deg,#f0f5ff,#e2ecff)!important;border-color:#d7e3ff!important}
+    .reference-dashboard-grid .gre-quick-heading h2{font-size:18px!important}
+    .reference-dashboard-grid .gre-quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+    .reference-dashboard-grid .gre-quick-grid>a{min-height:66px;padding:11px 10px!important;border-radius:10px!important}
+    .reference-dashboard-grid .gre-quick-grid small{display:none}
+    .reference-dashboard-grid .gre-quick-grid strong{font-size:11px}
+    .reference-week-card{display:flex;flex-direction:column;gap:13px}
+    .reference-week-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+    .reference-week-head h2{font-size:16px;margin:0;color:#14284c}
+    .reference-week-head a{font-size:11px;color:#315efb;font-weight:800;text-decoration:none}
+    .reference-week-count{font-size:14px;font-weight:750;color:#263957}
+    .reference-week-bar{height:10px;border-radius:20px;background:#e9edf5;overflow:hidden}
+    .reference-week-bar span{display:block;height:100%;width:0;background:#315efb;border-radius:20px;transition:width .3s}
+    .reference-week-meta{display:flex;justify-content:space-between;color:#65738d;font-size:11px}
+    .reference-week-note{margin-top:auto;padding:12px;border-radius:9px;background:#f7f9fd;color:#6a7892;font-size:10px;line-height:1.5}
+    .gre-dashboard-main .dash-hero{border-radius:14px!important;padding:20px 24px!important;margin:0 0 18px!important}
+    .gre-dashboard-main .dash-hero h1{font-size:25px!important}
+    .gre-dashboard-main .dashboard-focus-grid{display:block!important;margin:0 0 18px!important}
+    .gre-dashboard-main .vocab-focus-card{max-width:none}
+    .gre-dashboard-main .dash-panel,.gre-dashboard-main .focus-card,.gre-dashboard-main .quant-insights,.gre-dashboard-main .mistake-notebook,.gre-dashboard-main .peer-benchmark-panel{border-radius:13px!important}
+    @media(max-width:1250px){
+      .gre-targets{order:3;width:100%;justify-content:flex-start}
+      .gre-dashboard-topbar{min-height:150px!important}
+      .reference-dashboard-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .reference-dashboard-grid .gre-quick-actions{grid-column:1/-1;min-height:0}
+    }
+    @media(max-width:900px){
+      .gre-sidebar{width:220px!important}
+      .gre-dashboard-main{margin-left:220px!important}
+      .gre-dashboard-topbar{width:calc(100% - 220px)!important;margin-left:220px!important}
+      .drillgre-site-header .drillgre-nav-shell{padding:0 18px!important}
+      .reference-dashboard-grid{grid-template-columns:1fr}
+      .reference-dashboard-grid>.focus-card,.reference-week-card{min-height:0}
+      .gre-targets{gap:6px}
+      .gre-target-chip{min-width:0;flex:1;padding:8px}
+    }
+    @media(max-width:650px){
+      .drillgre-site-header .drillgre-nav-shell{min-height:62px!important}
+      .gre-sidebar{width:100%!important}
+      .gre-dashboard-main{margin-left:0!important}
+      .gre-dashboard-topbar{width:100%!important;margin:62px 0 0!important;padding:14px!important;min-height:0!important}
+      .gre-dashboard-topbar h1{font-size:19px!important}
+      .gre-welcome{min-width:0;flex:1 1 100%}
+      .gre-welcome p{font-size:11px}
+      .gre-targets{width:100%;order:2}
+      .gre-target-chip{grid-template-columns:18px auto;column-gap:5px}
+      .gre-target-chip>span{font-size:16px}
+      .gre-target-chip small{font-size:8px}
+      .gre-target-chip strong{font-size:12px}
+      .gre-top-actions{position:absolute;right:13px;top:13px}
+      .gre-avatar{width:35px!important;height:35px!important}
+      .gre-dashboard-main .dash-shell{padding:15px 12px 30px!important}
+      .reference-dashboard-grid{gap:12px}
+      .reference-dashboard-grid .score-compass{width:175px;height:105px;flex-basis:175px}
+      .reference-dashboard-grid .score-compass svg{width:175px;height:175px}
+      .reference-dashboard-grid .compass-score{top:52px}
+      .reference-dashboard-grid .score-compass-wrap{gap:8px}
+      .gre-dashboard-main .dash-hero{padding:16px!important}
+    }
+
   </style>
   <link rel="stylesheet" href="/assets/css/site-nav.css?v=20261204-main-menu">
   <script defer src="/assets/js/site-nav.js?v=20261204-main-menu"></script>
@@ -447,30 +555,17 @@ html{scroll-behavior:smooth}
 <aside class="gre-sidebar" aria-label="Learner navigation">
   
   <div class="gre-side-scroll">
-    <div class="gre-side-label">DASHBOARD SECTIONS</div>
+    <div class="gre-side-label">LEARNER DASHBOARD</div>
     <nav class="gre-side-nav" aria-label="Dashboard sections">
       <a href="#dashboardHome"><span>⌂</span> Overview</a>
-      <a href="#platformAnnouncements"><span>⚑</span> Announcements</a>
-      <a href="#dashboardSnapshot"><span>◉</span> Score and vocabulary</a>
-      <a href="#dash-analytics"><span>⌁</span> Performance analytics</a>
-      <a href="#peerBenchmarkPanel"><span>◎</span> Peer comparison</a>
-      <a href="#myStudyPlan"><span>▣</span> Study plan</a>
-      <a href="#mistakeNotebookTitle"><span>✎</span> Mistake Notebook</a>
-      <a href="#dash-history"><span>▤</span> Learning progress</a>
-      <a href="#learnerLessonsSection"><span>▧</span> Lesson progress</a>
-      <a href="#wordArcherySection"><span>➶</span> Word Archery</a>
-      <a href="#quizHistorySection"><span>◷</span> Quiz history</a>
-      <a href="#mockHistorySection"><span>▦</span> Mock history</a>
-      <a href="#profileSection"><span>◌</span> Profile</a>
-      <a href="#deleteAccountTitle"><span>⚙</span> Account settings</a>
-    </nav>
-    <div class="gre-side-label gre-resources-label">LEARNING TOOLS</div>
-    <nav class="gre-side-nav gre-resource-nav" aria-label="Learning tools">
-      <a href="/quant/"><span>▤</span> Lessons</a>
-      <a href="/quant/question-bank/"><span>▣</span> Question Bank</a>
-      <a href="/quant/quiz/"><span>◷</span> Topic quizzes</a>
-      <a href="/quant/mock/"><span>▦</span> Mock tests</a>
-      <a href="/vocab/"><span>Aa</span> Vocabulary</a>
+      <a href="/quant/question-bank/"><span>▤</span> Practice &amp; Questions</a>
+      <a href="/quant/"><span>▣</span> Lessons</a>
+      <a href="/quant/mock/"><span>▦</span> Mock Tests</a>
+      <a href="#mistakeNotebookTitle"><span>⚠</span> Mistake Notebook</a>
+      <a href="#dash-analytics"><span>▥</span> Analytics</a>
+      <a href="#myStudyPlan"><span>▣</span> Study Planner</a>
+      <a href="/vocab/"><span>Aa</span> Vocab Builder</a>
+      <a href="/forum/"><span>▢</span> Discussion Forum</a>
     </nav>
   </div>
   <div class="gre-side-bottom"><small>Focused GRE preparation</small></div>
@@ -478,24 +573,24 @@ html{scroll-behavior:smooth}
 <header class="drillgre-site-header">
   <div class="drillgre-nav-shell">
     <a class="drillgre-brand" href="/" aria-label="DrillGRE home">
-      <span class="drillgre-brand-mark">D</span>
-      <span class="drillgre-brand-name">Drill<span>GRE</span></span>
-      <span class="drillgre-free-tag">FREE</span>
+      <span class="drillgre-brand-name">DRILLGRE</span>
     </a>
     <button class="drillgre-nav-toggle" type="button" data-site-nav-toggle aria-label="Open navigation" aria-expanded="false">☰</button>
     <nav class="drillgre-nav-links" data-site-nav-links aria-label="Main navigation">
+      <a class="gre-home-nav" href="/dashboard/">⌂ <span>Home</span></a>
       <details class="drillgre-nav-dropdown">
         <summary>Quant</summary>
-        <div class="drillgre-nav-submenu">
-          <a href="/quant/">Lessons</a>
-          <a href="/quant/question-bank/">Question Bank</a>
-          <a href="/quant/quiz/">Quiz</a>
-        </div>
+        <div class="drillgre-nav-submenu"><a href="/quant/">Lessons</a><a href="/quant/question-bank/">Question Bank</a><a href="/quant/quiz/">Quiz</a></div>
       </details>
-      <a href="/vocab/">Vocab Mountain</a>
-      <a href="/leaderboard/">Leaderboard</a>
+      <details class="drillgre-nav-dropdown">
+        <summary>Verbal</summary>
+        <div class="drillgre-nav-submenu"><a href="/vocab/">Vocabulary</a></div>
+      </details>
+      <a href="/vocab/">Vocab</a>
       <a href="/quant/mock/">Mock Tests</a>
-
+      <a href="/forum/">Discussion Forum</a>
+      <a href="/leaderboard/">Leaderboard</a>
+      <a href="/pricing/">Pricing</a>
     </nav>
     <div class="drillgre-nav-actions">
       <a class="drillgre-account-link" data-site-auth-link href="/account/">Login / Sign up</a>
@@ -504,7 +599,12 @@ html{scroll-behavior:smooth}
   </div>
 </header>
 <header class="gre-dashboard-topbar">
-  <div><div class="gre-top-eyebrow">LEARNER WORKSPACE</div><h1>Welcome, <span id="learnerName">Learner</span></h1></div>
+  <div class="gre-welcome"><div class="gre-top-eyebrow">LEARNER DASHBOARD</div><h1>Welcome back, <span id="learnerName">Learner</span> <span aria-hidden="true">👋</span></h1><p>Your GRE preparation hub. Practice, learn, analyze, and improve.</p></div>
+  <div class="gre-targets" aria-label="Your GRE targets">
+    <div class="gre-target-chip"><span>◎</span><small>Target (Quant)</small><strong>170</strong></div>
+    <div class="gre-target-chip"><span>◉</span><small>Target (Verbal)</small><strong>160</strong></div>
+    <div class="gre-target-chip"><span>▣</span><small>Target Test</small><strong>Mar 27, 2027</strong></div>
+  </div>
   <div class="gre-top-actions">
     <a href="/quant/mock/" class="gre-top-primary">Start a mock test <span aria-hidden="true">→</span></a>
     <details class="gre-account-menu" id="greAccountMenu">
@@ -856,6 +956,47 @@ html{scroll-behavior:smooth}
   document.addEventListener("click",event=>{if(!menu.contains(event.target))menu.open=false;});
   document.addEventListener("keydown",event=>{if(event.key==="Escape"){menu.open=false;menu.querySelector("summary")?.focus();}});
   menu.querySelectorAll('[role="menuitem"]').forEach(item=>item.addEventListener("click",()=>{if(item.id!=="signOut")menu.open=false;}));
+})();
+</script>
+
+
+<script>
+(() => {
+  const dashboard = document.getElementById('dashboardContent');
+  const snapshot = document.getElementById('dashboardSnapshot');
+  const scoreCard = snapshot?.querySelector('.score-focus-card');
+  const quickActions = document.querySelector('.gre-quick-actions');
+  const hero = document.querySelector('.gre-dashboard-main .dash-hero');
+  if (!dashboard || !snapshot || !scoreCard || !quickActions || !hero) return;
+  const grid = document.createElement('div');
+  grid.className = 'reference-dashboard-grid';
+  const week = document.createElement('section');
+  week.className = 'reference-week-card';
+  week.setAttribute('aria-label', "This week's plan");
+  week.innerHTML = '<div class="reference-week-head"><h2>THIS WEEK’S PLAN</h2><a href="#myStudyPlan">View plan →</a></div><div class="reference-week-count" id="referenceWeekCount">Your weekly study plan</div><div class="reference-week-bar"><span id="referenceWeekBar"></span></div><div class="reference-week-meta"><span id="referenceWeekMeta">Track your scheduled activities</span><strong id="referenceWeekPercent">0%</strong></div><div class="reference-week-note">Keep your momentum going. Complete planned lessons, practice questions, and mock tests to move closer to your target score.</div>';
+  quickActions.parentNode.insertBefore(grid, quickActions);
+  grid.append(scoreCard, week, quickActions);
+  const weekPercent = document.getElementById('studyPlanCompletion');
+  const syncWeek = () => {
+    const raw = Number.parseInt(weekPercent?.textContent || '0', 10);
+    const pct = Number.isFinite(raw) ? Math.max(0, Math.min(100, raw)) : 0;
+    const label = document.getElementById('referenceWeekPercent');
+    const bar = document.getElementById('referenceWeekBar');
+    const count = document.getElementById('referenceWeekCount');
+    const meta = document.getElementById('referenceWeekMeta');
+    if (label) label.textContent = pct + '%';
+    if (bar) bar.style.width = pct + '%';
+    if (count) count.textContent = pct ? 'Weekly plan progress' : 'Your weekly plan is ready';
+    if (meta) meta.textContent = pct ? 'Weekly completion' : 'Start with your first task';
+  };
+  syncWeek();
+  if (weekPercent) new MutationObserver(syncWeek).observe(weekPercent,{childList:true,characterData:true,subtree:true});
+  const plan = document.getElementById('myStudyPlan');
+  const analytics = document.getElementById('dash-analytics');
+  const practice = document.querySelector('.gre-side-nav a[href="/quant/question-bank/"]');
+  if (practice) practice.setAttribute('aria-label','Practice and questions');
+  const activeLinks = [...document.querySelectorAll('.gre-side-nav a[href^="#"]')];
+  if (activeLinks.length) activeLinks[0].classList.add('active');
 })();
 </script>
 
