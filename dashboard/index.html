@@ -1104,6 +1104,18 @@ html{scroll-behavior:smooth}
     render();
     const legacySave=el('saveTargetQuantScore');if(legacySave)legacySave.click();
     document.dispatchEvent(new CustomEvent('drillgre:targets-updated',{detail:{quant,verbal,date}}));
+    const current=Number(el('quantCompassScore')?.textContent);
+    el('gaugeTargetScore')&&(el('gaugeTargetScore').textContent=quant);
+    if(Number.isFinite(current)&&current>=130&&current<=170){
+      const gap=Math.max(0,quant-current),pct=quant<=130?100:Math.max(0,Math.min(100,(current-130)/(quant-130)*100));
+      if(el('gaugeTargetGap'))el('gaugeTargetGap').textContent=gap===0?'Achieved':gap+' pts';
+      if(el('gaugeTargetPct'))el('gaugeTargetPct').textContent=Math.round(pct)+'%';
+      if(el('gaugeTargetBar'))el('gaugeTargetBar').style.width=pct+'%';
+    }else{
+      if(el('gaugeTargetGap'))el('gaugeTargetGap').textContent='—';
+      if(el('gaugeTargetPct'))el('gaugeTargetPct').textContent='—';
+      if(el('gaugeTargetBar'))el('gaugeTargetBar').style.width='0%';
+    }
     el('greTargetSaveStatus').textContent='Saving your targets to your learner account…';
     const {error}=await client.auth.updateUser({data:{gre_target_quant_score:quant,gre_target_verbal_score:verbal,gre_target_test_date:date}});
     el('greTargetSaveStatus').textContent=error?'Saved on this device. Account sync was unavailable.':'Your targets have been saved to your learner account.';
