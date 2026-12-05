@@ -726,6 +726,15 @@ html{scroll-behavior:smooth}
     .study-plan-empty{padding:10px 0;color:#9aa5b6}
     @media(max-width:650px){.study-plan-edit-dialog form{padding:17px}}
 
+
+    .study-plan-day-head{display:flex;flex-direction:column;gap:2px}
+    .study-plan-day-head>strong{display:flex;align-items:center;gap:5px}
+    .study-plan-today-tag{font-size:7px!important;letter-spacing:.06em;color:#3154c5!important;background:#e5edff;padding:3px 5px;border-radius:4px}
+    .study-plan-day-count{font-size:9px;color:#7a879b;margin:-4px 0 7px}
+    .study-plan-day.all-done{background:#f5faf6;border-color:#cde8d5}
+    .study-plan-day.all-done .study-plan-day-count{color:#247448}
+    .study-plan-item-actions button{font-weight:750}
+
   </style>
   <link rel="stylesheet" href="/assets/css/site-nav.css?v=20261204-main-menu">
   <script defer src="/assets/js/site-nav.js?v=20261204-main-menu"></script>
@@ -746,8 +755,9 @@ html{scroll-behavior:smooth}
       <a href="#learnerLessonsSection"><span>▤</span> Learning journey</a>
       <a href="#wordArcherySection"><span>➶</span> Word Archery</a>
       <a href="#quizHistorySection"><span>◷</span> Quiz history</a>
-      <a href="#mockHistorySection"><span>▦</span> Mock history</a>
       <a href="#profileSection"><span>◌</span> Profile</a>
+      <a href="#quizHistorySection"><span>◷</span> Quiz history</a>
+      <a href="#mockHistorySection"><span>▦</span> Mock history</a>
     </nav>
     <div class="gre-side-label gre-resources-label">PRACTICE TOOLS</div>
     <nav class="gre-side-nav gre-resource-nav" aria-label="Practice tools">
@@ -933,7 +943,7 @@ html{scroll-behavior:smooth}
     <label>Activity<select id="studyActivityType"><option value="lesson">Lesson</option><option value="quiz">Topic quiz</option><option value="mock">Mock test</option><option value="vocabulary">Vocabulary practice</option></select></label>
     <label>Day<input id="studyActivityDate" type="date" required></label>
     <label>Title<input id="studyActivityTitle" type="text" maxlength="120" placeholder="e.g. Ratios and proportions" required></label>
-    <button class="dash-button" type="submit">Add activity</button>
+    <button class="dash-button" id="studyPlanSubmit" type="submit">Add activity</button>
   </form>
   <div id="studyPlanStatus" class="analytics-status" role="status">Loading your weekly plan…</div><div id="studyPlanWeek" class="study-plan-week"></div>
   <p class="analytics-footnote">Quant progress uses recorded answers. Vocabulary progress is entered by you. Scheduled activities are marked complete when confirmed.</p>
@@ -943,7 +953,7 @@ html{scroll-behavior:smooth}
       <label>Activity type<select id="studyPlanEditType"><option value="lesson">Lesson</option><option value="quiz">Topic quiz</option><option value="mock">Mock test</option><option value="vocabulary">Vocabulary practice</option></select></label>
       <label>Activity title<input id="studyPlanEditName" type="text" maxlength="120" required></label>
       <label>Scheduled day<input id="studyPlanEditDate" type="date" required></label>
-      <div class="study-plan-edit-actions"><button type="button" class="study-plan-edit-cancel" data-close-study-edit>Cancel</button><button type="submit" class="study-plan-edit-save">Save changes</button></div>
+      <div class="study-plan-edit-actions"><button type="button" class="study-plan-edit-cancel" data-close-study-edit>Cancel</button><button type="submit" id="studyPlanEditSave" class="study-plan-edit-save">Save changes</button></div>
       <p id="studyPlanEditStatus" role="status" aria-live="polite"></p>
     </form>
   </dialog>
