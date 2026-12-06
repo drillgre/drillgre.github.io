@@ -84,6 +84,31 @@
 .tiles[data-count="6"] .card-status-actions{gap:3px;margin-top:7px;padding-top:6px}
 .tiles[data-count="6"] .state-action{padding:4px 5px;font-size:.53rem}
 }
+
+.ai-launch{display:flex;justify-content:center;margin:18px 0}
+.ai-launch .btn{background:#142449;color:#fff;border-color:#142449;padding:12px 20px}
+.ai-practice{display:none;margin:18px 0 24px;padding:22px;background:#fff;border:1px solid #dce5f4;border-radius:18px;box-shadow:0 10px 28px #182d5a0a}
+.ai-practice.open{display:block}
+.ai-practice-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.ai-practice h2{margin:0;color:var(--navy);font-size:1.25rem}
+.ai-practice p{color:var(--muted);line-height:1.55}
+.ai-mode-row{display:flex;gap:9px;flex-wrap:wrap;margin:14px 0}
+.ai-mode-row select{min-width:145px}
+.ai-word{font-size:2rem;font-weight:850;color:var(--navy);text-align:center;margin:18px 0 6px}
+.ai-word-meta{text-align:center;color:var(--muted);font-size:.82rem}
+.ai-answer{width:100%;min-height:105px;resize:vertical;border:1px solid #dce3ef;border-radius:12px;padding:13px;font:inherit;line-height:1.5;margin:14px 0}
+.ai-feedback{display:none;padding:15px;border-radius:12px;margin:12px 0;line-height:1.55}
+.ai-feedback.show{display:block}
+.ai-feedback.correct{background:#e9f8ee;border:1px solid #9bd2aa;color:#175f35}
+.ai-feedback.partial{background:#fff4df;border:1px solid #edc17c;color:#85500d}
+.ai-feedback.incorrect{background:#ffeded;border:1px solid #e9aaaa;color:#922d2d}
+.ai-feedback h3{margin:0 0 7px;font-size:1rem}
+.ai-feedback p{margin:5px 0;color:inherit}
+.ai-practice-actions{display:flex;gap:9px;justify-content:flex-end;flex-wrap:wrap}
+.ai-practice-actions .btn.primary{background:var(--blue);border-color:var(--blue);color:white}
+.ai-note{font-size:.78rem;color:#7b879e}
+@media(max-width:600px){.ai-practice{padding:16px}.ai-word{font-size:1.7rem}.ai-practice-actions .btn{flex:1}}
+
 </style>  <link rel="stylesheet" href="/assets/css/site-nav.css?v=20261127-brand">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script defer src="/assets/js/site-nav.js?v=20261127-brand"></script>
@@ -138,6 +163,33 @@
   <a href="/account/?redirect=%2Fvocab.html">Sign in to unlock the tracker</a>
 </div>
 <div class="viewbar"><span>Words per view</span><div class="choices"><button class="choice active" data-n="1">1</button><button class="choice" data-n="2">2</button><button class="choice" data-n="4">4</button><button class="choice" data-n="6">6</button></div></div>
+
+<div class="ai-launch"><button class="btn" id="openAiPractice" type="button">✦ AI Vocabulary Practice</button></div>
+<section class="ai-practice" id="aiPractice" aria-label="AI vocabulary practice">
+  <div class="ai-practice-head"><h2>Gemini Vocabulary Coach</h2><button class="btn" id="closeAiPractice" type="button">Close</button></div>
+  <p>Explain each word in your own words. Gemini evaluates the idea, accepts valid paraphrases, and explains what you may have missed.</p>
+  <div class="ai-mode-row">
+    <select id="aiMode" aria-label="Practice mode"><option value="daily">Daily vocabulary</option><option value="random">Random practice</option></select>
+    <select id="aiDay" aria-label="Vocabulary day"></select>
+    <select id="aiCount" aria-label="Number of words"><option value="5">5 words</option><option value="10" selected>10 words</option><option value="15">15 words</option><option value="20">20 words</option></select>
+    <button class="btn primary" id="startAiPractice" type="button">Start practice</button>
+  </div>
+  <div id="aiSession" hidden>
+    <div class="ai-word" id="aiWord">Word</div>
+    <div class="ai-word-meta" id="aiWordMeta"></div>
+    <label for="aiAnswer"><b>What does this word mean?</b></label>
+    <textarea class="ai-answer" id="aiAnswer" maxlength="1200" placeholder="Write the meaning in your own words. You do not need to memorise the dictionary definition."></textarea>
+    <div class="ai-feedback" id="aiFeedback" aria-live="polite"></div>
+    <div class="ai-practice-actions">
+      <button class="btn" id="aiSkip" type="button">Skip</button>
+      <button class="btn primary" id="aiCheck" type="button">Check with Gemini</button>
+      <button class="btn primary" id="aiNext" type="button" hidden>Next word →</button>
+    </div>
+    <p class="ai-note" id="aiProgress"></p>
+  </div>
+  <p class="ai-note" id="aiMessage" aria-live="polite">Choose a practice mode and start when you are ready.</p>
+</section>
+
 <div class="progress"><span id="bar"></span></div><div id="status" class="status">Loading Vocab Mountain…</div><div class="tiles-viewport" id="tilesViewport"><div class="tiles" id="tiles" style="display:none"></div></div>
 <div class="actions" id="actions" style="display:none"><button class="btn" id="prev">← Previous</button><button class="btn primary" id="next">Next →</button></div></main>
 <script>
@@ -508,5 +560,118 @@ $("search").addEventListener("input",filter);
 $("dayFilter").addEventListener("change",()=>{S.shuffled=false;filter()});
 $("categoryFilter").addEventListener("change",()=>{S.shuffled=false;filter()});
 $("shuffle").onclick=()=>shuffleList(true);
+
+/* Gemini-powered vocabulary practice */
+const AI={queue:[],index:0,checked:false,mode:"daily"};
+function initAiPractice(){
+  const daySelect=$("aiDay");
+  const days=[...new Set(S.all.map(w=>String(w.day)).filter(Boolean))].sort((a,b)=>Number(a)-Number(b));
+  daySelect.innerHTML=days.map(day=>'<option value="'+esc(day)+'">Day '+esc(day)+'</option>').join("");
+  if(days.length)daySelect.value=days[days.length-1];
+  $("aiMode").addEventListener("change",()=>{daySelect.disabled=$("aiMode").value==="random"});
+  daySelect.disabled=false;
+  $("openAiPractice").onclick=()=>{
+    $("aiPractice").classList.add("open");
+    $("aiPractice").scrollIntoView({behavior:"smooth",block:"start"});
+  };
+  $("closeAiPractice").onclick=()=>$("aiPractice").classList.remove("open");
+  $("startAiPractice").onclick=startAiSession;
+  $("aiCheck").onclick=checkAiAnswer;
+  $("aiNext").onclick=nextAiWord;
+  $("aiSkip").onclick=nextAiWord;
+}
+function startAiSession(){
+  if(!S.all.length){$("aiMessage").textContent="Vocabulary is still loading. Please try again.";return}
+  const count=Number($("aiCount").value)||10;
+  const mode=$("aiMode").value;
+  let pool;
+  if(mode==="daily"){
+    const day=$("aiDay").value;
+    pool=S.all.filter(w=>String(w.day)===String(day));
+  }else{
+    pool=[...S.all];
+    for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
+  }
+  if(!pool.length){$("aiMessage").textContent="There are no words available for this day.";return}
+  if(mode==="daily")pool.sort((a,b)=>Number(a.sn||0)-Number(b.sn||0));
+  AI.queue=pool.slice(0,count);
+  AI.index=0;AI.checked=false;AI.mode=mode;
+  $("aiSession").hidden=false;
+  $("aiMessage").textContent="Your practice session is ready.";
+  showAiWord();
+}
+function showAiWord(){
+  const word=AI.queue[AI.index];
+  if(!word){finishAiSession();return}
+  AI.checked=false;
+  $("aiWord").textContent=word.word;
+  $("aiWordMeta").textContent="Day "+(word.day||"—")+" · Word "+(AI.index+1)+" of "+AI.queue.length;
+  $("aiAnswer").value="";
+  $("aiAnswer").disabled=false;
+  $("aiFeedback").className="ai-feedback";
+  $("aiFeedback").innerHTML="";
+  $("aiCheck").hidden=false;
+  $("aiCheck").disabled=false;
+  $("aiNext").hidden=true;
+  $("aiSkip").hidden=false;
+  $("aiProgress").textContent="Take your time. A concise explanation is enough.";
+  $("aiAnswer").focus();
+}
+async function checkAiAnswer(){
+  const word=AI.queue[AI.index];
+  const answer=$("aiAnswer").value.trim();
+  if(!answer){$("aiMessage").textContent="Please write your explanation before checking.";return}
+  if(!S.user){$("aiMessage").textContent="Please sign in to use AI Vocabulary Practice.";return}
+  $("aiCheck").disabled=true;
+  $("aiSkip").disabled=true;
+  $("aiMessage").textContent="Gemini is evaluating your explanation…";
+  try{
+    const {data,error}=await vocabDb.functions.invoke("grade-vocabulary",{body:{
+      word:word.word,
+      meanings:word.meanings,
+      synonyms:word.syn?word.syn.split(/[;,]+/).map(x=>x.trim()).filter(Boolean):[],
+      learner_answer:answer
+    }});
+    if(error)throw error;
+    if(!data||!["correct","partially_correct","incorrect"].includes(data.verdict))throw new Error("The evaluator returned an unexpected response. Please try again.");
+    AI.checked=true;
+    $("aiAnswer").disabled=true;
+    const box=$("aiFeedback");
+    const cls=data.verdict==="correct"?"correct":data.verdict==="partially_correct"?"partial":"incorrect";
+    const label=data.verdict==="correct"?"Correct":data.verdict==="partially_correct"?"Partially Correct":"Incorrect";
+    box.className="ai-feedback show "+cls;
+    box.innerHTML="<h3>"+label+"</h3><p>"+esc(data.feedback||"")+"</p>"+
+      (data.missing_concept?"<p><b>What to add:</b> "+esc(data.missing_concept)+"</p>":"")+
+      (data.model_answer?"<p><b>Core meaning:</b> "+esc(data.model_answer)+"</p>":"");
+    $("aiMessage").textContent="Evaluation complete.";
+    $("aiCheck").hidden=true;
+    $("aiNext").hidden=false;
+    $("aiSkip").hidden=true;
+    $("aiProgress").textContent="Your response was evaluated for meaning, not exact wording.";
+  }catch(error){
+    $("aiMessage").textContent=(error.message||"Could not evaluate your answer.")+" Check that the Gemini function is deployed and configured.";
+    $("aiCheck").disabled=false;
+    $("aiSkip").disabled=false;
+  }
+}
+function nextAiWord(){
+  AI.index++;
+  if(AI.index>=AI.queue.length){finishAiSession();return}
+  $("aiSkip").disabled=false;
+  showAiWord();
+}
+function finishAiSession(){
+  $("aiWord").textContent="Session complete";
+  $("aiWordMeta").textContent="You have completed "+AI.queue.length+" words.";
+  $("aiAnswer").hidden=true;
+  $("aiFeedback").className="ai-feedback";
+  $("aiCheck").hidden=true;
+  $("aiNext").hidden=true;
+  $("aiSkip").hidden=true;
+  $("aiProgress").textContent="Well done. Start another session to practise more vocabulary.";
+  $("aiMessage").textContent="Practice session finished.";
+}
+
+initAiPractice();
 load();
 </script></body></html>
