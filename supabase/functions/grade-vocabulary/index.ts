@@ -51,7 +51,7 @@ Return only valid JSON with these fields:
 {"verdict":"correct|partially_correct|incorrect","feedback":"One or two concise sentences explaining the judgement.","missing_concept":"A short phrase describing what is missing, or an empty string.","model_answer":"A concise plain-language core meaning."}`;
 
   try {
-    const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + encodeURIComponent(geminiKey), {
+    const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" + encodeURIComponent(geminiKey), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
