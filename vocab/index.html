@@ -606,6 +606,7 @@ function showAiWord(){
   AI.checked=false;
   $("aiWord").textContent=word.word;
   $("aiWordMeta").textContent="Day "+(word.day||"—")+" · Word "+(AI.index+1)+" of "+AI.queue.length;
+  $("aiAnswer").hidden=false;
   $("aiAnswer").value="";
   $("aiAnswer").disabled=false;
   $("aiFeedback").className="ai-feedback";
@@ -665,6 +666,7 @@ function finishAiSession(){
   $("aiWordMeta").textContent="You have completed "+AI.queue.length+" words.";
   $("aiAnswer").hidden=true;
   $("aiFeedback").className="ai-feedback";
+  $("aiAnswer").hidden=false;
   $("aiCheck").hidden=true;
   $("aiNext").hidden=true;
   $("aiSkip").hidden=true;
